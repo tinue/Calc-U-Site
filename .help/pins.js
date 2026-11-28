@@ -156,7 +156,10 @@ async function install(folder, pins, tmp, { record } = {}) {
     await download(`https://codeload.github.com/${REPO}/tar.gz/refs/tags/${ex.tag}`, tarball);
     const src = path.join(tmp, "src");
     fs.mkdirSync(src);
-    execFileSync("tar", ["-xzf", tarball, "-C", src, "--strip-components=1", `*/${ex.from}`]);
+    // The tarball's top folder is named after the tag; read it rather than
+    // match it with a wildcard (GNU tar would need --wildcards, bsdtar not).
+    const top = execFileSync("tar", ["-tzf", tarball], { maxBuffer: 1 << 28 }).toString().split("\n")[0].split("/")[0];
+    execFileSync("tar", ["-xzf", tarball, "-C", src, "--strip-components=1", `${top}/${ex.from}`]);
     const from = path.join(src, ex.from);
     const to = path.join(folderDir(folder), ex.to);
     fs.rmSync(to, { recursive: true, force: true });

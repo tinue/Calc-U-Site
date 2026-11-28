@@ -4,7 +4,7 @@
   "description": "Renders a pinned Calc-U help asset into static pages for calc-u.org (see README.md).",
   "license": "UNLICENSED",
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test tests/" },
+  "scripts": { "test": "node --test" },
   "dependencies": {
     "markdown-it": "15.0.3",
     "mermaid": "12.3.0"
