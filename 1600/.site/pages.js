@@ -57,7 +57,7 @@ ${header("home")}
 </section>
 
 <section class="home-shot">
-<img class="shot" src="${BASE}/assets/pc1600.png" width="1200" height="533" alt="The PC-1600 faceplate of Calc-U-1600: the green LCD on its brown display band, the black QWERTY keys, the grey number block and the orange SHIFT keys">
+<img class="shot" src="${BASE}/assets/pc1600.png" width="1200" height="534" alt="The PC-1600 faceplate of Calc-U-1600. Its display, in a double frame drawn by a BASIC program, reads: Welcome to Calc-U-1600. Below it the black QWERTY keys, the grey number block and the orange SHIFT keys.">
 </section>
 
 <div class="wrap" style="padding-top: 8px">
@@ -80,8 +80,7 @@ ${card(9, "BASIC programs", "Load a BASIC listing, a tokenized program or a cass
 <li>A debugger in VS Code for BASIC and machine code (<a href="${HELP.debugger}">debugger</a>).</li>
 </ul>
 </div>
-<div class="lcd" role="img" aria-label="The PC-1600's display after a start: DEG and RUN, and the prompt" style="margin: 0; font-size: 15px"><span class="dim">DEG          RUN</span>
-&gt;_</div>
+<img class="lcd-shot" src="${BASE}/assets/lcd-listing.png" width="553" height="131" alt="The PC-1600 display in PRO mode, listing the bundled Towers of Hanoi: 140:CURSOR 2,1:PRINT &quot;** Hanoy Towers **&quot;, 150:WAIT 100:CURSOR 0,2:PRINT &quot;Strategy-game for">
 </div>
 
 <div class="panel release" id="download">

@@ -1,0 +1,13 @@
+# The home page's display (assets/lcd-listing.png): the bundled Towers of
+# Hanoi (presets/basic/hanoi.bas), listed in PRO mode from its title lines.
+
+format-version: 2
+preset-name: Listing
+model: PC-1600
+keys:
+  - key: mode
+  - type: NEW0
+program:
+  file: hanoi.bas
+keys:
+  - type: LIST 140

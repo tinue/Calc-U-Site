@@ -36,6 +36,7 @@ committed with it. Push only when the user asks (pushing `main` publishes).
 | `.site/pages.js` | The home and play pages, `HELP` (the help pages they link to), the download list. |
 | `.site/build.js`, `.site/check.js` | The build and its check. |
 | `site.css`, `fonts/`, `assets/` | The design (site-1600-design). |
+| `.site/pictures/` | The presets and `make.js` that make `assets/pc1600.png` and `assets/lcd-listing.png` from the pinned frontend; run again when a release changes the faceplate or the display. |
 | `play/play.js` | Mounts `CalcU1600` on `/play/`, sized to its box; `?model=` and `?preset=` are handed on. |
 | `tests/` | Playwright. `__screenshots__/` holds the start screen of each model. |
 | Generated | `index.html`, `play/index.html`, `help/`, `sitemap.xml`. |

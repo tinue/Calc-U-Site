@@ -1,0 +1,16 @@
+# The home page's faceplate (assets/pc1600.png): a double frame and
+# "Welcome to / Calc-U-1600", centred. The WAIT before the last PRINT
+# holds the program there, so neither BUSY nor the prompt shows.
+
+format-version: 2
+preset-name: Welcome
+model: PC-1600
+keys:
+  - key: mode
+  - type: NEW0
+  - type: 10 CLS
+  - type: 20 LINE (0,0)-(155,31),,,B:LINE (2,2)-(153,29),,,B
+  - type: 30 CURSOR 8,1:PRINT "Welcome to";
+  - type: 40 WAIT:CURSOR 7,2:PRINT "Calc-U-1600"
+  - key: mode
+  - type: RUN
