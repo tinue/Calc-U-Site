@@ -86,8 +86,8 @@ ${card(9, "BASIC programs", "Load a BASIC listing, a tokenized program or a cass
 <div class="panel release" id="download">
 <img src="${BASE}/assets/icon.png" alt="" width="72" height="72">
 <div>
-<h3 class="h3" style="margin: 0 0 4px">Version 0.9.0</h3>
-<p style="margin: 0; font-size: 14px; color: var(--fg-2)">Free downloads of the <a href="${RELEASE}">0.9.0 release on GitHub</a>. In the browser it runs <a href="${BASE}/play/">without installing</a>, and installs as an app from <a href="${BASE}/calc/app/">calc-u.org/1600/calc/app/</a> (<a href="${HELP.browser}">what the browser version has</a>). Calc-U-1600 is free software; the source code is on <a href="${SOURCE}">GitHub</a>.</p>
+<h3 class="h3" style="margin: 0 0 4px">Version 0.9.1</h3>
+<p style="margin: 0; font-size: 14px; color: var(--fg-2)">Free downloads of the <a href="${RELEASE}">0.9.1 release on GitHub</a>. In the browser it runs <a href="${BASE}/play/">without installing</a>, and installs as an app from <a href="${BASE}/calc/app/">calc-u.org/1600/calc/app/</a> (<a href="${HELP.browser}">what the browser version has</a>). Calc-U-1600 is free software; the source code is on <a href="${SOURCE}">GitHub</a>.</p>
 <ul class="downloads">
 ${DOWNLOADS.map(([label, file]) => `<li><a href="${ASSET(file)}">${label}</a></li>`).join("\n")}
 </ul>

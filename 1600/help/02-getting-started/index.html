@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class="open"><a class="help-chapter" href="/1600/help/02-getting-started/" aria-current="page"><span class="k org">2</span><span>Getting started</span></a><ul class="help-parts"><li><a href="/1600/help/02-getting-started/" aria-current="page">Getting started</a></li><li><a href="/1600/help/02-getting-started/getting-started/">Getting started with Calc-U-1600</a></li></ul></li>
@@ -214,6 +214,11 @@ picker, the module slots and the media the product names there. The
 places' controls are in <strong>More ▸ Peripherals ▸</strong> (unless the product
 shows them on a panel), and each other media place has a submenu in
 More: its media to choose, then <strong>Name &amp; Save…</strong>.</p>
+<p>Where the window is too narrow for the whole bar below the faceplate,
+the bar first drops its labels, then the controls the menus also have:
+the places' controls from the right, then the model picker. They are
+still in <strong>Machine ▸ Peripherals ▸</strong>, <strong>Machine ▸ Model ▸</strong> and More, and
+come back as the window grows.</p>
 <p>A model without such a place has no control for it, and no gap where it
 would be. Which controls your product shows for each model is in
 <a href="/1600/help/05-peripherals-and-paper/peripherals/">the product's part of chapter 5</a>.</p>
@@ -247,6 +252,10 @@ settings while an operation runs. The sections are:</p>
 <td>Startup model: &quot;Last used&quot; or one of the models</td>
 </tr>
 <tr>
+<td>Sound</td>
+<td>the calculator's volume, where it has a buzzer</td>
+</tr>
+<tr>
 <td>Startup presets</td>
 <td>for each model, a preset to build it from at a start</td>
 </tr>
@@ -266,6 +275,10 @@ settings while an operation runs. The sections are:</p>
 <td>the product's sections</td>
 <td>the product's own settings</td>
 </tr>
+<tr>
+<td>App log</td>
+<td>how much the app log keeps</td>
+</tr>
 </tbody>
 </table></div>
 <p>A row of a folder shows the folder in use, with <code>~</code> for your home
@@ -276,8 +289,7 @@ of its settings. What each setting means is in <a href="/1600/help/08-settings/"
 <p>You press the keys of the machine in these ways:</p>
 <ul>
 <li><strong>On the faceplate.</strong> Click or touch a key. A click near a key, in the
-gap between two keys, presses the nearest one. You can hold several
-keys at once with several fingers.</li>
+gap between two keys, presses the nearest one.</li>
 <li><strong>On your keyboard.</strong> A host key presses the key or keys the product's
 keyboard map gives for it. A character that needs several keys on the
 machine, such as a shifted character, is typed as those keys one
@@ -287,9 +299,12 @@ map of each model is in <a href="/1600/help/10-reference/reference/">the product
 text of the clipboard (<a href="/1600/help/02-getting-started/getting-started/">the product's part of this chapter</a>).</li>
 </ul>
 <p>A key you press is held for at least the shortest time the machine
-needs to see it, also when you let go sooner. When you hold two keys at
-once, the machine sees both down together. When the window loses the
-focus, every key you hold is let go.</p>
+needs to see it, also when you let go sooner. The machine gets one key
+at a time, as its own keyboard does (SHIFT and the other prefix keys are
+pressed on their own, before the key): keys you type faster than it
+takes them wait in turn, and a key you press while another is still down
+goes down once that one is up. When the window loses the focus, every
+key you hold is let go and the keys that wait are dropped.</p>
 <p>While an operation runs (a preset loads, the machine is built), the keys
 you press are not passed on.</p>
 <h3 id="speeding-up">Speeding up</h3>
@@ -298,13 +313,13 @@ runs at full speed while you hold it, and at regular speed again when
 you let go or leave the display.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/01-introduction/">← 1 · Introduction</a><a class="btn dark" rel="next" href="/1600/help/02-getting-started/getting-started/">2 · Getting started with Calc-U-1600 →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

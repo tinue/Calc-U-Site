@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -160,8 +160,9 @@ cycle, as attaching any peripheral does, because the ROM only finds
 modules at power-on; the memory is kept. The dialog starts in
 <strong>File ▸ Settings… ▸ Folders ▸ Host drive folder</strong> (<code>[folders] host-drive</code>):
 the folder last mounted by default, or a fixed folder.</li>
-<li><strong>Host Drive… again</strong> while a folder is mounted replaces the drive's
-folder, with a power cycle as well.</li>
+<li><strong>Host Drive… again</strong> while a folder is mounted swaps the folder, as
+another stick would be: the machine goes on, and the drive works in the
+new folder from then on.</li>
 <li><strong>File ▸ Unmount &quot;&lt;folder&gt;&quot;</strong> unplugs the drive, with a power cycle.</li>
 <li>The mount survives a change of ROM variant but not a model switch, and is
 not kept across starts.</li>
@@ -170,7 +171,7 @@ preset's cold boot. The path is relative to the preset, or starts with
 <code>~/</code>. The window then shows the drive as <strong>File ▸ Unmount &quot;&lt;folder&gt;&quot;</strong>
 (the example <code>dwx/DiskWorks.pc1600</code>). A preset whose folder does not
 exist is refused before the machine is touched.</li>
-<li><strong>Without a window:</strong> the harness's <code>c1600 host-drive &lt;folder&gt;|off</code>.</li>
+<li><strong>Without a window:</strong> the harness's <code>host-drive &lt;folder&gt;|off</code>.</li>
 </ul>
 <h2 id="compared-with-a-real-mep-rev3">Compared with a real MEP rev3</h2>
 <div class="tbl-box"><table class="tbl">
@@ -218,13 +219,13 @@ exist is refused before the machine is touched.</li>
 <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/docs/developer/PC1600-Host-Drive-Internals.md">PC1600-Host-Drive-Internals.md</a>.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/com-ports/">← 9 · COM ports</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/keyword-modules/">9 · PC-1500 keyword modules →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

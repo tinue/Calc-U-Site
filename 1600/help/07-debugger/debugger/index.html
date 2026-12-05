@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -745,8 +745,9 @@ calculator runs on.</li>
 <h2 id="the-inspector">The INSPECTOR</h2>
 <p>The INSPECTOR panel shows what is in the machine right now, as text you can
 select and copy (while text is selected, <strong>Edit ▸ Copy Screen</strong> reads
-<strong>Copy Log Selection</strong> and copies it). To step
-through a program or set breakpoints, use the debugger above.</p>
+<strong>Copy Log Selection</strong> and copies it). Its text gets smaller to fit the
+panel's width, down to 7 pixels; a narrower panel scrolls sideways. To step through a program or set breakpoints, use the
+debugger above.</p>
 <p><img src="/1600/help/images/09-debug-panel.png" alt="The INSPECTOR after Pointers" width="1170" height="1092" loading="lazy" decoding="async"></p>
 <ul>
 <li><strong>Pointers:</strong> the BASIC and system work-area variables, in groups:
@@ -804,18 +805,19 @@ At Info the log also shows how a preset is carried out, each step as it
 is done; Debug adds nothing yet.</li>
 </ul>
 <p>The harness prints the same views without a window:
-<code>calcu --product c1600 c1600 inspect &lt;view&gt;</code> with <code>pointers</code>, <code>inventory</code>,
+<code>calcu --product c1600 inspect &lt;view&gt;</code> with <code>pointers</code>, <code>inventory</code>,
 <code>z80</code>, <code>lh</code>, <code>basic</code>, <code>programs</code>, <code>disks</code>, <code>physical</code>, <code>dump-basic</code>,
-<code>dump-s1</code>, <code>dump-s2</code>, <code>dump-disk-s1</code>, <code>dump-disk-s2</code> or <code>dump-ml</code>.</p>
+<code>dump-s1</code>, <code>dump-s2</code>, <code>dump-disk-s1</code>, <code>dump-disk-s2</code> or <code>dump-ml</code>;
+<code>inspect</code> alone lists the views of the model.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/07-debugger/">← 7 · Debugger</a><a class="btn dark" rel="next" href="/1600/help/08-settings/">8 · Settings →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

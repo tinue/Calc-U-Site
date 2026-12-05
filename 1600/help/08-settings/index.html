@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -75,8 +75,12 @@ sections, each shown when the frontend has one of its settings:</p>
 <td>Startup model: &quot;Last used&quot; or one of the product's models</td>
 </tr>
 <tr>
+<td>Sound</td>
+<td>Volume: a slider from 0 (off) to 100, heard as you move it (products whose calculator has a buzzer)</td>
+</tr>
+<tr>
 <td>Startup presets</td>
-<td>one row per model: &quot;None&quot;, the bundled startup presets for that model, or a file chosen with &quot;Choose…&quot; (checked before it is set)</td>
+<td>one row per model: &quot;None&quot;, the bundled startup presets for that model by their names, or a file chosen with &quot;Choose…&quot; (checked before it is set)</td>
 </tr>
 <tr>
 <td>Storage</td>
@@ -206,6 +210,11 @@ product itself.</p>
 <td>Where traces go in the frontends that offer the choice: <code>app-support</code> or <code>icloud</code></td>
 </tr>
 <tr>
+<td><code>[sound] volume</code></td>
+<td><code>50</code></td>
+<td>The calculator's own volume, 0 (off) to 100 (as loud as the emulated buzzer is); your computer's or phone's volume applies on top. Applied at once; recordings the harness makes keep the full sound</td>
+</tr>
+<tr>
 <td><code>[app-log] level</code></td>
 <td><code>default</code></td>
 <td>How much the app log keeps: <code>default</code> (<code>warn</code>; <code>info</code> in a development build), <code>error</code>, <code>warn</code>, <code>info</code> or <code>debug</code>; applied at once (<a href="#the-app-log">The app log</a>)</td>
@@ -324,13 +333,13 @@ the page; screenshots and traces are offered as downloads instead.</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/07-debugger/debugger/">← 7 · Debugger on the PC-1500 and PC-1600</a><a class="btn dark" rel="next" href="/1600/help/08-settings/settings/">8 · Settings of Calc-U-1600 →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

@@ -6,7 +6,7 @@
 const { esc, ORIGIN } = require("../../.help/render.js");
 
 const BASE = "/1600";
-const RELEASE_TAG = "calc-u-1600-v0.9.0";
+const RELEASE_TAG = "calc-u-1600-v0.9.1";
 const RELEASE = `https://github.com/tinue/Calc-U/releases/tag/${RELEASE_TAG}`;
 const SOURCE = "https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600";
 

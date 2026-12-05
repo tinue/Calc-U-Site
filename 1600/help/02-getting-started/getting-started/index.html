@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class="open"><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k org">2</span><span>Getting started</span></a><ul class="help-parts"><li><a href="/1600/help/02-getting-started/">Getting started</a></li><li><a href="/1600/help/02-getting-started/getting-started/" aria-current="page">Getting started with Calc-U-1600</a></li></ul></li>
@@ -78,6 +78,12 @@ cassette controls (<a href="/1600/help/09-product-topics/basic-programs/">BASIC 
 CE-1600P is plugged in, the disk controls follow them
 (<a href="/1600/help/04-media/media/#the-floppy-disk-pc-1600">Media</a>). The <strong>More</strong> button (⋯)
 is at the right edge.</p>
+<p>Where the window is too narrow for the whole bar, the bar first leaves
+out its labels (&quot;Cassette:&quot;, &quot;Disk:&quot;, &quot;More&quot;), then the controls the
+menus also have: the CE-158 button, then the CE-150 button or the printer
+picker, then the model picker. They are still in <strong>Machine ▸ Peripherals
+▸</strong> and <strong>Machine ▸ Model ▸</strong>, and come back as the window grows
+(<a href="/1600/help/02-getting-started/#the-control-bar">the control bar</a>).</p>
 <p>On mobile (the browser version installed on a phone or tablet, a browser that
 asks for the mobile site) the bar keeps the model, the memory slots and
 the disk controls. The peripherals are in <strong>More ▸ Peripherals ▸</strong>, and
@@ -165,23 +171,28 @@ typed stops it. For whole programs, see
 (<a href="/1600/help/06-presets/presets/">Presets</a>).</p>
 <h2 id="the-browser-version">The browser version</h2>
 <p>The same emulator runs in the browser at
-<a href="https://tinue.github.io/1600">tinue.github.io/1600</a>, compiled to
+<a href="/1600/play/">calc-u.org/1600/play</a>, and on its own at
+<a href="/1600/calc/app/">calc-u.org/1600/calc/app</a>, compiled to
 WebAssembly, with the desktop program's faceplate, menus, control bar and
 panels. It is made for tablets and desktop browsers; a phone works:
 installed on the phone or asking for the mobile site, it shows in portrait
-the paper alone, without the faceplate (its keys would be too small), its
-control bar and the inspector, and in landscape the faceplate with its bar. In the browser as in the desktop
+the panels alone, the paper (and the CE-158's printer output while a
+CE-158 is plugged in), without the faceplate (its keys would be too
+small), its control bar and the INSPECTOR; in landscape it shows the
+faceplate with its bar. In the browser as in the desktop
 program, the panels are below the faceplate where the window leaves them
-room; in a wide, low window the calculator is alone. The inspector sits
+room; in a wide, low window the calculator is alone. The INSPECTOR sits
 beside the paper in a window at least 700 points wide; narrower, the row
-shows one of them: the paper while a plotter is plugged in, else the
-inspector. The control bar is as wide as the faceplate and leaves out its
-labels (&quot;Cassette:&quot;, &quot;Disk:&quot;, &quot;More&quot;) where it would be wider with them. The browser can install it as an
-app, which then runs offline. A new release takes over at the next start,
+shows the paper while it holds a plotter's paper (also one taken out)
+and the CE-158's printer output while a CE-158 is plugged in, and the
+INSPECTOR only when neither shows. The control bar is as wide as the
+faceplate, and leaves out what does not fit
+(<a href="#the-control-bar-and-the-machine-menu">above</a>). The browser can install
+it as an app, which then runs offline. A new release takes over at the next start,
 or at once with <strong>Reload</strong> in the banner &quot;A new version is ready.&quot;.</p>
 <p>A link can choose the model by its name (<code>model=PC-1500</code>, <code>PC-1500A</code> or
 <code>PC-1600</code>) and a bundled preset to start with:
-<code>https://tinue.github.io/1600/calc/?model=PC-1600&amp;preset=plotter/lissajou-1600.pc1600</code>.</p>
+<code>https://calc-u.org/1600/play/?model=PC-1600&amp;preset=plotter/lissajou-1600.pc1600</code>.</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
@@ -245,13 +256,13 @@ opened as what it is; the family's rules are in
 Calc-U-1600 opens are in <a href="/1600/help/04-media/media/#opening-a-file">this product's media part</a>.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/02-getting-started/">← 2 · Getting started</a><a class="btn dark" rel="next" href="/1600/help/03-models-and-machine-control/">3 · Models and machine control →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
