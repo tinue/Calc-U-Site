@@ -15,7 +15,7 @@
 // caches of this app; the fetch handler answers from this release's cache
 // only. The persistent file system is IndexedDB and is never touched here.
 const CACHE_PREFIX = `calc-u-1403-app ${self.registration.scope} `;
-const CACHE_NAME = CACHE_PREFIX + "00c5398574d0df8c";
+const CACHE_NAME = CACHE_PREFIX + "c22e3ccc7d7b65fb";
 
 const ASSETS = [
   "./",

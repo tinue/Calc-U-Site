@@ -5823,7 +5823,7 @@ function CalcU1403(props) {
   }), row.paper && dock())));
 }
 CalcU1403.version = "0.1.0";
-CalcU1403.build = "pre-5f27972e"; // tools/build-id.cmake
-CalcU1403.buildTime = "2026-12-05T08:46:23Z";
+CalcU1403.build = "79dd872"; // tools/build-id.cmake
+CalcU1403.buildTime = "2026-12-05T10:55:15Z";
 if (typeof window !== "undefined") window.CalcU1403 = CalcU1403;
 })();
