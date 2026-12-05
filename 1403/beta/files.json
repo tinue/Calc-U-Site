@@ -1,0 +1,19 @@
+{
+  "bundle": [
+    "PC1403-BANK08.bin",
+    "PC1403-BANK09.bin",
+    "PC1403-BANK0A.bin",
+    "PC1403-BANK0B.bin",
+    "PC1403-INTROM.bin",
+    "cassettes/blank.cassette.yaml",
+    "cassettes/blank.wav",
+    "floppies/blank.floppy.yaml",
+    "floppies/formatted.floppy.yaml"
+  ],
+  "presets": [
+    "bundle.yaml",
+    "printer/calendar.bas",
+    "printer/calendar.pc1403h",
+    "printer/ce126p-charset.pc1403h"
+  ]
+}

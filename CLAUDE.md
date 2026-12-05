@@ -8,6 +8,7 @@ The website for the Calc-U emulators, served by GitHub Pages from `main`
 | `/` (root files) | Landing page, `404.html`, `robots.txt`, `CNAME`, `style.css` | — |
 | `59/` | Calc-U-59 (TI-59 emulator) | `site-59`, `site-59-design` |
 | `1600/` | Calc-U-1600 (Sharp PC-1500 / PC-1500A / PC-1600) | `site-1600`, `site-1600-design` |
+| `1403/` | Calc-U-1403 (Sharp PC-1403H / PC-1403): a placeholder and the preview `1403/beta/` | — |
 | `.help/` | The renderer of the help asset, shared by the site folders | `.help/README.md` |
 
 Invoke the site's skill before working in its folder.

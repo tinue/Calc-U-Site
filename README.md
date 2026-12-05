@@ -14,6 +14,11 @@ the shared renderer in `.help/`), the Web frontend (`/play/` and the
 installable app in `<folder>/calc/app/`) and, for Calc-U-59, the example
 files. Nothing on the site is fetched from another host.
 
+`1403/` is a placeholder page and `1403/beta/`, Calc-U-1403's Web client
+from a local release build (`frontends/web/build.sh --release`), unchanged
+(its `MANIFEST.json` lists every file); `1403/beta-client.json` records
+which build it is.
+
 `robots.txt` and `404.html` live here at the root for all sites: search
 engines and GitHub Pages only look for them here.
 

@@ -1,0 +1,5 @@
+{
+  "url": "local build (frontends/web/build.sh --release)",
+  "version": "0.1.0",
+  "commit": "5f27972e8365520b119b32531129b49cdceef525"
+}
