@@ -120,9 +120,9 @@ function SiteFooter() {
   }, "Install the web app"), /*#__PURE__*/React.createElement("a", {
     href: "https://github.com/tinue/Calc-U"
   }, "GitHub"), /*#__PURE__*/React.createElement("a", {
-    href: "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0"
+    href: "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0"
   }, "Release notes"), /*#__PURE__*/React.createElement("a", {
-    href: "https://github.com/tinue/Calc-U/blob/calc-u-59-v3.0.0/products/calc-u-59/PRIVACY.md"
+    href: "https://github.com/tinue/Calc-U/blob/calc-u-59-v3.1.0/products/calc-u-59/PRIVACY.md"
   }, "Privacy"), /*#__PURE__*/React.createElement("span", {
     className: "credits"
   }, "\xA9 2026 \xB7 TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad"), /*#__PURE__*/React.createElement("p", {

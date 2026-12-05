@@ -24,7 +24,7 @@
 <header class="site-header"><div class="inner"><a class="brand" href="/59/"><img class="app-icon" src="/59/assets/app-icon.png" alt="Calc-U 59 — TI-59 emulator app icon"/><div class="wm"><span class="top">Calc-U <em>59</em></span><span class="sub">User Guide</span></div></a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span></button><div id="site-nav" class="nav-panel"><nav class="nav"><a href="/59/" class="">Overview</a><a href="/59/help/" class="active">Help</a><a href="/59/help/02-getting-started/installing/" class="">Install</a><a href="/59/play/" class="">Play</a><a href="/59/software/" class="">Software</a><a href="https://github.com/tinue/Calc-U">GitHub</a></nav><a class="nav-cta" href="https://apps.apple.com/us/app/calc-u-59/id6761413142" title="Calc-U 59 TI-59 emulator on the App Store">App Store</a></div></div></header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/59/help/">Help</a> · 3.0.0</p>
+<p class="eyebrow"><a href="/59/help/">Help</a> · 3.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/59/help/01-introduction/"><span class="k dark">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/59/help/02-getting-started/"><span class="k dark">2</span><span>Getting started</span></a></li>
@@ -91,10 +91,12 @@ computer. On macOS and Linux the product then gives the serial port a
 settings dialog; by default the save folder). A program on your
 computer opens that file as a serial port, with any line settings, and
 the bytes pass as they are.</p>
-<p>The file keeps its name as long as the product runs. When the machine
-or the peripheral with the port goes away (a model switch, a detach),
-the file stays, so that a program that has it open is not cut off; it
-is connected again when a port of the same kind is back.</p>
+<p>The file is there only while its port is. When the machine or the
+peripheral with the port goes away (a switch to a model without it, a
+detach), the file is removed, and a program that has it open loses the
+connection; the file comes back, under the same name, with the port. A
+Reset, a Cold boot and a preset that builds a machine with the same port
+keep it.</p>
 <h2 id="clocks">Clocks</h2>
 <p>A machine with a real-time clock is given your computer's date and time
 when it is built, and again after every operation, such as a Reset or a
@@ -113,8 +115,13 @@ its dot.</p>
 <li>While a printer is plugged in, the panel shows its paper under the
 printer's name, the whole width of the paper scaled to the panel, each
 dot in its shade or each pen stroke in its colour.</li>
-<li>While none is plugged in, the panel shows an empty paper without a
-name, and Copy and Cut cannot be used.</li>
+<li>Once you take the printer out (detach it, or choose &quot;No printer&quot;), the
+panel keeps its paper under its name, dimmed; its controls go, Copy
+and Cut still work. Plug in another printer and the panel shows that
+one's paper. A model the printer does not fit shows no paper of it.</li>
+<li>While no printer has been plugged in yet, the panel shows an empty
+paper without a name, with &quot;No printer attached.&quot; at its top, and Copy
+and Cut cannot be used.</li>
 </ul>
 <p>The view follows the newest marks while it is at the end of the paper.
 When you scroll further back, it stays where you are. Scroll with the
@@ -138,7 +145,11 @@ until it quits, whatever machine runs:</p>
 <td>stays</td>
 </tr>
 <tr>
-<td>the printer is detached, or the model switched to one without it</td>
+<td>the printer is detached, or the model switched to another it fits</td>
+<td>kept, shown dimmed until another printer is plugged in</td>
+</tr>
+<tr>
+<td>the model switched to one the printer does not fit</td>
 <td>kept, but not shown</td>
 </tr>
 <tr>
@@ -207,10 +218,10 @@ In the browser a preset never copies: <code>- copy-paper:</code> does nothing an
 <code>- cut-paper:</code> only cuts.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn secondary" rel="prev" href="/59/help/04-media/magnetic-cards/">← 4 · Magnetic cards</a><a class="btn primary" rel="next" href="/59/help/05-peripherals-and-paper/printer/">5 · The PC-100C printer →</a></nav>
-<p class="help-built">Help built from Calc-U-59-help.zip 3.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Calc-U-59 3.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-59-help.zip 3.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Calc-U-59 3.1.0 release</a>.</p>
 </article>
 </main>
-<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.0.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
+<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.1.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
 <script src="/59/help/help.js" defer></script>
 </body>
 </html>

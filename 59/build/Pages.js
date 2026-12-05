@@ -5,7 +5,7 @@
 // to its chapters through HELP, and check.js fails on a link that leads
 // nowhere.
 
-const RELEASE = "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0";
+const RELEASE = "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0";
 const APP_STORE = "https://apps.apple.com/us/app/calc-u-59/id6761413142";
 
 // Help pages the site pages link to (addresses made by .help/render.js).
@@ -236,14 +236,14 @@ function HomePage() {
     style: {
       margin: "0 0 4px"
     }
-  }, "Version 3.0.0"), /*#__PURE__*/React.createElement("p", {
+  }, "Version 3.1.0"), /*#__PURE__*/React.createElement("p", {
     style: {
       margin: 0,
       fontSize: 14
     }
   }, "The Mac, Windows and Linux builds are free downloads of the ", /*#__PURE__*/React.createElement("a", {
     href: RELEASE
-  }, "3.0.0 release on GitHub"), ". The iPhone and iPad build is on the ", /*#__PURE__*/React.createElement("a", {
+  }, "3.1.0 release on GitHub"), ". The iPhone and iPad build is on the ", /*#__PURE__*/React.createElement("a", {
     href: APP_STORE
   }, "App Store"), ". On Android, the web app ", /*#__PURE__*/React.createElement("a", {
     href: HELP.installAndroid
@@ -674,7 +674,7 @@ function SoftwarePage() {
       marginTop: 0
     }
   }, "These files are maintained in the ", /*#__PURE__*/React.createElement("a", {
-    href: "https://github.com/tinue/Calc-U/tree/calc-u-59-v3.0.0/products/calc-u-59/examples"
+    href: "https://github.com/tinue/Calc-U/tree/calc-u-59-v3.1.0/products/calc-u-59/examples"
   }, "examples/ directory"), " of Calc-U 59 in the Calc-U repository \u2014 its name predates this collection outgrowing \"examples\" \u2014 together with a few internal debugging and screenshot-test files not listed here. The", " ", /*#__PURE__*/React.createElement("a", {
     href: HELP.presets
   }, "preset file format"), " is documented if you want to write your own \u2014 the", " ", /*#__PURE__*/React.createElement("a", {

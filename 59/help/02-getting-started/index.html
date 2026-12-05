@@ -24,7 +24,7 @@
 <header class="site-header"><div class="inner"><a class="brand" href="/59/"><img class="app-icon" src="/59/assets/app-icon.png" alt="Calc-U 59 — TI-59 emulator app icon"/><div class="wm"><span class="top">Calc-U <em>59</em></span><span class="sub">User Guide</span></div></a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span></button><div id="site-nav" class="nav-panel"><nav class="nav"><a href="/59/" class="">Overview</a><a href="/59/help/" class="active">Help</a><a href="/59/help/02-getting-started/installing/" class="">Install</a><a href="/59/play/" class="">Play</a><a href="/59/software/" class="">Software</a><a href="https://github.com/tinue/Calc-U">GitHub</a></nav><a class="nav-cta" href="https://apps.apple.com/us/app/calc-u-59/id6761413142" title="Calc-U 59 TI-59 emulator on the App Store">App Store</a></div></div></header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/59/help/">Help</a> · 3.0.0</p>
+<p class="eyebrow"><a href="/59/help/">Help</a> · 3.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/59/help/01-introduction/"><span class="k dark">1</span><span>Introduction</span></a></li>
 <li class="open"><a class="help-chapter" href="/59/help/02-getting-started/" aria-current="page"><span class="k yellow">2</span><span>Getting started</span></a><ul class="help-parts"><li><a href="/59/help/02-getting-started/" aria-current="page">Getting started</a></li><li><a href="/59/help/02-getting-started/getting-started/">Getting started with Calc-U-59</a></li><li><a href="/59/help/02-getting-started/installing/">Installing Calc-U-59</a></li></ul></li>
@@ -205,6 +205,11 @@ picker, the module slots and the media the product names there. The
 places' controls are in <strong>More ▸ Peripherals ▸</strong> (unless the product
 shows them on a panel), and each other media place has a submenu in
 More: its media to choose, then <strong>Name &amp; Save…</strong>.</p>
+<p>Where the window is too narrow for the whole bar below the faceplate,
+the bar first drops its labels, then the controls the menus also have:
+the places' controls from the right, then the model picker. They are
+still in <strong>Machine ▸ Peripherals ▸</strong>, <strong>Machine ▸ Model ▸</strong> and More, and
+come back as the window grows.</p>
 <p>A model without such a place has no control for it, and no gap where it
 would be. Which controls your product shows for each model is in
 <a href="/59/help/05-peripherals-and-paper/printer/">the product's part of chapter 5</a>.</p>
@@ -238,6 +243,10 @@ settings while an operation runs. The sections are:</p>
 <td>Startup model: &quot;Last used&quot; or one of the models</td>
 </tr>
 <tr>
+<td>Sound</td>
+<td>the calculator's volume, where it has a buzzer</td>
+</tr>
+<tr>
 <td>Startup presets</td>
 <td>for each model, a preset to build it from at a start</td>
 </tr>
@@ -257,6 +266,10 @@ settings while an operation runs. The sections are:</p>
 <td>the product's sections</td>
 <td>the product's own settings</td>
 </tr>
+<tr>
+<td>App log</td>
+<td>how much the app log keeps</td>
+</tr>
 </tbody>
 </table></div>
 <p>A row of a folder shows the folder in use, with <code>~</code> for your home
@@ -267,8 +280,7 @@ of its settings. What each setting means is in <a href="/59/help/08-settings/">S
 <p>You press the keys of the machine in these ways:</p>
 <ul>
 <li><strong>On the faceplate.</strong> Click or touch a key. A click near a key, in the
-gap between two keys, presses the nearest one. You can hold several
-keys at once with several fingers.</li>
+gap between two keys, presses the nearest one.</li>
 <li><strong>On your keyboard.</strong> A host key presses the key or keys the product's
 keyboard map gives for it. A character that needs several keys on the
 machine, such as a shifted character, is typed as those keys one
@@ -278,9 +290,12 @@ map of each model is in <a href="/59/help/10-reference/reference/">the product's
 text of the clipboard (<a href="/59/help/02-getting-started/getting-started/">the product's part of this chapter</a>).</li>
 </ul>
 <p>A key you press is held for at least the shortest time the machine
-needs to see it, also when you let go sooner. When you hold two keys at
-once, the machine sees both down together. When the window loses the
-focus, every key you hold is let go.</p>
+needs to see it, also when you let go sooner. The machine gets one key
+at a time, as its own keyboard does (SHIFT and the other prefix keys are
+pressed on their own, before the key): keys you type faster than it
+takes them wait in turn, and a key you press while another is still down
+goes down once that one is up. When the window loses the focus, every
+key you hold is let go and the keys that wait are dropped.</p>
 <p>While an operation runs (a preset loads, the machine is built), the keys
 you press are not passed on.</p>
 <h3 id="speeding-up">Speeding up</h3>
@@ -289,10 +304,10 @@ runs at full speed while you hold it, and at regular speed again when
 you let go or leave the display.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn secondary" rel="prev" href="/59/help/01-introduction/">← 1 · Calc-U-59</a><a class="btn primary" rel="next" href="/59/help/02-getting-started/getting-started/">2 · Getting started with Calc-U-59 →</a></nav>
-<p class="help-built">Help built from Calc-U-59-help.zip 3.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Calc-U-59 3.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-59-help.zip 3.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Calc-U-59 3.1.0 release</a>.</p>
 </article>
 </main>
-<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.0.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
+<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.1.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
 <script src="/59/help/help.js" defer></script>
 </body>
 </html>

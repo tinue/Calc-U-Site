@@ -15,7 +15,7 @@
 // caches of this app; the fetch handler answers from this release's cache
 // only. The persistent file system is IndexedDB and is never touched here.
 const CACHE_PREFIX = `calcu59-app ${self.registration.scope} `;
-const CACHE_NAME = CACHE_PREFIX + "7c015b6aa2c4e877";
+const CACHE_NAME = CACHE_PREFIX + "87793d444a754ebf";
 
 const ASSETS = [
   "./",
@@ -35,6 +35,9 @@ const ASSETS = [
   "../img/ti58_base.png",
   "../img/ti59_base.png",
   "../fonts/Archivo-OFL.txt",
+  "../fonts/JetBrainsMono-OFL.txt",
+  "../fonts/JetBrainsMonoNL-Bold.woff2",
+  "../fonts/JetBrainsMonoNL-Regular.woff2",
   "../fonts/archivo-400.woff2",
   "../fonts/archivo-700.woff2",
   "../calc.js",
