@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -60,7 +60,9 @@ every model. The product's <a href="/1600/help/09-product-topics/">Product topic
 its models keeps.</p>
 <h2 id="choosing-a-model">Choosing a model</h2>
 <p>Choose the model in the model picker at the left of the control bar, or
-under <strong>Machine ▸ Model ▸</strong>, where the running model is marked.</p>
+under <strong>Machine ▸ Model ▸</strong>, where the running model is marked. Both list
+only the models that can run: a model whose ROM files are missing
+(<a href="#roms">ROMs</a>), or one that has no faceplate, is left out.</p>
 <p>A model switch builds a new machine of that model, as at a start of the
 product:</p>
 <ul>
@@ -85,7 +87,8 @@ loaded.</li>
 one in the other variant, in one step, as when you attach a
 peripheral (<a href="#what-follows-a-change-of-hardware">What follows a change of hardware</a>).</li>
 </ul>
-<p>The submenu of a peripheral is shown only while it is plugged in.</p>
+<p>The submenu of a peripheral is shown only while it is plugged in. A
+variant, or a peripheral, whose ROM files are missing is left out.</p>
 <h2 id="reset-and-cold-boot">Reset and Cold boot</h2>
 <p><strong>Machine ▸ Reset</strong> restarts the machine and keeps its memory, as far as
 the model does. <strong>Machine ▸ Cold boot</strong> starts it as after the batteries
@@ -152,19 +155,27 @@ and peripheral of the product. You never have to look for a ROM, and
 nothing is ever refused while the product runs because a ROM is
 missing.</p>
 <p>When a file of the full set is missing or damaged, which can happen in
-a build of your own before the ROMs were fetched, the product starts no
+a build of your own before the ROMs were fetched, this product starts no
 machine. In place of the faceplate it shows which files are missing or
 bad, and that the full set is needed. There is no control bar and no
 Machine menu then; Help and About still work.</p>
+<p>A product may instead start each model on its own files: then it starts
+a model whose files are all there (the startup model when it can run,
+else the first one that can), says in a notice which models cannot run
+and which files they lack, and leaves them out of the model picker and
+the Model menu. Your
+settings stay as they are, so the startup model comes back once its
+files are there. Only when no model has all its files does it start no
+machine, as above.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/02-getting-started/getting-started/">← 2 · Getting started with Calc-U-1600</a><a class="btn dark" rel="next" href="/1600/help/04-media/">4 · Media →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

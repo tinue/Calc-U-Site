@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -75,7 +75,7 @@ and in <a href="/1600/help/04-media/media/">Media</a>; this page gives the files
 <tr>
 <td>Floppy disk</td>
 <td><code>.floppy.yaml</code></td>
-<td>2</td>
+<td>3</td>
 <td>the CE-1600F drive of the CE-1600P (PC-1600)</td>
 </tr>
 <tr>
@@ -125,12 +125,13 @@ like a bundled module: the bundled modules are searched first, then the
 save folder.</p>
 <h2 id="floppy-disk">Floppy disk</h2>
 <p>A disk for the PC-1600's CE-1600F drive, with two sides, 0 and 1, used
-one at a time. The file holds the raw bytes of both sides and nothing
+one at a time. It is the one disk file of every Calc-U product with a
+floppy drive, so a disk goes from one product to another. The file holds the raw bytes of both sides and nothing
 else: the files on a side are kept in the disk's own file system, which
 the CE-1600P's ROM reads and writes as on real hardware.</p>
-<pre class="lcd"><code class="language-yaml"># Calc-U-1600 CE-1600F floppy disk image
-format: ce1600f-floppy
-format-version: 2
+<pre class="lcd"><code class="language-yaml"># Calc-U-1600 floppy disk image
+format: sharp-floppy
+format-version: 3
 disk-name: &quot;Formatted&quot;
 description: &quot;Formatted, both sides empty&quot;
 template: true
@@ -161,12 +162,12 @@ sides:
 <tr>
 <td><code>format</code></td>
 <td>yes</td>
-<td><code>ce1600f-floppy</code></td>
+<td><code>sharp-floppy</code></td>
 </tr>
 <tr>
 <td><code>format-version</code></td>
 <td>yes</td>
-<td><code>2</code> (version 1, of Calc-U-1600 0.8, named the sides <code>a</code> and <code>b</code>)</td>
+<td><code>3</code>. A file of Calc-U-1600 0.9 (<code>format: ce1600f-floppy</code>, <code>format-version: 2</code>, the same keys otherwise) is read as it is and written as version 3; version 1, of 0.8, named the sides <code>a</code> and <code>b</code> (<a href="#from-08">From 0.8</a>)</td>
 </tr>
 <tr>
 <td><code>disk-name</code></td>
@@ -330,13 +331,13 @@ rename it to <code>.cassette.yaml</code> and change those two keys to
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/10-reference/module-definition-format/">← 10 · Module definition format</a><a class="btn dark" rel="next" href="/1600/help/10-reference/keyboard-map/">10 · Keyboard map →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

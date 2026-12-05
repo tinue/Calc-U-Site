@@ -138,7 +138,8 @@ function calcuCreateAudio() {
 //                    them to /uploads and gives the session the paths);
 //                    nothing picked: not given, "cancelled"
 //   keep-file        {name, bytes, mediaType, kind?}: a download;
-//                    kind "trace" for an ended trace
+//                    kind "trace" for an ended trace, "watch-log" for
+//                    an ended watch log, "coverage" for a saved coverage
 //   open-url         {url}: a new tab
 //   clipboard-text   {text}: copied; without text: the clipboard's text, {text}
 //   clipboard-image  {bytes}: PNG bytes copied;
@@ -184,7 +185,7 @@ function calcuNamedFiles(files) {
   })));
 }
 
-// Both products' downloadBytes.
+// A file or blob for the user to keep, saved as `name`.
 function calcuDownload(name, bytes, type) {
   const url = URL.createObjectURL(new Blob([bytes], {
     type: type || "application/octet-stream"
@@ -1051,15 +1052,16 @@ function calcuPaintMarks(ctx, description, marks, scale, top, bottom) {
 // any paper from its marks and names no printer; the shell places it in its
 // area for panels.
 //
-//   <CalcuPaperPanel shell={shell} owner={peripheralId | null} ownerPlace={place | null}
+//   <CalcuPaperPanel shell={shell} owner={peripheralId | null} connected={bool}
 //                    hint={text} controls={[{id, form: "key" | "switch", on, label?, shortLabel?}]?}
 //                    send={fn?} places={[bar control]} onChoose={fn}
 //                    ownWindow={{own, toggle}?} />
 //
-// owner, ownerPlace: the printer plugged in and its place, from the control
-// state's panel; hint: what shows where the paper would start while there is
-// none (the panel model's); controls: that printer's controls, by default the
-// control state's of the owner on its place; places: the shell's place controls on the paper
+// owner: the printer plugged in, from the control
+// state's panel, or the one plugged in last with connected false (its paper
+// stays, its name is dimmed: paper-owner-off); hint: what shows where the paper would start while there is
+// none (the panel model's); controls: that printer's controls (the panel
+// model's, the control state's of the owner on its place); places: the shell's place controls on the paper
 // (the panel model's), first in the header, onChoose(item) carrying out
 // their choice (the shell's choose); send(command, args) defaults to
 // shell.send; ownWindow: the paper's own window where the page offers it
@@ -1205,7 +1207,7 @@ function calcuViewOf(el) {
 function CalcuPaperPanel({
   shell,
   owner,
-  ownerPlace,
+  connected = true,
   hint,
   controls: given,
   send,
@@ -1214,8 +1216,7 @@ function CalcuPaperPanel({
   ownWindow
 }) {
   const state = useCalcuPaper(shell);
-  const all = useTopic(shell, "control-state", cs => cs && cs.controls || CALCU_PAPER_NO_CONTROLS);
-  const controls = given || all.filter(c => c.peripheral === owner && c.place === ownerPlace);
+  const controls = given || CALCU_PAPER_NO_CONTROLS;
   const entry = calcuPaperOf(state.papers, owner);
   const name = entry ? entry.owner : "";
   const description = entry ? entry.description : null;
@@ -1355,7 +1356,8 @@ function CalcuPaperPanel({
     onChoose: onChoose || (() => {})
   }, "\u{1F5A8}\uFE0E"))), /*#__PURE__*/React.createElement("span", {
     className: "calcu-paper-owner",
-    "data-calcu": "paper-owner"
+    "data-calcu": "paper-owner",
+    "data-connected": connected ? "true" : "false"
   }, name), /*#__PURE__*/React.createElement("span", {
     className: "calcu-paper-views"
   }, textLayer && /*#__PURE__*/React.createElement("button", {
@@ -1785,7 +1787,7 @@ function CalcuSavedMediaDialog({
 /* === shellModel.js === */
 // The shell's rules that run on the page's own clock and measurements, in
 // plain JS: the same rules as library/shell/ (barFit, paperRowCompact, view, LoadingRule,
-// NoticeQueue, the hit rule, PointerTracker), rule by rule, and About's rows
+// NoticeQueue, the hit rule, PointerTracker, fitTextSize), rule by rule, and About's rows
 // of where the page runs. The menus, the bar, the panels, the settings
 // dialog and About are the C++ models', which the worker serves (topic
 // `web.shell`, shell::ModelHost). No React,
@@ -1793,9 +1795,12 @@ function CalcuSavedMediaDialog({
 // whose cases carry the C++ cases' names). A classic script of the component
 // set's closure; every top-level name starts with `calcuShell` or `CALCU_SHELL`.
 //
-//   calcuShellBarFit(faceplate, withoutLabels, withLabels, room?) → {width, labels}
+//   calcuShellBarFit(faceplate, withoutLabels, withLabels, room?, droppable?) → {width, labels, dropped}
 //   calcuShellPaperRowCompact(sizes, rowWidth) → bool
-//   calcuShellView(inputs) → {side, panelsFit, panelsAlone, faceplateWidth, faceplateHeight, room}
+//   calcuShellView(inputs) → {side, panelsFit, panelsAlone, debuggerFits, faceplateWidth, faceplateHeight, room}
+//   calcuShellPanelRow(view, {paperOwned, paperOwnWindow, otherPanel}) → {room, paper, inspector, other, any}
+//   calcuShellLamp() → {lit(active, now), offAt()}: a media place's lamp
+//   calcuShellFitTextSize(upper, room, widthAt) → px: fixed-width text fitted to its width
 //   calcuShellLoading() → {busy(runs, full, now), shown(now), due()}
 //   calcuShellNotices() → {push, refusal, current, close, answer, waiting}; current() is
 //     {seq, text, question, command}, seq numbering the notices queued
@@ -1806,6 +1811,8 @@ function CalcuSavedMediaDialog({
 
 const CALCU_SHELL_ACTIONS = {
   loadPreset: "load-preset",
+  loadBasicProgram: "load-basic-program",
+  loadMachineCode: "load-machine-code",
   savedMedia: "saved-media",
   settings: "settings",
   quit: "quit",
@@ -1843,11 +1850,15 @@ function calcuShellAvailability(entry, key) {
     reason: now ? "" : calcuShellText(holder, "reason")
   };
 }
-function calcuShellBarFit(faceplate, withoutLabels, withLabels, room = Infinity) {
-  const labels = withLabels <= faceplate;
+function calcuShellBarFit(faceplate, withoutLabels, withLabels, room = Infinity, droppable = []) {
+  let needed = withoutLabels,
+    dropped = 0;
+  while (needed > room && dropped < droppable.length) needed -= droppable[dropped++];
+  const labels = dropped === 0 && withLabels <= faceplate;
   return {
     labels,
-    width: Math.min(room, Math.max(faceplate, labels ? withLabels : withoutLabels))
+    width: Math.min(room, Math.max(faceplate, labels ? withLabels : needed)),
+    dropped
   };
 }
 
@@ -1883,9 +1894,10 @@ function calcuShellView(inputs) {
   const least = (side === "beside" ? i.panelsMinWidth : i.panelsMinHeight) || 0;
   const panelsFit = least > 0 && room >= least;
   // The natural orientation always shows the faceplate; turned, only a
-  // faceplate too narrow to use gives way to the panels.
+  // faceplate too narrow to use gives way to the panels, and only to
+  // panels there are (panelsToShow false: none, the faceplate stays).
   const turned = aspect >= 1 !== i.width >= i.height;
-  const panelsAlone = !!i.mobile && turned && side === "below" && panelsFit && faceplateWidth < (i.faceplateUsableWidth || 0);
+  const panelsAlone = i.panelsToShow !== false && !!i.mobile && turned && side === "below" && panelsFit && faceplateWidth < (i.faceplateUsableWidth || 0);
   const across = side === "beside" ? room : i.width;
   const besideThem = !!i.panelsAreDebugger || (i.debuggerMinWidth || 0) > 0 && across >= (i.panelsMinWidth || 0) + i.debuggerMinWidth;
   const debuggerFits = panelsFit && !panelsAlone && besideThem && i.height >= (i.debuggerMinHeight || 0);
@@ -1897,6 +1909,58 @@ function calcuShellView(inputs) {
     faceplateWidth,
     faceplateHeight,
     room
+  };
+}
+
+// The panel row (C++ shell::panelRow) below a wide faceplate:
+// which of its panels show, by the view and what there is.
+// inputs: {paperOwned, paperOwnWindow, otherPanel} → {room, paper, inspector, other, any}
+function calcuShellPanelRow(view, inputs) {
+  const i = inputs || {};
+  const room = !!view.panelsAlone || view.side === "below" && !!view.panelsFit;
+  const paper = room && !i.paperOwnWindow && (!!view.panelsAlone || !!view.debuggerFits || !!i.paperOwned);
+  const other = room && !!i.otherPanel;
+  const inspector = room && !view.panelsAlone && (!!view.debuggerFits || !(paper || other));
+  return {
+    room,
+    paper,
+    inspector,
+    other,
+    any: paper || inspector || other
+  };
+}
+
+// Fixed-width text shrunk to fit its width (C++ shell::fitTextSize): the
+// largest whole pixel size at which the widest line, widthAt(px) wide, fits
+// `room`, between 7 px (every platform) and `upper`; smaller sizes are tried while
+// a size's hinting makes it wider than its share.
+const CALCU_SHELL_TEXT_FIT_LEAST_PX = 7;
+function calcuShellTextFitLeast(upper) {
+  return Math.max(1, Math.min(upper, CALCU_SHELL_TEXT_FIT_LEAST_PX));
+}
+function calcuShellFitTextSize(upper, room, widthAt) {
+  const full = widthAt(upper);
+  if (full <= room || full <= 0 || room <= 0) return full <= room ? upper : calcuShellTextFitLeast(upper);
+  const least = calcuShellTextFitLeast(upper);
+  let px = Math.min(upper, Math.max(least, Math.floor(upper * room / full)));
+  while (px > least && widthAt(px) > room) px--;
+  return px;
+}
+
+// A media place's lamp (C++ shell::LampHold): lit while the place is in
+// `media-activity` and at least CALCU_SHELL_LAMP_HOLD_MS after, in wall time.
+// calcuShellLamp() → {lit(active, now), offAt()}
+const CALCU_SHELL_LAMP_HOLD_MS = 250;
+function calcuShellLamp() {
+  let offAt = -1;
+  return {
+    lit(active, now) {
+      if (active) offAt = now + CALCU_SHELL_LAMP_HOLD_MS;
+      return active || now < offAt;
+    },
+    offAt() {
+      return offAt;
+    }
   };
 }
 
@@ -2142,6 +2206,10 @@ if (typeof module !== "undefined" && module.exports) {
     calcuShellBarFit,
     calcuShellPaperRowCompact,
     calcuShellView,
+    calcuShellFitTextSize,
+    calcuShellTextFitLeast,
+    calcuShellPanelRow,
+    calcuShellLamp,
     calcuShellLoading,
     calcuShellNotices,
     calcuShellKeyAt,
@@ -2149,7 +2217,8 @@ if (typeof module !== "undefined" && module.exports) {
     calcuShellHostRows,
     calcuShellDisplayFacts,
     calcuShellAvailability,
-    CALCU_SHELL_LOADING_MS
+    CALCU_SHELL_LOADING_MS,
+    CALCU_SHELL_LAMP_HOLD_MS
   };
 }
 /* === useShell.jsx === */
@@ -2181,8 +2250,10 @@ if (typeof module !== "undefined" && module.exports) {
 // its name, help address, the page's `version`, `build` and `buildTime`
 // (the worker makes About of them), `product.loadPreset` (optional) in
 // place of the shell's Load Preset… (a product that opens the picked files
-// through the session's `open`), `copyScreen`, `nameAndSave` ({slotButtons}:
-// ShellProduct::nameAndSave) and its items' acts by id. The Name & Save
+// through the session's `open`), `copyScreen`, `loadProgram(kind)` (a product
+// with a program loader: File ▸ Load BASIC Program… "basic", Load Machine
+// Code… "code"), `nameAndSave` ({slotButtons}: ShellProduct::nameAndSave)
+// and its items' acts by id. The Name & Save
 // prompts by place are the models' (`s.nameAndSavePrompts`).
 
 // Whether the page is mobile, fixed while it is open: true for the
@@ -2345,7 +2416,10 @@ function useCalcuShell(shell, product, traits, shellArgs) {
     }
     const a = CALCU_SHELL_ACTIONS;
     if (item.id === a.loadPreset) (product.loadPreset || loadPreset)(); // a product may open the files itself
-    else if (item.id === a.settings) setOpen("settings");else if (item.id === a.about) {
+    else if (item.id === a.loadBasicProgram || item.id === a.loadMachineCode) {
+      // a product with a program loader
+      if (product.loadProgram) product.loadProgram(item.id === a.loadMachineCode ? "code" : "basic");
+    } else if (item.id === a.settings) setOpen("settings");else if (item.id === a.about) {
       setDisplay(calcuShellDisplayFacts(window));
       setOpen("about");
     } else if (item.id === a.savedMedia) setOpen("saved-media");else if (item.id.startsWith(a.nameAndSavePrefix)) nameAndSave(item.args.place);else if (item.id === a.help) calcuWebHostServices().answer("open-url", {
@@ -2661,6 +2735,7 @@ function ShellMenuBar({
   }))));
 }
 /* === ShellControlBar.jsx === */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ShellControlBar -- the control bar of the React set: the groups of useCalcuShell's bar
 // model left to right; pickers with the empty place named ("No printer"); a button for
 // a place one peripheral fits; the library's module picker and the media owners'
@@ -2672,11 +2747,16 @@ function ShellMenuBar({
 // ShellMoreMenu; `compact`: the bar's labels, More's too, unseen).
 //
 //   <ShellControlBar shell={s} slotPicker={Component?} mediaControls={{kind: Component}}
-//                    extra={{AfterModel|Slots|Places|Media|End: [elements]}} compact={bool} />
+//                    extra={{AfterModel|Slots|Places|Media|End: [elements]}} compact={bool} dropped={n} />
 //
 // slotPicker and mediaControls get {shell: s, entry} (the place or media place
-// entry); slotPicker also `short` (the bar model's shortShown). A group the
-// model pushes (a spread bar) takes up the room before it.
+// entry); slotPicker also `short` (the bar model's shortShown), mediaControls
+// `label` (the media place's, "Disk:"). The library's media kinds have their
+// controls here (SHELL_MEDIA_CONTROLS: the floppy drive, the cassette); a
+// product's mediaControls add its own kinds. A group the
+// model pushes (a spread bar) takes up the room before it. `dropped`: how
+// many of the bar model's droppable controls are left out, the rightmost
+// first (useShellBarFit's).
 
 function ShellPicker({
   name,
@@ -2733,19 +2813,42 @@ function ShellPlaceControl({
   }, children === undefined ? c.label : children);
 }
 
-// The set's icon of the More button.
-
+// The library's media kinds and their controls (ShellMedia), for every
+// product's bar.
+const SHELL_MEDIA_CONTROLS = {
+  "floppy-disk": p => /*#__PURE__*/React.createElement(ShellDiskControl, _extends({}, p, {
+    icon: /*#__PURE__*/React.createElement(ShellSaveIcon, null)
+  })),
+  cassette: p => /*#__PURE__*/React.createElement(ShellTapeControl, _extends({}, p, {
+    icon: /*#__PURE__*/React.createElement(ShellSaveIcon, null)
+  }))
+};
 function ShellControlBar({
   shell,
   slotPicker,
   mediaControls,
   extra,
-  compact
+  compact,
+  dropped = 0
 }) {
   const s = shell;
   if (!s.started) return null; // no control state: no bar
   const Slot = slotPicker;
+  // The last `dropped` droppable controls (the rightmost) are left out:
+  // unseen and out of the flow, measurable (useShellBarFit).
+  const droppable = [];
+  for (const g of s.bar) for (const c of g.controls) if (c.droppable) droppable.push(c.id);
+  const gone = new Set(droppable.slice(droppable.length - Math.min(dropped, droppable.length)));
   const render = c => {
+    const control = renderControl(c);
+    if (!control || !c.droppable) return control;
+    return /*#__PURE__*/React.createElement("span", {
+      key: c.id,
+      className: "calcu-bar-droppable" + (gone.has(c.id) ? " calcu-bar-dropped" : ""),
+      "data-bar-drop": c.id
+    }, control);
+  };
+  const renderControl = c => {
     switch (c.kind) {
       case "model":
         return /*#__PURE__*/React.createElement(ShellPicker, {
@@ -2787,13 +2890,14 @@ function ShellControlBar({
         });
       case "media":
         {
-          const Media = mediaControls && mediaControls[c.mediumKind];
+          const Media = mediaControls && mediaControls[c.mediumKind] || SHELL_MEDIA_CONTROLS[c.mediumKind];
           return Media ? /*#__PURE__*/React.createElement("span", {
             key: c.id,
             "data-calcu": `bar-media-${c.id}`
           }, /*#__PURE__*/React.createElement(Media, {
             shell: s,
-            entry: c.entry
+            entry: c.entry,
+            label: c.label
           })) : null;
         }
       default:
@@ -2805,11 +2909,14 @@ function ShellControlBar({
     "data-calcu": "control-bar"
   }, s.bar.map(g => {
     const own = extra && extra[g.group] || [];
-    const shown = g.controls.map(render).filter(Boolean);
-    if (!shown.length && !own.length) return null; // no entry, no control, no gap
+    const drawn = g.controls.map(c => [c, render(c)]).filter(([, el]) => el);
+    if (!drawn.length && !own.length) return null; // no entry, no control, no gap
+    const shown = drawn.map(([, el]) => el);
+    // A group whose every control is left out goes with them (no gap).
+    const allGone = !own.length && drawn.every(([c]) => gone.has(c.id));
     return /*#__PURE__*/React.createElement("span", {
       key: g.group,
-      className: "calcu-shell-bar-group" + (g.pushed ? " calcu-shell-pushed" : ""),
+      className: "calcu-shell-bar-group" + (g.pushed ? " calcu-shell-pushed" : "") + (allGone ? " calcu-bar-dropped" : ""),
       "data-calcu": `bar-group-${g.group}`
     }, shown, own);
   }));
@@ -2822,14 +2929,17 @@ function ShellControlBar({
 // the flow), and the rule gives the labels and the bar's width: as wide as
 // the faceplate, wider only where the controls need more, never wider than
 // `room` (default: none set). The product draws the bar with
-// `compact={!fit.labels}` and `fit.width`.
+// `compact={!fit.labels}`, `dropped={fit.dropped}` and `fit.width`; where
+// the room is too narrow, the droppable controls (`[data-bar-drop]`, those
+// left out measured all the same) go, the rightmost first.
 //
-//   useShellBarFit(ref, faceplate, room?) → {labels, width}
+//   useShellBarFit(ref, faceplate, room?) → {labels, width, dropped}
 
 function useShellBarFit(ref, faceplate, room) {
   const [m, setM] = React.useState({
     without: 0,
-    with: 0
+    with: 0,
+    drop: []
   });
   const measure = React.useCallback(() => {
     const host = ref.current;
@@ -2840,21 +2950,33 @@ function useShellBarFit(ref, faceplate, room) {
     const gap = parseFloat(barStyle.columnGap) || 0;
     const groups = Array.from(bar.children);
     let content = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(barStyle.paddingLeft) + parseFloat(barStyle.paddingRight) + gap * Math.max(0, groups.length - 1);
-    for (const g of groups) content += g.scrollWidth;
+    // A group left out is out of the flow; its controls come back below,
+    // each with its gap in the group, one gap fewer than they take there.
+    for (const g of groups) content += g.classList.contains("calcu-bar-dropped") ? -(parseFloat(getComputedStyle(g).columnGap) || 0) : g.scrollWidth;
+    // Each droppable control with the gap it takes, right to left; those
+    // left out are added back: the bar as if every control were shown.
+    const drop = [];
+    for (const d of bar.querySelectorAll("[data-bar-drop]")) {
+      const w = d.offsetWidth + (parseFloat(getComputedStyle(d.parentElement).columnGap) || 0);
+      drop.unshift(w);
+      if (d.classList.contains("calcu-bar-dropped")) content += w;
+    }
     let labels = 0; // each label and the gap before it in its control
     for (const l of bar.querySelectorAll(".calcu-bar-label")) labels += l.offsetWidth + (parseFloat(getComputedStyle(l.parentElement).columnGap) || 0);
     const compact = bar.classList.contains("calcu-shell-compact");
     const next = compact ? {
       without: content,
-      with: content + labels
+      with: content + labels,
+      drop
     } : {
       without: content - labels,
-      with: content
+      with: content,
+      drop
     };
     // The two measurements (labels shown, labels unseen) differ by rounding;
     // a change smaller than that is no change, or a faceplate as wide as
     // that difference would switch the labels at every render.
-    setM(old => Math.abs(old.without - next.without) < 4 && Math.abs(old.with - next.with) < 4 ? old : next);
+    setM(old => Math.abs(old.without - next.without) < 4 && Math.abs(old.with - next.with) < 4 && old.drop.length === next.drop.length && old.drop.every((w, i) => Math.abs(w - next.drop[i]) < 4) ? old : next);
   }, [ref]);
   React.useLayoutEffect(measure);
   React.useEffect(() => {
@@ -2864,9 +2986,10 @@ function useShellBarFit(ref, faceplate, room) {
     return () => o.disconnect();
   }, [measure]);
   const limit = room === undefined || room === null ? Infinity : room;
-  return m.with ? calcuShellBarFit(faceplate, m.without, m.with, limit) : {
+  return m.with ? calcuShellBarFit(faceplate, m.without, m.with, limit, m.drop) : {
     labels: true,
-    width: Math.min(limit, faceplate)
+    width: Math.min(limit, faceplate),
+    dropped: 0
   };
 }
 /* === ShellSettings.jsx === */
@@ -2876,7 +2999,8 @@ function useShellBarFit(ref, faceplate, room) {
 // held back by nothing. Folder rows show the folder in use with "Reset" (a
 // Web frontend has no folder picker). A startup preset row ends with the
 // model's "Choose…" (`row.choose`), which opens the file picker; the row
-// shows the stored value until the settings topic changes. Names: settings-dialog,
+// shows the stored value until the settings topic changes. A slider row sends
+// as it moves. Names: settings-dialog,
 // setting-<section>-<key>, settings-close.
 
 // No setting has it as its value: a file path or bundle path never starts with NUL.
@@ -2933,6 +3057,21 @@ function ShellSettingRow({
         if (e.key === "Enter") e.currentTarget.blur();
       }
     });
+  } else if (r.widget === "slider") {
+    // Sent as it moves, so the change is heard at once; the number beside it.
+    control = /*#__PURE__*/React.createElement("span", {
+      className: "calcu-shell-slider"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "range",
+      "data-calcu": name,
+      min: row.min,
+      max: row.max,
+      value: Number(row.value),
+      onChange: e => set(Number(e.target.value))
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "calcu-shell-slider-value",
+      "data-calcu": `${name}-shown`
+    }, row.value));
   } else if (r.widget === "text") {
     control = /*#__PURE__*/React.createElement("input", {
       type: "text",
@@ -3097,7 +3236,7 @@ function ShellLoading() {
 //
 //   <ShellPanelArea shell={s} panels={{paper: Component?}}>{product panels}</ShellPanelArea>
 //
-// A component of `panels` gets {shell: s.shell, owner, ownerPlace, hint, places,
+// A component of `panels` gets {shell: s.shell, owner, hint, places,
 // onChoose} (places: the place controls on the paper, s.choose for them).
 
 function ShellPanelArea({
@@ -3117,7 +3256,6 @@ function ShellPanelArea({
       key: p.kind,
       shell: s.shell,
       owner: p.owner || null,
-      ownerPlace: p.ownerPlace || null,
       hint: p.hint,
       places: p.places,
       onChoose: s.choose
@@ -3219,24 +3357,484 @@ function useShellFaceplate(shell, hitMap, ref, options) {
   }, [shell, hitMap, ref]);
   return tracker;
 }
+/* === dotMatrix.js === */
+// A dot-matrix LCD on a canvas, as Qt's DotMatrixLcd draws it:
+//
+//   paintDotMatrix(ctx, layout, display, width, height, colour)
+//     layout: the Web form of shell::DotMatrixLayout (the `lcd` of a
+//     product's faceplate map); display: the library's `display` topic
+//     ({on, frame: {width, height, dots, brightness}, indicators: [{name, on,
+//     brightness}]}; null: a blank panel); width × height: the canvas in CSS
+//     pixels; colour(name): the chrome's colour of that name as CSS. The
+//     background always, the indicators and the dots while the display is
+//     on, each in its ink at the ink's alpha times its brightness (none: 1),
+//     as shell::DotMatrixLayout says.
+//   calcuLitIndicators(indicators, display) → [{text, slot, brightness}]
+//     the indicators lit in `display`, in drawing order
+//     (shell::litIndicators)
+//   calcuMonoFontLoaded(weight) → a promise, resolved once the bundled
+//     fixed-width font (the indicators', the INSPECTOR's) of that weight is
+//     ready (a canvas does not ask for a web font by itself, and keeps what
+//     it drew in the fallback)
+
+// The client's bundled fixed-width font (fonts.css), as the Qt LCD's.
+const CALCU_MONO = '"Calc-U Mono"';
+const CALCU_LCD_FONT = `${CALCU_MONO}, ui-monospace, Menlo, Consolas, monospace`;
+function calcuMonoFontLoaded(weight) {
+  if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
+  return document.fonts.load(`${weight} 12px ${CALCU_MONO}`).catch(() => {});
+}
+function calcuLitIndicators(indicators, display) {
+  const all = display && display.indicators || [];
+  const lit = name => all.some(i => i.name === name && (i.on || i.brightness > 0));
+  const brightness = name => {
+    const i = all.find(x => x.name === name);
+    return i && typeof i.brightness === "number" ? i.brightness : 1;
+  };
+  const out = [];
+  for (const s of indicators || []) {
+    if (s.kind === "flag") {
+      if (s.names.length && lit(s.names[0])) out.push({
+        text: s.caption,
+        slot: s,
+        brightness: brightness(s.names[0])
+      });
+    } else if (s.kind === "join") {
+      const names = s.names.filter(lit);
+      if (names.length) out.push({
+        text: names.join(""),
+        slot: s,
+        brightness: Math.max(...names.map(brightness))
+      });
+    } else if (s.kind === "first") {
+      const first = s.names.find(lit);
+      if (first) out.push({
+        text: first,
+        slot: s,
+        brightness: brightness(first)
+      });
+    } else if (s.kind === "always") {
+      out.push({
+        text: s.caption,
+        slot: s,
+        brightness: 1
+      });
+    }
+  }
+  return out;
+}
+const calcuClampUnit = b => Math.min(1, Math.max(0, b));
+function calcuPaintDots(ctx, g, frame, left, sx, sy, ink) {
+  const cells = g.cellColumns > 0 && g.cellStride >= g.cellColumns;
+  // The pitch cell of frame column `col`, character gaps counted.
+  const cellColumn = col => cells ? Math.floor(col / g.cellColumns) * g.cellStride + col % g.cellColumns : col;
+  const areaX = left + g.x * sx,
+    areaY = g.y * sy;
+  const pitchX = g.pitchX > 0 ? g.pitchX * sx : g.w * sx / (cellColumn(frame.width - 1) + 1);
+  const pitchY = g.pitchY > 0 ? g.pitchY * sy : g.h * sy / frame.height;
+  const sized = g.dotW > 0 && g.dotH > 0;
+  const dotW = sized ? g.dotW * sx : Math.min(pitchX, pitchY) * g.dotFill;
+  const dotH = sized ? g.dotH * sy : dotW;
+  ctx.fillStyle = ink;
+  const dots = frame.dots;
+  const light = frame.brightness && frame.brightness.length === dots.length ? frame.brightness : null;
+  for (let row = 0; row < frame.height; row++) {
+    for (let col = 0; col < frame.width; col++) {
+      const at = row * frame.width + col;
+      if (light ? !(light[at] > 0) : !dots[at]) continue;
+      // The ink's alpha times the dot's brightness, over the glass.
+      if (light) ctx.globalAlpha = calcuClampUnit(light[at]);
+      const cx = areaX + (cellColumn(col) + 0.5) * pitchX;
+      const cy = areaY + (row + 0.5) * pitchY;
+      ctx.fillRect(cx - dotW / 2, cy - dotH / 2, dotW, dotH);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function paintDotMatrix(ctx, layout, display, width, height, colour) {
+  if (!layout) return;
+  const L = layout;
+  const background = colour(L.background),
+    ink = colour(L.ink);
+  // Cleared first: a glass with some transparency shows the art below it.
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  if (!display || !display.on) return;
+  const left = L.padX;
+  const sx = (width - 2 * L.padX) / L.width,
+    sy = height / L.height;
+  const fontSize = L.fontSize * sy;
+  for (const {
+    text,
+    slot: s,
+    brightness
+  } of calcuLitIndicators(L.indicators, display)) {
+    // Its ink blended over the glass by its brightness.
+    ctx.globalAlpha = calcuClampUnit(brightness);
+    const c = s.colour ? colour(s.colour) : ink;
+    const x = left + s.x * sx,
+      y = s.y * sy,
+      w = s.w * sx,
+      h = s.h * sy;
+    if (s.style === "dot") {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.ellipse(x + h / 2, y + h / 2, h / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    if (s.style === "bar") {
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, w, h);
+      continue;
+    }
+    const size = Math.max(1, Math.floor(fontSize * s.scale));
+    ctx.font = `${L.fontWeight} ${size}px ${CALCU_LCD_FONT}`;
+    const textColour = s.textColour ? colour(s.textColour) : background;
+    if (s.fitWidth) {
+      // Scaled across the box's width, centred in it; an inverted one on the box itself.
+      if (s.style === "inverted") {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, 2);else ctx.rect(x, y, w, h);
+        ctx.fill();
+      }
+      const advance = ctx.measureText(text).width;
+      if (advance <= 0) continue;
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.scale(w / advance, 1);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = s.style === "inverted" ? textColour : c;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+      continue;
+    }
+    const centre = s.align === "centre";
+    ctx.textAlign = centre ? "center" : "start";
+    ctx.textBaseline = s.align === "top" ? "top" : "middle";
+    const tx = centre ? x + w / 2 : x;
+    const ty = s.align === "top" ? y : y + h / 2;
+    if (s.style === "inverted") {
+      // A filled rounded box in the colour, the text in the background colour.
+      const tw = ctx.measureText(text).width;
+      const top = (s.align === "top" ? ty : ty - size / 2) - 2;
+      const bx = (centre ? tx - tw / 2 : tx) - 2;
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, top, tw + 4, size + 4, 2);else ctx.rect(bx, top, tw + 4, size + 4);
+      ctx.fill();
+      ctx.fillStyle = textColour;
+    } else {
+      ctx.fillStyle = c;
+    }
+    ctx.fillText(text, tx, ty);
+  }
+  ctx.globalAlpha = 1;
+  const f = display.frame;
+  if (f && f.width > 0 && f.height > 0) calcuPaintDots(ctx, L.dots, f, left, sx, sy, ink);
+}
+/* === ShellFaceplate.jsx === */
+// ShellFaceplate -- a faceplate drawn from a picture, as Qt's FaceplateView
+// and DotMatrixLcd: the art scaled to `width` (aspect kept) on a canvas, the
+// LCD painted over its rectangle from the library's `display` topic
+// (paintDotMatrix), each key live input holds (the topic `held-keys`) drawn
+// pressed in the chrome's `key-pressed`, and so `flashKey` for a moment
+// (Qt's FaceplateView::flashKey) each time `flashCount` goes up: a host tap
+// of it is down and up at once, too short for the held keys. The pointer
+// is useShellFaceplate's on the map's hit map; several pointers; holding the
+// LCD runs at full speed. A switch of the map (one of the machine's own
+// controls) is drawn with its overlay while `switches` has it in the
+// position the art does not show; a press on it is the faceplate's own and
+// sends `set-control` for the other position.
+//
+//   <ShellFaceplate shell model map art aspect width colours flashKey flashCount switches />
+//
+// map: the product's faceplate map (shell::faceplateValue: {model, width,
+// height, distance, display, keys: [{name, x, y, w, h}], lcd, switches:
+// [{name, x, y, w, h, artOn, overlay}]}) or null until it came; art: the
+// picture's file name (calcImage), the overlays file names next to it;
+// aspect: its width / height, known before the map is (layout, prerender);
+// colours: the chrome's colour set in use ({name: css}; null until it came:
+// the LCD is not painted then); switches: the control state's
+// machineControls ([{id, on, …}]; absent: as the art shows them).
+// Transparent buttons over the keys and switches, named by key or switch,
+// serve assistive technology and tests; they take no pointer of their own. A
+// held key with several rectangles is drawn on the one the pointer went down
+// on, else on the first (shell::heldKeyIndex).
+//
+//   calcuFaceplateHitMap(map) → the map's hit map in useShellFaceplate's form
+
+function calcuFaceplateHitMap(map) {
+  if (!map) return null;
+  return {
+    keys: map.keys.map(k => [k.name, {
+      x: k.x,
+      y: k.y,
+      w: k.w,
+      h: k.h
+    }]),
+    display: map.display,
+    distance: map.distance,
+    width: map.width
+  };
+}
+function ShellFaceplateLcd({
+  shell,
+  lcd,
+  rect,
+  colours
+}) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || !colours) return undefined;
+    const ctx = sizeCanvas(canvas, rect.w, rect.h);
+    const colour = name => colours[name] || "";
+    const draw = () => paintDotMatrix(ctx, lcd, shell ? shell.frames.display : null, rect.w, rect.h, colour);
+    draw();
+    let live = true;
+    calcuMonoFontLoaded(lcd.fontWeight || 400).then(() => {
+      if (live) draw();
+    });
+    if (!shell) return () => {
+      live = false;
+    };
+    shell.frames.onFrame = draw;
+    return () => {
+      live = false;
+      if (shell.frames.onFrame === draw) shell.frames.onFrame = null;
+    };
+  }, [shell, lcd, rect.w, rect.h, colours]);
+  return /*#__PURE__*/React.createElement("canvas", {
+    ref: ref,
+    className: "calcu-lcd",
+    "data-calcu": "lcd",
+    style: {
+      left: rect.x,
+      top: rect.y,
+      width: rect.w,
+      height: rect.h
+    },
+    "aria-label": "Display",
+    role: "img"
+  });
+}
+const CALCU_FLASH_MS = 150;
+function ShellFaceplate({
+  shell,
+  model,
+  map,
+  art,
+  aspect,
+  width,
+  colours,
+  flashKey,
+  flashCount,
+  switches
+}) {
+  const [flashing, setFlashing] = React.useState(false);
+  React.useEffect(() => {
+    if (!flashCount) return undefined;
+    setFlashing(true);
+    const t = setTimeout(() => setFlashing(false), CALCU_FLASH_MS);
+    return () => clearTimeout(t);
+  }, [flashCount]);
+  const height = width / aspect;
+  const layout = map && map.model === model ? map : null;
+  const scale = layout ? width / layout.width : 0;
+  const artRef = React.useRef(null);
+  const faceRef = React.useRef(null);
+  const [loaded, setLoaded] = React.useState(0);
+  const held = useTopic(shell, "held-keys");
+  const heldLive = held && held.live || [];
+  const live = flashing && flashKey && !heldLive.includes(flashKey) ? [...heldLive, flashKey] : heldLive;
+  const hitMap = React.useMemo(() => calcuFaceplateHitMap(layout), [layout]);
+  // The switches: each one's position (the art's until the control state
+  // has it), and those drawn with their overlay.
+  const faceSwitches = layout && layout.switches || [];
+  const isOn = s => {
+    const c = (switches || []).find(m => m.id === s.name);
+    return c ? !!c.on : s.artOn;
+  };
+  const overlaid = faceSwitches.filter(s => isOn(s) !== s.artOn);
+  const overlaidNames = overlaid.map(s => s.name).join(" ");
+  const setSwitch = s => {
+    if (shell) shell.send("set-control", {
+      control: s.name,
+      on: !isOn(s)
+    });
+  };
+  const switchRef = React.useRef(null);
+  switchRef.current = {
+    faceSwitches,
+    setSwitch
+  };
+  // The shell's productFirst hook: a press on a switch is the faceplate's
+  // own; any other notes where the pointer went down, in art pixels.
+  const [press, setPress] = React.useState(null);
+  const notePress = React.useCallback((x, y) => {
+    const {
+      faceSwitches: all,
+      setSwitch: set
+    } = switchRef.current;
+    const s = all.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    if (s) {
+      set(s);
+      return true;
+    }
+    setPress({
+      x,
+      y
+    });
+    return false;
+  }, []);
+  React.useEffect(() => setPress(null), [model]);
+  useShellFaceplate(shell, hitMap, faceRef, {
+    productFirst: notePress
+  });
+  const heldIndex = name => {
+    const keys = layout ? layout.keys : [];
+    const hit = press && keys.findIndex(k => k.name === name && press.x >= k.x && press.x < k.x + k.w && press.y >= k.y && press.y < k.y + k.h);
+    return hit !== null && hit >= 0 ? hit : keys.findIndex(k => k.name === name);
+  };
+  const scaled = r => ({
+    x: r.x * scale,
+    y: r.y * scale,
+    w: r.w * scale,
+    h: r.h * scale
+  });
+
+  // The art with its overlays, composed once per art and set of overlays:
+  // a resize only scales it.
+  const composed = React.useRef({
+    key: null,
+    picture: null
+  });
+  React.useEffect(() => {
+    const ctx = sizeCanvas(artRef.current, width, height);
+    ctx.clearRect(0, 0, width, height);
+    const reload = () => setLoaded(n => n + 1);
+    const img = calcImage(art, reload);
+    if (img) {
+      // The overlays go onto the art at its own size, so the art is scaled
+      // once as a whole and an overlay's edge cannot show.
+      let picture = img;
+      const overlays = overlaid.map(s => [s, calcImage(s.overlay, reload)]);
+      if (overlays.length > 0 && overlays.every(([, o]) => o)) {
+        const key = `${art} ${overlaidNames}`;
+        if (composed.current.key !== key) {
+          const whole = document.createElement("canvas");
+          whole.width = img.naturalWidth;
+          whole.height = img.naturalHeight;
+          const g = whole.getContext("2d");
+          g.drawImage(img, 0, 0);
+          for (const [s, o] of overlays) g.drawImage(o, s.x, s.y);
+          composed.current = {
+            key,
+            picture: whole
+          };
+        }
+        picture = composed.current.picture;
+      }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(picture, 0, 0, width, height);
+    }
+  }, [art, width, height, loaded, overlaidNames]); // the overlays by their names
+
+  return /*#__PURE__*/React.createElement("div", {
+    className: "calcu-face calcu-shell-face",
+    "data-calcu": "faceplate",
+    "data-model": model,
+    ref: faceRef,
+    style: {
+      width,
+      height
+    },
+    onContextMenu: e => e.preventDefault()
+  }, /*#__PURE__*/React.createElement("canvas", {
+    ref: artRef,
+    className: "calcu-face-art",
+    style: {
+      width,
+      height
+    },
+    "aria-hidden": "true"
+  }), layout && /*#__PURE__*/React.createElement(ShellFaceplateLcd, {
+    shell: shell,
+    lcd: layout.lcd,
+    rect: scaled(layout.display),
+    colours: colours
+  }), layout && layout.keys.map((k, i) => {
+    const r = scaled(k);
+    return /*#__PURE__*/React.createElement("button", {
+      key: `${k.name}-${i}`,
+      type: "button",
+      tabIndex: -1,
+      className: "calcu-key",
+      "data-key": k.name,
+      "aria-label": k.name,
+      "aria-pressed": live.includes(k.name) && heldIndex(k.name) === i,
+      style: {
+        left: r.x,
+        top: r.y,
+        width: r.w,
+        height: r.h
+      }
+    });
+  }), faceSwitches.map(s => {
+    const r = scaled(s);
+    // A pointer press is the productFirst hook's; this is for assistive technology.
+    return /*#__PURE__*/React.createElement("button", {
+      key: `switch-${s.name}`,
+      type: "button",
+      tabIndex: -1,
+      className: "calcu-key",
+      "data-switch": s.name,
+      "aria-label": s.name,
+      "aria-pressed": isOn(s),
+      onClick: e => {
+        if (e.detail === 0) setSwitch(s);
+      },
+      style: {
+        left: r.x,
+        top: r.y,
+        width: r.w,
+        height: r.h
+      }
+    });
+  }));
+}
 /* === ShellRomsMissing.jsx === */
 // ShellRomsMissing -- in place of the faceplate when the product could not
-// start (its ROMs are missing): the text of the `roms-missing`
-// topic. The product shows it where its faceplate would be; the shell then
-// shows no control bar and no Machine menu. Name: roms-missing.
+// start: its ROMs are missing (the text of the `roms-missing` topic; the
+// shell then shows no control bar and no Machine menu. Name: roms-missing),
+// or, given the shell state's `start` and `failure`, the start failed (the
+// failure's sentence. Name: start-failed). Nothing otherwise.
 //
-//   {s.romsMissing && !s.started ? <ShellRomsMissing shell={s} /> : <Faceplate/>}
+//   <ShellRomsMissing shell={s} start={start} failure={failure} />
 
 function ShellRomsMissing({
-  shell
+  shell,
+  start,
+  failure
 }) {
   const s = shell;
-  if (s.started || !s.romsMissing) return null;
+  if (!s.started && s.romsMissing) {
+    return /*#__PURE__*/React.createElement("div", {
+      className: "calcu-shell-roms-missing",
+      "data-calcu": "roms-missing",
+      role: "alert"
+    }, calcuShellText(s.romsMissing, "text"));
+  }
+  if (start !== "failed") return null;
   return /*#__PURE__*/React.createElement("div", {
     className: "calcu-shell-roms-missing",
-    "data-calcu": "roms-missing",
+    "data-calcu": "start-failed",
     role: "alert"
-  }, calcuShellText(s.romsMissing, "text"));
+  }, failure);
 }
 /* === ShellMoreMenu.jsx === */
 // ShellMoreMenu -- the More button at the end of every bar: the button
@@ -3585,6 +4183,342 @@ function useCalcuPaperWindow(shell, {
     } : undefined
   };
 }
+/* === Panels.jsx === */
+// The panels' frame of the Sharp products' panel row, and the glyph of
+// their Name & Save buttons:
+//   <ShellPanel title panel className? empty? buttons?>{body}</ShellPanel>
+//     a header strip, the body, a button bar at the chrome's heights, so
+//     panels side by side line up; data-panel names it, data-empty says
+//     whether it holds anything.
+//   <ShellPaperDock shell paper onChoose? ownWindow? />
+//     the library's paper panel (CalcuPaperPanel) in that frame, named after
+//     the printer the shell's paper panel entry names; `paper` is that entry
+//     ({owner, ownerConnected, hint, places, controls}), `onChoose` the
+//     shell's choose for the place controls on its header.
+//   useShellPanelRow(client, {product, otherPanel?}) → {row, faceHidden, dock, after}
+//     the panel row of a useShellClient page (shell::panelRow): the paper
+//     may have its own window (useCalcuPaperWindow, never in the row then);
+//     `otherPanel` whether the product's own panel is listed. `row` which
+//     panels the row holds, `faceHidden` ShellClient's (the panels alone),
+//     `dock()` the paper's ShellPaperDock, `after` its own window's portal.
+//   <ShellSaveIcon />
+//     the diskette of Name & Save.
+//   <ShellInspector shell buttons? />
+//     the INSPECTOR (Qt6's qt6/InspectorPanel): the machine's views as
+//     text, through the session's requests `inspector-menu` and
+//     `inspector-view`; its bar a pill per view of the group `pill`, the
+//     pill menus Memory and Dump where the machine has views of their
+//     group, the product's `buttons`, Clear last. `buttons` is an element,
+//     or a function of `add` (text chunks to the output) giving one.
+//     Its text shrinks to fit the panel's width (calcuFitInspectorText).
+
+function ShellPanel({
+  title,
+  className,
+  children,
+  buttons,
+  panel,
+  empty
+}) {
+  return /*#__PURE__*/React.createElement("section", {
+    className: `calcu-panel ${className || ""}`,
+    "data-panel": panel,
+    "data-empty": empty ? "true" : "false"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "calcu-panel-header"
+  }, title), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-panel-body"
+  }, children), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-panel-buttons"
+  }, buttons));
+}
+function ShellPaperDock({
+  shell,
+  paper,
+  onChoose,
+  ownWindow
+}) {
+  const owner = paper.owner || "";
+  const papers = useCalcuPaper(shell);
+  const entry = owner ? papers.papers.find(p => p.printer === owner) : null;
+  const empty = !entry || papers.paper(entry.owner).empty;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "calcu-panel calcu-paper",
+    "data-panel": "paper",
+    "data-owner": owner,
+    "data-empty": empty ? "true" : "false"
+  }, /*#__PURE__*/React.createElement(CalcuPaperPanel, {
+    shell: shell,
+    owner: owner || null,
+    connected: !!paper.ownerConnected,
+    hint: paper.hint,
+    controls: paper.controls || [],
+    places: paper.places || [],
+    onChoose: onChoose,
+    ownWindow: ownWindow
+  }));
+}
+function useShellPanelRow(client, {
+  product,
+  otherPanel
+}) {
+  const {
+    embedded,
+    shell,
+    s,
+    notify,
+    chromeStyle,
+    view
+  } = client;
+  const paperWindow = useCalcuPaperWindow(shell, {
+    paperWindow: embedded.paperWindow,
+    product,
+    notify
+  });
+  const paperPanel = s.panels.find(p => p.kind === "paper") || {};
+  const row = calcuShellPanelRow(view, {
+    paperOwned: !!paperPanel.owner,
+    paperOwnWindow: paperWindow.own,
+    otherPanel: !!otherPanel
+  });
+  const faceHidden = view.panelsAlone && row.any && !client.romsMissing && !client.failed;
+  const dock = () => /*#__PURE__*/React.createElement(ShellPaperDock, {
+    shell: shell,
+    paper: paperPanel,
+    onChoose: s.choose,
+    ownWindow: paperWindow.ownWindow
+  });
+  return {
+    row,
+    faceHidden,
+    dock,
+    after: paperWindow.portal(dock(), chromeStyle)
+  };
+}
+
+// A pill button with a drop-down menu, opening upwards; `entries()`
+// resolves to its items ({label, disabled, onClick}).
+function ShellPillMenu({
+  label,
+  entries
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [items, setItems] = React.useState([]);
+  const ref = React.useRef(null);
+  useShellPillDismiss(ref, open, () => setOpen(false));
+  return /*#__PURE__*/React.createElement("span", {
+    className: "calcu-pillmenu",
+    ref: ref
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-pill",
+    "aria-haspopup": "true",
+    "aria-expanded": open,
+    onClick: async () => {
+      if (open) {
+        setOpen(false);
+        return;
+      }
+      setItems(await entries());
+      setOpen(true);
+    }
+  }, label, " ", /*#__PURE__*/React.createElement("span", {
+    className: "calcu-pill-arrow"
+  }, "\u25BE")), open && /*#__PURE__*/React.createElement("div", {
+    className: "calcu-menu calcu-pillmenu-list",
+    role: "menu"
+  }, items.map((item, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: `calcu-menu-item${item.disabled ? " disabled" : ""}`,
+    role: "menuitem",
+    "aria-disabled": !!item.disabled,
+    onClick: e => {
+      e.stopPropagation();
+      if (item.disabled) return;
+      setOpen(false);
+      item.onClick();
+    }
+  }, item.label))));
+}
+
+// While `active`: a pointer down outside `ref`'s element or Escape calls
+// `close` (an open pill menu).
+function useShellPillDismiss(ref, active, close) {
+  React.useEffect(() => {
+    if (!active) return undefined;
+    const outside = e => {
+      if (!ref.current || !ref.current.contains(e.target)) close();
+    };
+    const escape = e => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape, true);
+    };
+  }, [active]);
+}
+const CALCU_INSPECTOR_MAX_ENTRIES = 200;
+
+// The INSPECTOR's text shrunk to fit its width (calcuShellFitTextSize),
+// between the output's own size (--calcu-panel-output-size) and 7 px;
+// below that it scrolls sideways. Measured on a canvas in the output's
+// font; again when the panel's width changes, the text changes or the
+// bundled font has loaded.
+let calcuInspectorCanvas = null;
+function calcuFitInspectorText(el, text, scrollBar) {
+  const style = getComputedStyle(el);
+  const upper = parseFloat(style.getPropertyValue("--calcu-panel-output-size")) || 11;
+  let widest = "";
+  for (const line of text.split("\n")) if (line.length > widest.length) widest = line;
+  calcuInspectorCanvas = calcuInspectorCanvas || document.createElement("canvas");
+  const ctx = calcuInspectorCanvas.getContext("2d");
+  const widthAt = px => {
+    ctx.font = `${px}px ${style.fontFamily}`;
+    return ctx.measureText(widest).width;
+  };
+  const px = v => parseFloat(v) || 0;
+  // The room with a classic scroll bar's width taken off whether it shows or
+  // not: a smaller size that hides it must not make the text grow again.
+  const borders = px(style.borderLeftWidth) + px(style.borderRightWidth);
+  scrollBar.current = Math.max(scrollBar.current, el.offsetWidth - el.clientWidth - borders);
+  const room = el.offsetWidth - borders - scrollBar.current - px(style.paddingLeft) - px(style.paddingRight);
+  const size = calcuShellFitTextSize(upper, room, widthAt);
+  el.style.fontSize = size < upper ? `${size}px` : "";
+}
+function ShellInspector({
+  shell,
+  buttons
+}) {
+  const [entries, setEntries] = React.useState([]);
+  const [views, setViews] = React.useState([]);
+  const outRef = React.useRef(null);
+  const add = chunks => setEntries(e => e.concat(chunks).slice(-CALCU_INSPECTOR_MAX_ENTRIES));
+  const ask = (name, args) => (shell ? shell.request(name, args) : Promise.resolve({
+    value: null
+  })).then(r => r.value);
+  const menu = async () => ((await ask("inspector-menu", null)) || {}).entries || [];
+  // The pills follow the machine: its menu, asked again for a new model.
+  const model = useTopic(shell, "control-state", cs => cs ? cs.model : null);
+  React.useEffect(() => {
+    let live = true;
+    menu().then(list => {
+      if (live) setViews(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [shell, model]);
+  React.useEffect(() => {
+    const el = outRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [entries]);
+  const showView = async view => {
+    const lines = ((await ask("inspector-view", {
+      view
+    })) || {}).lines;
+    if (lines && lines.length) add([lines.join("\n")]);
+  };
+  // A pill menu's entries, asked when it opens: what applies depends on
+  // what is plugged in.
+  const groupMenu = group => async () => (await menu()).filter(e => e.group === group).map(e => ({
+    label: e.title,
+    disabled: !e.enabled,
+    onClick: () => showView(e.name)
+  }));
+  const has = group => views.some(e => e.group === group);
+  // Joined once per change of the output, not on every render of the page.
+  const text = React.useMemo(() => entries.join("\n"), [entries]);
+  // Fitted as the text changes, and from one observer for the panel's life
+  // as its width changes or the bundled font has loaded (the latest text).
+  const scrollBar = React.useRef(0);
+  const shownText = React.useRef(text);
+  shownText.current = text;
+  const fit = React.useCallback(() => {
+    if (outRef.current) calcuFitInspectorText(outRef.current, shownText.current, scrollBar);
+  }, []);
+  React.useLayoutEffect(fit, [text]);
+  React.useEffect(() => {
+    let live = true;
+    const again = () => {
+      if (live) fit();
+    };
+    const observer = typeof ResizeObserver === "undefined" || !outRef.current ? null : new ResizeObserver(again);
+    if (observer) observer.observe(outRef.current);
+    calcuMonoFontLoaded(400).then(again);
+    return () => {
+      live = false;
+      if (observer) observer.disconnect();
+    };
+  }, []);
+  return /*#__PURE__*/React.createElement(ShellPanel, {
+    title: "INSPECTOR",
+    className: "calcu-inspector",
+    panel: "inspector",
+    buttons: /*#__PURE__*/React.createElement(React.Fragment, null, views.filter(e => e.group === "pill").map(e => /*#__PURE__*/React.createElement("button", {
+      key: e.name,
+      type: "button",
+      className: "calcu-pill",
+      "data-view": e.name,
+      onClick: () => showView(e.name)
+    }, e.title)), has("memory") && /*#__PURE__*/React.createElement(ShellPillMenu, {
+      label: "Memory",
+      entries: groupMenu("memory")
+    }), has("dump") && /*#__PURE__*/React.createElement(ShellPillMenu, {
+      label: "Dump",
+      entries: groupMenu("dump")
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "calcu-bar-stretch"
+    }), typeof buttons === "function" ? buttons(add) : buttons, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "calcu-pill calcu-pill-icon",
+      title: "Clear",
+      "aria-label": "Clear",
+      onClick: () => setEntries([])
+    }, /*#__PURE__*/React.createElement("svg", {
+      viewBox: "0 0 16 16",
+      "aria-hidden": "true"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M3 4h10l-1 10H4L3 4zm2-2h6v1.5H5z",
+      fill: "currentColor",
+      opacity: "0.6"
+    }))))
+  }, /*#__PURE__*/React.createElement("pre", {
+    className: "calcu-panel-output calcu-inspector-output",
+    ref: outRef
+  }, text));
+}
+function ShellSaveIcon() {
+  return /*#__PURE__*/React.createElement("svg", {
+    className: "calcu-save-icon",
+    viewBox: "0 0 16 16",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M2.5 1.5h9l2.5 2.5v9.5a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z",
+    fill: "#3d6fb6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "1.5",
+    width: "7",
+    height: "4.5",
+    fill: "#e9eef6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "8.5",
+    y: "2.3",
+    width: "1.6",
+    height: "2.9",
+    fill: "#3d6fb6"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: "3.5",
+    y: "8.5",
+    width: "9",
+    height: "6",
+    rx: "0.5",
+    fill: "#fff"
+  }));
+}
 /* === hostKeys.js === */
 // Host keys to the typing engine (the family's rule; the Qt6 twin is
 // library/qt6/HostKeys): a browser key event as the
@@ -3683,7 +4617,7 @@ if (typeof module !== "undefined" && module.exports) {
 // A product page's glue to its session, the same for both products' pages.
 //
 //   useShellProduct(shell, {request, args, fallback, version, build, buildTime,
-//                   copyScreen, openFiles, acts}) → {product, ready, chrome}
+//                   copyScreen, openFiles, loadProgram, acts}) → {product, ready, chrome}
 //     the product's data: `request` (`<prefix>.shell-product`) with
 //     `args`, once per distinct `args` while the session runs, its answer
 //     {product, chrome} kept; `fallback` (the shell's frame with nothing of
@@ -3691,10 +4625,11 @@ if (typeof module !== "undefined" && module.exports) {
 //     `build` and `buildTime`; the answer's also Copy Screen (`copyScreen`, or null:
 //     none), Load Preset… (the files picked by the product's
 //     `presetUploads`: the preset with the files it names, through
-//     `openFiles(files, "dialog")`) and the items' acts (`acts`, by id); its
-//     `nameAndSave` the shell carries out. copyScreen, openFiles and acts are read
-//     when used, so they may be new closures at each render. `chrome`: the
-//     answer's chrome (the product's app/ Chrome in shell/Chrome's form),
+//     `openFiles(files, "dialog")`), the program flows (`loadProgram(kind)`,
+//     where the answer has `programSuffixes`) and the items' acts (`acts`, by
+//     id); its `nameAndSave` the shell carries out. copyScreen, openFiles,
+//     loadProgram and acts are read when used, so they may be new closures
+//     at each render. `chrome`: the answer's chrome (the product's app/ Chrome in shell/Chrome's form),
 //     null until it came.
 //   useColourScheme() → true while the system's appearance is dark
 //   calcuChromeStyle(chrome, dark) → the style object of the client's root:
@@ -3754,6 +4689,10 @@ function useShellProduct(shell, options) {
         const files = await calcuPickFiles(p.presetUploads || "", true);
         if (files.length) latest.current.openFiles(files, "dialog");
       },
+      // The program flows where the product has a program loader.
+      loadProgram: p.programSuffixes ? kind => {
+        if (latest.current.loadProgram) latest.current.loadProgram(kind);
+      } : null,
       acts: Object.fromEntries(p.items.map(i => [i.id, () => {
         const act = (latest.current.acts || {})[i.id];
         if (act) act();
@@ -3856,6 +4795,23 @@ function calcuFileDrop(open) {
 //     (nameAndSave.slotButtons) a Name & Save button (`icon` its glyph;
 //     data-calcu="name-and-save-<place>"), usable while the place's medium
 //     can be named and saved, which opens the shell's dialog
+//   <ShellDiskControl shell={s} entry={entry} label={text} icon={element} />
+//     the bar's control of the kind floppy-disk (ShellControlBar's
+//     SHELL_MEDIA_CONTROLS), a floppy drive's place (media/Floppy): its label
+//     (the bar model's; none without one), the picker, the side (a click turns
+//     the disk over), Name & Save (`icon` its glyph) and the drive's lamp, lit while
+//     the place is in `media-activity`; disabled with the place's reason while
+//     no disk can go in. data-calcu: bar-disk-<place>, media-side-<place>,
+//     media-lamp-<place> (data-lamp="<place>")
+//   <ShellTapeControl shell={s} entry={entry} label={text} icon={element} />
+//     the bar's control of the kind cassette (SHELL_MEDIA_CONTROLS), the
+//     cassette's place (media/Cassette): its label (the bar model's), the
+//     tape picker (Blank records into memory), Name & Save (`icon` its glyph)
+//     and the counter (the topic `tape-counter`, read here: a running tape
+//     re-renders this control only), in the lamp's colour while the motor
+//     runs. data-calcu: bar-tape-<place>; the counter data-lamp="tape"
+//   useCalcuMediaLamp(shell, word) → whether the media place's lamp is lit
+//     (calcuShellLamp: while in `media-activity`, a moment longer)
 //   <ShellNameAndSaveButton shell={s} place={word} label={text?} icon={element} />
 //     the Name & Save button of a media place, for the slot pickers and a
 //     product's own media controls: usable while the place's medium can be
@@ -3904,6 +4860,105 @@ function ShellSlotPicker({
     icon: icon
   }));
 }
+
+// Whether the lamp of the media place `word` is lit (calcuShellLamp): while
+// the place is in `media-activity` and the hold's moment after.
+function useCalcuMediaLamp(shell, word) {
+  const activity = useTopic(shell.shell, "media-activity");
+  const active = !!(activity && activity.active && activity.active.includes(word));
+  const hold = React.useRef(null);
+  if (!hold.current) hold.current = calcuShellLamp();
+  const [, look] = React.useState(0);
+  const now = Date.now();
+  const lit = hold.current.lit(active, now);
+  React.useEffect(() => {
+    if (!lit || active) return undefined;
+    const t = setTimeout(() => look(n => n + 1), Math.max(1, hold.current.offAt() - Date.now() + 1));
+    return () => clearTimeout(t);
+  });
+  return lit;
+}
+function ShellDiskControl({
+  shell,
+  entry,
+  label,
+  icon
+}) {
+  const word = calcuShellText(entry, "id");
+  const on = useCalcuMediaLamp(shell, word);
+  const insert = calcuShellAvailability(entry, "insert");
+  const place = insert.now ? calcuMediaPlace(shell.inputs.media, word) : null;
+  const side = place && place.holds && place.holds.side ? 1 : 0;
+  const send = (c, a) => shell.shell.send(c, a);
+  return /*#__PURE__*/React.createElement("fieldset", {
+    className: "calcu-bar-fieldset",
+    "data-calcu": `bar-disk-${word}`,
+    disabled: !insert.now,
+    title: insert.now ? undefined : insert.reason
+  }, label && /*#__PURE__*/React.createElement("span", {
+    className: "calcu-bar-label"
+  }, label), place ? /*#__PURE__*/React.createElement(CalcuMediaPicker, {
+    place: place,
+    send: send
+  }) : /*#__PURE__*/React.createElement("select", {
+    className: "calcu-media-picker",
+    "data-calcu": `media-picker-${word}`,
+    disabled: true
+  }, /*#__PURE__*/React.createElement("option", null, "(empty)")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-button calcu-compact",
+    disabled: !place || !place.holds,
+    title: "Eject and turn the disk over",
+    "data-calcu": `media-side-${word}`,
+    "aria-label": "Disk side",
+    onClick: () => send("media.turn", {
+      place: word
+    })
+  }, String(side)), /*#__PURE__*/React.createElement(ShellNameAndSaveButton, {
+    shell: shell,
+    place: word,
+    label: "disk",
+    icon: icon
+  }), /*#__PURE__*/React.createElement("span", {
+    className: `calcu-lamp${on ? " on" : ""}`,
+    "data-calcu": `media-lamp-${word}`,
+    "data-lamp": word,
+    title: "Drive active -- wait for this to go dark before turning the disk over"
+  }, "\u25CF"));
+}
+function ShellTapeControl({
+  shell,
+  entry,
+  label,
+  icon
+}) {
+  // The media part's word for the one cassette place is its kind's (its id,
+  // cassette-recorder, is the recorder's).
+  const word = calcuShellText(entry, "kind");
+  const counter = useTopic(shell.shell, "tape-counter");
+  const motor = useCalcuMediaLamp(shell, word);
+  const place = calcuMediaPlace(shell.inputs.media, word);
+  const ok = calcuShellAvailability(entry, "insert");
+  return /*#__PURE__*/React.createElement("fieldset", {
+    className: "calcu-bar-fieldset",
+    "data-calcu": `bar-tape-${word}`,
+    disabled: !ok.now,
+    title: ok.now ? undefined : ok.reason
+  }, label && /*#__PURE__*/React.createElement("span", {
+    className: "calcu-bar-label"
+  }, label), /*#__PURE__*/React.createElement(CalcuMediaPicker, {
+    place: place,
+    send: (c, a) => shell.shell.send(c, a)
+  }), /*#__PURE__*/React.createElement(ShellNameAndSaveButton, {
+    shell: shell,
+    place: word,
+    icon: icon
+  }), /*#__PURE__*/React.createElement("span", {
+    className: `calcu-tape-counter${motor ? " on" : ""}${!counter || counter.tapeEmpty ? " empty" : ""}`,
+    "data-lamp": "tape",
+    title: counter ? counter.tapeTip : "No cassette"
+  }, counter ? counter.tapeCounter : "0:00"));
+}
 function ShellNameAndSaveButton({
   shell,
   place,
@@ -3921,620 +4976,19 @@ function ShellNameAndSaveButton({
     onClick: () => shell.nameAndSave(place)
   }, icon);
 }
-/* === painters.js === */
-// Canvas painters: the LCD (Qt6/app/LcdWidget.cpp's algorithm). What is lit
-// is the library's `display` topic ({on, frame: {width, height, dots},
-// indicators: [{name, on}]}); where each indicator goes and the colours are
-// the `lcd` part of the request `c1600.faceplate-map` (app/LcdLayout: the
-// same table the Qt6 LCD draws with). Drawing only. The
-// plotters' paper is the library's paper panel; sizeCanvas and
-// calcImage are the library's (library/web/src/canvas.js).
-
-const MONO_FONT = '"SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
-const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
-
-// The indicators lit in `display`, laid out by the model's slots
-// (lcd::indicators of app/LcdLayout.cpp, kind by kind): [{text, x, scale, style}].
-function lcdIndicators(slots, display) {
-  const lit = name => (display && display.indicators || []).some(i => i.name === name && i.on);
-  const out = [];
-  for (const s of slots || []) {
-    const at = {
-      x: s.x,
-      scale: s.scale,
-      style: s.style
-    };
-    if (s.kind === "flag") {
-      if (lit(s.names[0])) out.push({
-        text: s.caption,
-        ...at
-      });
-    } else if (s.kind === "join") {
-      const text = s.names.filter(lit).join("");
-      if (text) out.push({
-        text,
-        ...at
-      });
-    } else if (s.kind === "first") {
-      const first = s.names.find(lit);
-      if (first) out.push({
-        text: first,
-        ...at
-      });
-    } else if (s.kind === "always") {
-      out.push({
-        text: s.caption,
-        ...at
-      });
-    }
-  }
-  return out;
-}
-function paintDotMatrix(ctx, display, x, y, w, h, ink) {
-  const f = display && display.frame;
-  if (!f || f.width <= 0 || f.height <= 0 || !display.on) return;
-  const dotSpacing = w / f.width;
-  const rowSpacing = h / f.height;
-  const dot = Math.min(dotSpacing, rowSpacing) * 0.9;
-  ctx.fillStyle = ink;
-  const dots = f.dots;
-  for (let row = 0; row < f.height; row++) {
-    for (let col = 0; col < f.width; col++) {
-      if (!dots[row * f.width + col]) continue;
-      const cx = x + (col + 0.5) * dotSpacing;
-      const cy = y + (row + 0.5) * rowSpacing;
-      ctx.fillRect(cx - dot / 2, cy - dot / 2, dot, dot);
-    }
-  }
-}
-function paintLcdPC1500(ctx, display, width, height, L) {
-  const background = rgb(L.background),
-    ink = rgb(L.ink);
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, width, height);
-  if (!display || !display.on) return;
-  // 4 px horizontal padding on the whole panel.
-  const left = 4,
-    totalWidth = width - 8,
-    totalHeight = height;
-  const effectiveHeight = totalHeight * L.p15ContentScale;
-  const barHeight = effectiveHeight * L.p15IndicatorBarFraction / (1 + L.p15IndicatorBarFraction);
-  const canvasHeight = effectiveHeight - barHeight;
-  const fontSize = effectiveHeight * L.p15IndicatorFontHeightFraction;
-  const topInset = effectiveHeight * L.p15IndicatorTopInsetFraction;
-  const matrixTopGap = effectiveHeight * L.p15MatrixTopGapFraction;
-  ctx.font = `600 ${Math.max(1, Math.floor(fontSize))}px ${MONO_FONT}`;
-  ctx.textBaseline = "top";
-  ctx.fillStyle = ink;
-  const y = topInset;
-  for (const ind of lcdIndicators(L.indicators, display)) {
-    const x = left + ind.x * totalWidth;
-    if (ind.style === "dot") {
-      const d = fontSize * 0.4;
-      ctx.beginPath();
-      ctx.ellipse(x + d / 2, y + d / 2, d / 2, d / 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      continue;
-    }
-    ctx.fillText(ind.text, x, y);
-  }
-  paintDotMatrix(ctx, display, left, barHeight + matrixTopGap, totalWidth, canvasHeight, ink);
-}
-function paintLcdPC1600(ctx, display, width, height, L) {
-  const background = rgb(L.background),
-    ink = rgb(L.ink);
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, width, height);
-  if (!display || !display.on) return;
-  const fontSize = height * L.p16LabelFontHeightFraction;
-  const rowHeight = height * L.p16RowHeightFraction;
-  const rowTop = height * L.p16IndicatorRowTop;
-  ctx.textBaseline = "middle";
-  for (const ind of lcdIndicators(L.indicators, display)) {
-    const x = ind.x * width;
-    const size = Math.max(1, Math.floor(fontSize * (ind.scale || 1)));
-    ctx.font = `500 ${size}px ${MONO_FONT}`;
-    const cy = rowTop + rowHeight / 2;
-    if (ind.style === "inverted") {
-      // A filled rounded box in ink, the text in the background colour.
-      const w = ctx.measureText(ind.text).width;
-      const h = size;
-      ctx.fillStyle = ink;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x - 2, cy - h / 2 - 2, w + 4, h + 4, 2);else ctx.rect(x - 2, cy - h / 2 - 2, w + 4, h + 4);
-      ctx.fill();
-      ctx.fillStyle = background;
-    } else {
-      ctx.fillStyle = ink;
-    }
-    ctx.fillText(ind.text, x, cy);
-  }
-  paintDotMatrix(ctx, display, L.p16MatrixLeft * width, L.p16MatrixTop * height, (L.p16MatrixRight - L.p16MatrixLeft) * width, (L.p16MatrixBottom - L.p16MatrixTop) * height, ink);
-}
-
-// The LCD of the model whose faceplate map's `lcd` is `L`; `display` the
-// `display` topic's value (null: a blank panel).
-function paintLcd(ctx, L, display, width, height) {
-  if (!L) return;
-  if (L.pc1600) paintLcdPC1600(ctx, display, width, height, L);else paintLcdPC1500(ctx, display, width, height, L);
-}
-// A PNG Blob of a canvas.
-function canvasPng(canvas) {
-  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-}
-
-// A file or blob for the user to keep (the library's download).
-function downloadBytes(name, bytes, type) {
-  calcuDownload(name, bytes, type);
-}
-
-// A picked/dropped File's bytes.
-function fileBytes(file) {
-  return file.arrayBuffer().then(b => new Uint8Array(b));
-}
-/* === Faceplate.jsx === */
-// The calculator face, as Qt6/app/FaceplateWidget + LcdWidget: the model's
-// artwork scaled to `width` (aspect kept), the LCD painted over its
-// rectangle from the library's `display` topic, a translucent white flash on
-// each key live input holds (the topic `held-keys`; its
-// button, calc.css). The pointer is the React set's (useShellFaceplate):
-// the key under it by the shell's one rule with the
-// hit map of `c1600.faceplate-map` (24 px around a key), several
-// pointers, holding the LCD runs at full speed.
+/* === CodeAddressDialog.jsx === */
+// The dialogs of the program flows (useProgramLoading), each in the React
+// set's ShellModal, as the Qt6 set's (library/qt6/ProgramLoading,
+// CodeAddressDialog): which program of a container, the start address of
+// machine code without a header and what was loaded. Each is done with its
+// answer (null: cancelled).
 //
-// Key rectangles and the LCD rectangle are app/KeyLayout's, in art pixels.
-// Transparent buttons over the keys, named by key, serve assistive
-// technology and tests; they take no pointer of their own.
-
-const FACE_ART = {
-  "PC-1500": "pc1500.png",
-  "PC-1500A": "pc1500A.png",
-  "PC-1600": "pc1600.png"
-};
-// Width / height of each artwork, known before the session is (layout and
-// prerender need it): app/KeyLayout's imageWidth / imageHeight.
-const FACE_ASPECT = {
-  "PC-1500": 4000 / 1760,
-  "PC-1500A": 4000 / 1760,
-  "PC-1600": 4000 / 1777
-};
-
-// The faceplate map's hit map in the form useShellFaceplate takes.
-function hitMapOf(map) {
-  if (!map) return null;
-  return {
-    keys: map.keys.map(k => [k.name, {
-      x: k.x,
-      y: k.y,
-      w: k.w,
-      h: k.h
-    }]),
-    display: map.display,
-    distance: map.distance,
-    width: map.width
-  };
-}
-function LcdCanvas({
-  shell,
-  lcd,
-  rect
-}) {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return undefined;
-    const ctx = sizeCanvas(canvas, rect.w, rect.h);
-    const draw = () => paintLcd(ctx, lcd, shell ? shell.frames.display : null, rect.w, rect.h);
-    draw();
-    if (!shell) return undefined;
-    shell.frames.onFrame = draw;
-    return () => {
-      if (shell.frames.onFrame === draw) shell.frames.onFrame = null;
-    };
-  }, [shell, lcd, rect.w, rect.h]);
-  return /*#__PURE__*/React.createElement("canvas", {
-    ref: ref,
-    className: "calcu-lcd",
-    "data-calcu": "lcd",
-    style: {
-      left: rect.x,
-      top: rect.y,
-      width: rect.w,
-      height: rect.h
-    },
-    "aria-label": "Display",
-    role: "img"
-  });
-}
-function Faceplate({
-  shell,
-  model,
-  map,
-  width,
-  shiftFlash
-}) {
-  const height = width / (FACE_ASPECT[model] || FACE_ASPECT["PC-1500A"]);
-  const layout = map && map.model === model ? map : null;
-  const scale = layout ? width / layout.width : 0;
-  const artRef = React.useRef(null);
-  const faceRef = React.useRef(null);
-  const [loaded, setLoaded] = React.useState(0);
-  const held = useTopic(shell, "held-keys");
-  // A host SHIFT tap is down and up at once, too short for the
-  // held keys: `shiftFlash` counts the taps, each drawn pressed for a moment.
-  const [flashing, setFlashing] = React.useState(false);
-  React.useEffect(() => {
-    if (!shiftFlash) return undefined;
-    setFlashing(true);
-    const t = setTimeout(() => setFlashing(false), 150);
-    return () => clearTimeout(t);
-  }, [shiftFlash]);
-  const heldLive = held && held.live || [];
-  const live = flashing && !heldLive.includes("shift") ? [...heldLive, "shift"] : heldLive;
-  const hitMap = React.useMemo(() => hitMapOf(layout), [layout]);
-  // The shell's productFirst hook notes where the pointer went
-  // down, in art pixels, and never takes the press: a held key with several
-  // rectangles (the PC-1600's two SHIFT keys, one machine key) is drawn on
-  // the one pressed, else on the first (app/KeyLayout's heldKeyIndex).
-  const [press, setPress] = React.useState(null);
-  const notePress = React.useCallback((x, y) => {
-    setPress({
-      x,
-      y
-    });
-    return false;
-  }, []);
-  React.useEffect(() => setPress(null), [model]);
-  useShellFaceplate(shell, hitMap, faceRef, {
-    productFirst: notePress
-  });
-  const heldIndex = name => {
-    const keys = layout ? layout.keys : [];
-    const hit = press && keys.findIndex(k => k.name === name && press.x >= k.x && press.x < k.x + k.w && press.y >= k.y && press.y < k.y + k.h);
-    return hit !== null && hit >= 0 ? hit : keys.findIndex(k => k.name === name);
-  };
-  const scaled = r => ({
-    x: r.x * scale,
-    y: r.y * scale,
-    w: r.w * scale,
-    h: r.h * scale
-  });
-  React.useEffect(() => {
-    const ctx = sizeCanvas(artRef.current, width, height);
-    ctx.clearRect(0, 0, width, height);
-    const img = calcImage(FACE_ART[model] || FACE_ART["PC-1500A"], () => setLoaded(n => n + 1));
-    if (img) {
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, 0, 0, width, height);
-    }
-  }, [model, width, height, loaded]);
-  return /*#__PURE__*/React.createElement("div", {
-    className: "calcu-face",
-    "data-calcu": "faceplate",
-    "data-model": model,
-    ref: faceRef,
-    style: {
-      width,
-      height
-    },
-    onContextMenu: e => e.preventDefault()
-  }, /*#__PURE__*/React.createElement("canvas", {
-    ref: artRef,
-    className: "calcu-face-art",
-    style: {
-      width,
-      height
-    },
-    "aria-hidden": "true"
-  }), layout && /*#__PURE__*/React.createElement(LcdCanvas, {
-    shell: shell,
-    lcd: layout.lcd,
-    rect: scaled(layout.display)
-  }), layout && layout.keys.map((k, i) => {
-    const r = scaled(k);
-    return /*#__PURE__*/React.createElement("button", {
-      key: `${k.name}-${i}`,
-      type: "button",
-      tabIndex: -1,
-      className: "calcu-key",
-      "data-key": k.name,
-      "aria-label": k.name,
-      "aria-pressed": live.includes(k.name) && heldIndex(k.name) === i,
-      style: {
-        left: r.x,
-        top: r.y,
-        width: r.w,
-        height: r.h
-      }
-    });
-  }));
-}
-/* === Panels.jsx === */
-// The product's panels in the shell's panel area, as in the desktop app: the INSPECTOR (Qt6/app/DebugPanel, without
-// TRACE/LOG) always, and the CE-158 printer output (Ce158PrinterWidget)
-// while the product entry `c1600.ce158-printer-panel` says so, in the same
-// chrome: a header strip, the output, a button bar with pill buttons. The
-// plotters' paper is the library's paper panel (CalcuPaperPanel),
-// which the shell's area draws from the control state's panel entry.
-
-function Panel({
-  title,
-  className,
-  children,
-  buttons,
-  panel,
-  empty
-}) {
-  return /*#__PURE__*/React.createElement("section", {
-    className: `calcu-panel ${className || ""}`,
-    "data-panel": panel,
-    "data-empty": empty ? "true" : "false"
-  }, /*#__PURE__*/React.createElement("header", {
-    className: "calcu-panel-header"
-  }, title), /*#__PURE__*/React.createElement("div", {
-    className: "calcu-panel-body"
-  }, children), /*#__PURE__*/React.createElement("div", {
-    className: "calcu-panel-buttons"
-  }, buttons));
-}
-
-// A pill button with a drop-down menu; `entries()` resolves to its
-// MenuList items ({label, disabled, onClick}).
-function PillMenu({
-  label,
-  entries
-}) {
-  const [open, setOpen] = React.useState(false);
-  const [items, setItems] = React.useState([]);
-  const ref = React.useRef(null);
-  useDismiss(ref, open, () => setOpen(false));
-  return /*#__PURE__*/React.createElement("span", {
-    className: "calcu-pillmenu",
-    ref: ref
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "calcu-pill",
-    "aria-haspopup": "true",
-    "aria-expanded": open,
-    onClick: async () => {
-      if (open) {
-        setOpen(false);
-        return;
-      }
-      setItems(await entries());
-      setOpen(true);
-    }
-  }, label, " ", /*#__PURE__*/React.createElement("span", {
-    className: "calcu-pill-arrow"
-  }, "\u25BE")), open && /*#__PURE__*/React.createElement(MenuList, {
-    items: items,
-    onDone: () => setOpen(false),
-    className: "calcu-pillmenu-list"
-  }));
-}
-const INSPECTOR_MAX_ENTRIES = 200;
-
-// `shell`: the React set's shell; the views are the product's requests
-// `c1600.inspector-menu`, `c1600.inspector-view`, `c1600.module-yaml`.
-function Inspector({
-  shell
-}) {
-  const [entries, setEntries] = React.useState([]);
-  const outRef = React.useRef(null);
-  const add = chunks => setEntries(e => e.concat(chunks).slice(-INSPECTOR_MAX_ENTRIES));
-  const ask = (name, args) => (shell ? shell.request(name, args) : Promise.resolve({
-    value: null
-  })).then(r => r.value);
-  React.useEffect(() => {
-    const el = outRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [entries]);
-  const showView = async view => {
-    const text = await ask("c1600.inspector-view", {
-      view
-    });
-    if (text) add([text]);
-  };
-  const menu = dumps => async () => {
-    const list = (await ask("c1600.inspector-menu", {
-      dumps
-    })) || [];
-    return list.map(e => ({
-      label: e.title,
-      disabled: !e.enabled,
-      onClick: () => showView(e.view)
-    }));
-  };
-  return /*#__PURE__*/React.createElement(Panel, {
-    title: "INSPECTOR",
-    className: "calcu-inspector",
-    panel: "inspector",
-    buttons: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-pill",
-      onClick: () => showView(0)
-    }, "Pointers"), /*#__PURE__*/React.createElement(PillMenu, {
-      label: "Memory",
-      entries: menu(false)
-    }), /*#__PURE__*/React.createElement(PillMenu, {
-      label: "Dump",
-      entries: menu(true)
-    }), /*#__PURE__*/React.createElement("span", {
-      className: "calcu-bar-stretch"
-    }), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-pill",
-      title: "The module in each slot, as initial-content: YAML for a module definition",
-      onClick: async () => add((await ask("c1600.module-yaml", null)) || [])
-    }, "Module YAML"), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-pill calcu-pill-icon",
-      title: "Clear",
-      "aria-label": "Clear",
-      onClick: () => setEntries([])
-    }, /*#__PURE__*/React.createElement("svg", {
-      viewBox: "0 0 16 16",
-      "aria-hidden": "true"
-    }, /*#__PURE__*/React.createElement("path", {
-      d: "M3 4h10l-1 10H4L3 4zm2-2h6v1.5H5z",
-      fill: "currentColor",
-      opacity: "0.6"
-    }))))
-  }, /*#__PURE__*/React.createElement("pre", {
-    className: "calcu-inspector-output",
-    ref: outRef
-  }, entries.join("\n")));
-}
-
-// The library's paper panel in the product's chrome: always
-// there, named after the plotter the control state's panel entry names;
-// `ownWindow`: the paper's own window where the page offers it.
-function PaperDock({
-  shell,
-  owner,
-  hint,
-  ownWindow
-}) {
-  const papers = useCalcuPaper(shell);
-  const entry = owner ? papers.papers.find(p => p.printer === owner) : null;
-  const empty = !entry || papers.paper(entry.owner).empty;
-  return /*#__PURE__*/React.createElement("section", {
-    className: "calcu-panel calcu-paper",
-    "data-panel": "paper",
-    "data-owner": owner || "",
-    "data-empty": empty ? "true" : "false"
-  }, /*#__PURE__*/React.createElement(CalcuPaperPanel, {
-    shell: shell,
-    owner: owner || null,
-    hint: hint,
-    ownWindow: ownWindow
-  }));
-}
-
-// The CE-158's printer output: the stream topic `c1600.printer` after the
-// last item cleared (a marker, not a count: the stream keeps only its last
-// items and starts anew on a reset).
-function Ce158Printer({
-  shell
-}) {
-  const printed = useStream(shell, "c1600.printer");
-  const [lastCleared, setLastCleared] = React.useState(null);
-  const items = calcuStreamAfter(printed, lastCleared);
-  const text = items.map(p => p.text).join("");
-  const outRef = React.useRef(null);
-  React.useLayoutEffect(() => {
-    const el = outRef.current;
-    if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= 40) el.scrollTop = el.scrollHeight;
-  }, [text]);
-  const empty = items.length === 0;
-  return /*#__PURE__*/React.createElement(Panel, {
-    title: "CE-158",
-    className: "calcu-printer",
-    panel: "printer",
-    empty: empty,
-    buttons: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-pill",
-      disabled: empty,
-      title: "Save the printed bytes, exactly as sent, to a file.",
-      onClick: () => downloadBytes("ce158-printout.txt", new Blob(items.map(p => p.bytes)))
-    }, "Save\u2026"), /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-pill",
-      disabled: empty,
-      onClick: () => setLastCleared(items[items.length - 1])
-    }, "Clear"))
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "calcu-printer-serial"
-  }, "RS-232C: not available in the browser"), /*#__PURE__*/React.createElement("pre", {
-    className: "calcu-printer-output",
-    ref: outRef
-  }, text));
-}
-
-// The pill menus' list and their dismissal.
-function MenuList({
-  items,
-  onDone,
-  className
-}) {
-  const [open, setOpen] = React.useState(-1);
-  return /*#__PURE__*/React.createElement("div", {
-    className: `calcu-menu ${className || ""}`,
-    role: "menu"
-  }, items.filter(Boolean).map((item, i) => {
-    if (item.separator) return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "calcu-menu-separator",
-      role: "separator"
-    });
-    if (item.heading) return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "calcu-menu-heading"
-    }, item.heading);
-    const hasSub = !!item.submenu;
-    return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: `calcu-menu-item${item.disabled ? " disabled" : ""}${open === i ? " open" : ""}`,
-      role: item.checked === undefined ? "menuitem" : "menuitemcheckbox",
-      "aria-checked": item.checked === undefined ? undefined : !!item.checked,
-      "aria-disabled": !!item.disabled,
-      onPointerEnter: () => setOpen(hasSub ? i : -1),
-      onClick: e => {
-        e.stopPropagation();
-        if (item.disabled) return;
-        if (hasSub) {
-          setOpen(i);
-          return;
-        }
-        onDone();
-        if (item.onClick) item.onClick();
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "calcu-menu-check"
-    }, item.checked ? "✓" : ""), /*#__PURE__*/React.createElement("span", {
-      className: "calcu-menu-label"
-    }, item.label), /*#__PURE__*/React.createElement("span", {
-      className: "calcu-menu-shortcut"
-    }, hasSub ? "▸" : item.shortcut || ""), hasSub && open === i && !item.disabled && /*#__PURE__*/React.createElement(MenuList, {
-      items: item.submenu,
-      onDone: onDone,
-      className: "calcu-submenu"
-    }));
-  }));
-}
-
-// While `active`: a pointer down outside `ref`'s element or Escape calls
-// `close` (an open menu, the menu bar's or a pill's).
-function useDismiss(ref, active, close) {
-  React.useEffect(() => {
-    if (!active) return undefined;
-    const outside = e => {
-      if (!ref.current || !ref.current.contains(e.target)) close();
-    };
-    const escape = e => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("keydown", escape, true);
-    return () => {
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("keydown", escape, true);
-    };
-  }, [active]);
-}
-/* === Dialogs.jsx === */
-function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-// The product's own dialogs: those of the program-file flows (the
-// machine-code start address and its result, "Load which one?"), each in
-// the React set's ShellModal. Settings, About, the notices (a flow's refusal
-// too, through the shell's notify) and "Loading…" are the React set's
-// (ShellDialogs). Each is shown through
-// useDialogs()'s ask(), which resolves with the answer (null: cancelled), so
-// the flows in CalcU1600.jsx read like MainWindow's.
+//   <CalcuProgramChoiceDialog title text options done/>   data-calcu="choice"; the index chosen
+//   <CalcuCodeAddressDialog shell plan bytes index done/> data-calcu="machinecode"; the text typed
+//   <CalcuCodeLoadedDialog result done/>                  data-calcu="loaded"; true
 
 // Cancel and OK (or `label`), the default button.
-function OkCancel({
+function CalcuOkCancel({
   ok,
   cancel,
   label = "OK",
@@ -4550,7 +5004,7 @@ function OkCancel({
     onClick: ok
   }, label));
 }
-function ChoiceDialog({
+function CalcuProgramChoiceDialog({
   title,
   text,
   options,
@@ -4561,7 +5015,7 @@ function ChoiceDialog({
     title: title,
     name: "choice",
     onClose: () => done(null),
-    buttons: /*#__PURE__*/React.createElement(OkCancel, {
+    buttons: /*#__PURE__*/React.createElement(CalcuOkCancel, {
       ok: () => done(index),
       cancel: () => done(null)
     })
@@ -4577,10 +5031,9 @@ function ChoiceDialog({
   }, o))));
 }
 
-// Load Machine Code's start address (as Qt6/app/MachineCodeLoadDialog):
-// each keystroke asks the session's plan (`c1600.code-plan`) with the text;
-// Load is enabled only while it holds. Done with the text, or null.
-function AddressDialog({
+// Each keystroke asks the session's plan (`code-plan`) with the text; Load
+// is enabled only while it holds.
+function CalcuCodeAddressDialog({
   shell,
   plan,
   bytes,
@@ -4594,7 +5047,7 @@ function AddressDialog({
   });
   React.useEffect(() => {
     let live = true;
-    shell.request("c1600.code-plan", {
+    shell.request("code-plan", {
       bytes,
       file: index || 0,
       address: text
@@ -4622,7 +5075,7 @@ function AddressDialog({
     title: "Load Machine Code",
     name: "machinecode",
     onClose: () => done(null),
-    buttons: /*#__PURE__*/React.createElement(OkCancel, {
+    buttons: /*#__PURE__*/React.createElement(CalcuOkCancel, {
       ok: ok,
       cancel: () => done(null),
       label: "Load",
@@ -4651,7 +5104,9 @@ function AddressDialog({
     className: check.valid ? "calcu-shell-notice-text" : "calcu-shell-problem"
   }, check.hint));
 }
-function LoadedDialog({
+
+// How to keep BASIC off the code and how to start it.
+function CalcuCodeLoadedDialog({
   result,
   done
 }) {
@@ -4664,16 +5119,36 @@ function LoadedDialog({
       className: "calcu-shell-default",
       onClick: () => done(true)
     }, "OK")
-  }, /*#__PURE__*/React.createElement("p", null, result.summary, "."), /*#__PURE__*/React.createElement("p", null, "Keep BASIC from overwriting it:", /*#__PURE__*/React.createElement("br", null), result.newCommand && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.newCommand)), /*#__PURE__*/React.createElement("br", null)), /*#__PURE__*/React.createElement("small", null, result.newNote)), /*#__PURE__*/React.createElement("p", null, "Start it:", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.callCommand)), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("small", null, result.callNote)));
+  }, /*#__PURE__*/React.createElement("p", null, result.summary, "."), (result.newCommand || result.newNote) && /*#__PURE__*/React.createElement("p", null, "Keep BASIC from overwriting it:", /*#__PURE__*/React.createElement("br", null), result.newCommand && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.newCommand)), /*#__PURE__*/React.createElement("br", null)), /*#__PURE__*/React.createElement("small", null, result.newNote)), (result.callCommand || result.callNote) && /*#__PURE__*/React.createElement("p", null, "Start it:", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.callCommand)), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("small", null, result.callNote)));
 }
-const DIALOGS = {
-  choice: ChoiceDialog,
-  address: AddressDialog,
-  loaded: LoadedDialog
-};
+/* === useProgramLoading.jsx === */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+// The program flows of a page whose product has a program loader (the
+// product's `programSuffixes`; opening/ProgramPart in the session), as the
+// Qt6 set's (library/qt6/ProgramLoading): File ▸ Load BASIC Program… and
+// Load Machine Code… (the files picked by the kind's suffixes), and a program
+// file the session opened (the stream `program-opened`), which runs the same
+// flow without the file picker. Which program of a container is asked when
+// it holds several; headerless machine code asks its address; loaded code
+// shows how to keep and start it where the loader says, and its starting
+// command, if any, is typed, ready to run. A refusal is the shell's notice.
+//
+//   useProgramLoading(shell, product, {sendChecked, send, notify})
+//     → {loadProgram(kind), element, open}
+//     kind "basic" or "code"; `element`: the open dialog, for the page to
+//     draw; `open`: a dialog is open. Without the product's programSuffixes
+//     it does nothing. The senders are read when used.
 
-// ask(kind, props) shows one dialog and resolves with its answer.
-function useDialogs() {
+// The flow a program kind of the session (opening::programKindName) goes to.
+const calcuProgramFlow = programKind => programKind === "machine-code-program" ? "code" : "basic";
+
+// The dialogs by kind; ask() shows one at a time and resolves with its answer.
+const CALCU_PROGRAM_DIALOGS = {
+  choice: CalcuProgramChoiceDialog,
+  address: CalcuCodeAddressDialog,
+  loaded: CalcuCodeLoadedDialog
+};
+function useCalcuProgramDialogs() {
   const [current, setCurrent] = React.useState(null);
   const queue = React.useRef([]);
   const next = () => setCurrent(queue.current.length ? queue.current.shift() : null);
@@ -4693,7 +5168,7 @@ function useDialogs() {
   }), []);
   let element = null;
   if (current) {
-    const Dialog = DIALOGS[current.kind];
+    const Dialog = CALCU_PROGRAM_DIALOGS[current.kind];
     element = /*#__PURE__*/React.createElement(Dialog, _extends({}, current.props, {
       done: value => {
         current.resolve(value);
@@ -4707,32 +5182,653 @@ function useDialogs() {
     open: !!current
   };
 }
+function useProgramLoading(shell, product, senders) {
+  const dialogs = useCalcuProgramDialogs();
+  const latest = React.useRef(senders);
+  latest.current = senders;
+  const suffixes = product && product.programSuffixes;
+  const programs = useStream(shell, "program-opened");
+  const flow = React.useRef(false); // an opened file's flow runs (one at a time)
+
+  // The program of a container that holds several (from 1); 0 when there
+  // is nothing to choose, null when the user cancels.
+  const pickContained = async (title, name, tapeFiles) => {
+    if (!tapeFiles || tapeFiles.length <= 1) return 0;
+    const names = tapeFiles.map((n, i) => `${i + 1}. ${n}`);
+    const picked = await dialogs.ask("choice", {
+      title,
+      text: `${name} holds ${names.length} files. Load which one?`,
+      options: names
+    });
+    return picked === null ? null : picked + 1;
+  };
+  // The flow of a kind on a file; `index`: the program of a container
+  // already chosen (from 1; 0: nothing to choose), else asked when it holds
+  // several.
+  const openProgram = async (kind, name, bytes, index) => {
+    const {
+      sendChecked,
+      send,
+      notify
+    } = latest.current;
+    const title = kind === "basic" ? "Load BASIC Program" : "Load Machine Code";
+    if (index == null) {
+      const k = await shell.request("program-kind", {
+        bytes
+      });
+      index = await pickContained(title, name, k.done && k.value ? k.value.tapeFiles : null);
+      if (index === null) return;
+    }
+    if (kind === "basic") {
+      await sendChecked("load-basic", {
+        name,
+        bytes,
+        file: index
+      });
+      return;
+    }
+    const planned = await shell.request("code-plan", {
+      bytes,
+      file: index,
+      address: ""
+    });
+    const plan = planned.done ? planned.value : {
+      refusal: planned.reason
+    };
+    let address = "";
+    if (plan.needsAddress) {
+      address = await dialogs.ask("address", {
+        shell,
+        plan,
+        bytes,
+        index
+      });
+      if (address === null) return;
+    } else if (plan.refusal) {
+      notify(`${name}: ${plan.refusal}`);
+      return;
+    }
+    const r = await sendChecked("load-code", {
+      name,
+      bytes,
+      file: index,
+      address
+    });
+    if (!r.done) return;
+    await dialogs.ask("loaded", {
+      result: r.value
+    });
+    // The proposed starting command typed, ready to run: the user presses ENTER.
+    if (r.value.callCommand) send("paste", {
+      text: r.value.callCommand
+    });
+  };
+  const loadProgram = async kind => {
+    if (!suffixes || !shell) return;
+    const [f] = await calcuPickFiles((kind === "basic" ? suffixes.basic : suffixes.code).join(","), false);
+    if (f) openProgram(kind, f.name, new Uint8Array(await f.arrayBuffer()));
+  };
+
+  // A program file the session opened runs the flow of its kind without
+  // the file picker. A container of several programs asks which one; the
+  // program chosen goes to the flow of its own kind. One that comes while a
+  // flow runs is dropped with an app log line. The last program taken marks
+  // the place in the stream (which keeps only its last items and starts
+  // anew on a reset).
+  const taken = React.useRef(null);
+  React.useEffect(() => {
+    if (!shell || !suffixes || dialogs.open) return;
+    const fresh = calcuStreamAfter(programs, taken.current);
+    if (!fresh.length) return;
+    const p = fresh[0];
+    taken.current = p;
+    if (flow.current) {
+      calcuAppLog("info", `Open: a program flow runs; ${p.name} is dropped.`);
+      return;
+    }
+    flow.current = true;
+    (async () => {
+      let kind = calcuProgramFlow(p.kind);
+      const k = await shell.request("program-kind", {
+        bytes: p.bytes
+      });
+      const {
+        tapeFiles,
+        tapePrograms
+      } = k.done && k.value || {};
+      const index = await pickContained("Open", p.name, tapeFiles);
+      if (index === null) return;
+      if (index && tapePrograms && tapePrograms[index - 1]) kind = calcuProgramFlow(tapePrograms[index - 1]);
+      await openProgram(kind, p.name, p.bytes, index);
+    })().finally(() => {
+      flow.current = false;
+    });
+  }, [shell, suffixes, programs, dialogs.open]);
+  return {
+    loadProgram,
+    element: dialogs.element,
+    open: dialogs.open
+  };
+}
+/* === ShellClient.jsx === */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+// A product page whose faceplate is a picture (ShellFaceplate), the shell's
+// control bar below it and its panels under both: the glue such pages
+// share. The session is the React set's
+// (useShell); everything sent is a library command or one of the product's,
+// nothing decided here. The page owns the physical keyboard while focused
+// and the drop. It binds no shortcut to a menu item: those keys are the
+// browser's; the paste event still types.
+//
+//   useShellClient(props, options) → client
+//     props: the component's, the shared ones of embedProps (width,
+//     keyboard, layout, preset, height, model, workerUrl, paperWindow; one
+//     layout, "auto"). options:
+//       name          the component's name (for embedProps); its version,
+//                     build and buildTime are `component`'s
+//       product       the product's name (useShell's)
+//       prefix        its requests' prefix (`<prefix>.shell-product`,
+//                     `<prefix>.faceplate-map`)
+//       noProduct     the shell's frame before the product's data came
+//       defaultModel  the model drawn before the control state names one
+//       faceArt, faceAspect  each model's art and its width / height
+//       fallbackSize  {w, h}: the room before it was measured
+//       browserKeys   the keys that stay the browser's (function keys)
+//       modalOpen     a dialog of the product's own is open
+//       copyScreen, acts  useShellProduct's
+//       (File ▸ Load BASIC Program… and Load Machine Code… are the library's
+//       program flows, useProgramLoading, where the product has a program
+//       loader: no acts)
+//       panelsToShow  (controlState) → whether there are panels to show
+//                     (the view rule's panelsToShow; absent: not passed)
+//     client: {embedded, shell, s, rootRef, send, sendChecked, notify,
+//     openFiles, chrome, chromeStyle, controlState, model, view, faceWidth,
+//     mobile, ready, romsMissing, failed, ...} — what <ShellClient> draws
+//     and what the product's own parts read.
+//
+//   <ShellClient client faceHidden barProps savedMedia after>{panels}</ShellClient>
+//     the client's root (calcu-client calcu-shell-client): the menu bar
+//     (desktop), the storage banner, the faceplate (or ROMs missing, or
+//     the failed start), the control bar
+//     (ShellControlBar with `barProps`) centred under the faceplate,
+//     `children` (the panels), the shell's dialogs, the program flows'
+//     dialogs, `after`. `faceHidden`:
+//     the panels alone, faceplate and bar out of sight.
+//
+// Test hook: the root element's `calcuShell` is the shell (createShell).
+
+// shell.css: the menu bar, 26 px, is taller on a touch screen (pointer: coarse).
+const CALCU_CLIENT_MENU_HEIGHT = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 40 : 26;
+const CALCU_CLIENT_BAR_HEIGHT_UNTIL_CHROME = 40; // the control bar before the engine answered
+const CALCU_SHIFT_TAP_MS = 400;
+const CALCU_SHIFT_TAP_POINTER = 1000; // the screen press a SHIFT tap is sent as (no pointer of the faceplate)
+
+function useShellClient(props, o) {
+  const embedded = embedProps(props, {
+    name: o.name,
+    layouts: ["auto"],
+    layout: "auto"
+  });
+  const {
+    width,
+    height,
+    keyboard
+  } = embedded;
+  const modelProp = embedded.model ? String(embedded.model) : "";
+  const shell = useShell(o.product, {
+    ...embedded,
+    model: modelProp,
+    preset: bundlePathOf(embedded.preset)
+  });
+  const rootRef = React.useRef(null);
+  const hostKeys = React.useRef(null); // the host keys held (the library's calcuHostKeys)
+  if (!hostKeys.current) hostKeys.current = calcuHostKeys();
+  const [shiftFlash, setShiftFlash] = React.useState(0); // SHIFT taps, drawn as a flash
+  const shiftTap = React.useRef(null); // time the bare Shift went down
+  const sRef = React.useRef(null);
+  React.useEffect(() => {
+    if (rootRef.current) rootRef.current.calcuShell = shell;
+  }, [shell]);
+  const start = useShellState(shell, st => st.start);
+  const failure = useShellState(shell, st => st.failure);
+  const notify = text => {
+    if (sRef.current) sRef.current.notify(text);
+  };
+  const sendChecked = (name, args) => sRef.current ? sRef.current.sendChecked(name, args) : Promise.resolve({
+    done: false
+  });
+  const send = (name, args) => shell ? shell.send(name, args || null) : Promise.resolve({
+    done: false,
+    reason: ""
+  });
+
+  // A drop and Load Preset… are the session's `open`: it decides what the
+  // files are (several are one folder in /uploads, its preset opened),
+  // keeps them while busy, refuses with a notice and asks before a medium
+  // of the same name is replaced (the shell's question).
+  const openFiles = (files, way) => calcuOpenFiles(sendChecked, files, way);
+  const {
+    component
+  } = o;
+  const {
+    product,
+    ready: productReady,
+    chrome
+  } = useShellProduct(shell, {
+    request: `${o.prefix}.shell-product`,
+    fallback: o.noProduct,
+    version: component.version,
+    build: component.build,
+    buildTime: component.buildTime,
+    copyScreen: o.copyScreen || null,
+    openFiles,
+    acts: o.acts,
+    loadProgram: kind => programs.loadProgram(kind)
+  });
+  // The program flows, where the product has a program loader.
+  const programs = useProgramLoading(shell, product, {
+    sendChecked,
+    send,
+    notify
+  });
+  const s = useCalcuShell(shell, product, CALCU_SHELL_WEB_TRAITS);
+  sRef.current = s;
+  // The product's chrome (app/'s) as the root's custom properties, light or
+  // dark with the system.
+  const dark = useColourScheme();
+  const chromeStyle = React.useMemo(() => calcuChromeStyle(chrome, dark), [chrome, dark]);
+  // The colours the LCD is painted in (its glass and ink).
+  const chromeColours = chrome ? dark && chrome.dark ? chrome.dark : chrome.light : null;
+  const cs = s.inputs.controlState;
+  const busy = !!(s.inputs.busy && s.inputs.busy.operationRuns);
+  const model = cs && cs.model || modelProp || o.defaultModel;
+
+  // The faceplate maps, one request per model.
+  const maps = useFaceplateMaps(shell, `${o.prefix}.faceplate-map`, model);
+
+  // Ready once the start (an operation: the model, then its preset) is
+  // over: keys pressed while an operation runs are dropped.
+  const [started, setStarted] = React.useState(false);
+  React.useEffect(() => {
+    if (!started && s.started && s.inputs.busy && !busy) setStarted(true);
+  }, [s.started, busy, s.inputs.busy]);
+  const ready = start === "running" && started && !!maps[model] && productReady;
+
+  // The keyboard reaches the calculator without a click first: the client
+  // takes the focus once it runs and after each dialog, unless the host
+  // page has put it elsewhere.
+  const modalOpen = !!o.modalOpen || programs.open || !!s.open || !!s.notice;
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!keyboard || !ready || modalOpen || !el) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) el.focus({
+      preventScroll: true
+    });
+  }, [keyboard, ready, modalOpen]);
+
+  // After a tap or click anywhere but a text field or picker, the keyboard
+  // goes back to the calculator. A control-bar button that kept it would be
+  // pressed again by ENTER or SPACE. A dialog keeps its own focus, and so
+  // does a host page element outside the client.
+  const reclaimFocus = () => {
+    const el = rootRef.current;
+    if (!keyboard || !el) return;
+    setTimeout(() => {
+      if (el.querySelector(".calcu-shell-modal")) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && !el.contains(active)) return;
+      if (active && active !== el && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
+      el.focus({
+        preventScroll: true
+      });
+    }, 0);
+  };
+
+  // ── Keyboard: the session's keyboard map (MainWindow::keyPressEvent /
+  // keyReleaseEvent)
+  const onKeyDown = e => {
+    if (!keyboard || !shell || !s.started || modalOpen) return;
+    shell.unlockAudio();
+    // A key with ⌘ (Ctrl elsewhere) is the browser's: no menu item has a
+    // shortcut here; ⌘V / Ctrl+V comes as the paste event.
+    if (CALCU_HOST_IS_MAC ? e.metaKey : e.ctrlKey && !e.altKey) {
+      shiftTap.current = null;
+      return;
+    }
+    if (e.repeat) {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Shift") {
+      shiftTap.current = performance.now();
+      return;
+    }
+    shiftTap.current = null;
+    if (e.key === "Dead" || e.isComposing) return;
+    if (o.browserKeys.test(e.key)) return;
+    e.preventDefault();
+    const down = hostKeys.current.down(e); // through the keyboard map; none while held
+    if (down) send("host-key-down", down);
+  };
+  const onKeyUp = e => {
+    if (!shell) return;
+    if (e.key === "Shift") {
+      const tapped = shiftTap.current !== null && performance.now() - shiftTap.current <= CALCU_SHIFT_TAP_MS;
+      shiftTap.current = null;
+      // A SHIFT tap is one press of the machine's SHIFT key (the wall-time
+      // rule stays here; the engine holds it its minimum).
+      if (tapped) {
+        send("screen-key-down", {
+          key: "shift",
+          pointer: CALCU_SHIFT_TAP_POINTER
+        });
+        send("screen-key-up", {
+          key: "shift",
+          pointer: CALCU_SHIFT_TAP_POINTER
+        });
+        setShiftFlash(n => n + 1); // too short for the held keys to show
+      }
+    }
+    // The engine keeps a quick tap down long enough to be scanned.
+    const up = hostKeys.current.up(e);
+    if (up) send("host-key-up", up);
+  };
+
+  // The root's handlers: the keys, the focus, audio, the paste and the drop.
+  const rootHandlers = {
+    onKeyDown,
+    onKeyUp,
+    onBlur: () => {
+      if (hostKeys.current.focusLost() && shell) send("focus-lost"); // every held key comes up
+      shiftTap.current = null;
+    },
+    onPointerDown: () => {
+      shiftTap.current = null;
+      if (shell) shell.unlockAudio();
+    },
+    onPointerUp: reclaimFocus,
+    // A button in the client never keeps the focus: every key, Tab included,
+    // goes to the calculator. iOS moves the focus there on its own (a tapped
+    // button after the tap, a menu title on its first letter typed on a
+    // hardware keyboard).
+    onFocusCapture: e => {
+      if (e.target.tagName === "BUTTON" && !e.target.closest(".calcu-shell-modal")) reclaimFocus();
+    },
+    onChange: e => {
+      if (e.target.tagName === "SELECT" && !e.target.closest(".calcu-shell-modal")) {
+        e.target.blur();
+        reclaimFocus();
+      }
+    },
+    onPaste: e => {
+      const text = e.clipboardData && e.clipboardData.getData("text/plain");
+      if (text && shell) {
+        e.preventDefault();
+        send("paste", {
+          text
+        });
+      }
+    },
+    ...calcuFileDrop(shell ? openFiles : null)
+  };
+
+  // ── Layout ──────────────────────────────────────────────────────────
+  const [measured, setMeasured] = React.useState({
+    w: width || 0,
+    h: height || 0
+  });
+  React.useEffect(() => {
+    if (width && height) {
+      setMeasured({
+        w: width,
+        h: height
+      });
+      return undefined;
+    }
+    const el = rootRef.current && rootRef.current.parentElement;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setMeasured({
+      w: width || el.clientWidth,
+      h: height || el.clientHeight
+    }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width, height]);
+  const W = measured.w || o.fallbackSize.w,
+    H = measured.h || o.fallbackSize.h;
+  const mobile = !!s.traits.mobile;
+  const menuHeight = mobile ? 0 : CALCU_CLIENT_MENU_HEIGHT; // mobile has no menu bar
+  // The library's view rule on app/'s chrome: the faceplate as large as
+  // the window allows; the panels below it where the room below takes
+  // them, else by the product's fallback.
+  const sizes = chrome && chrome.sizes || {};
+  const faceAspect = o.faceAspect[model] || o.faceAspect[o.defaultModel];
+  const view = calcuShellView({
+    width: W,
+    height: H,
+    faceplateAspect: faceAspect,
+    fixedHeight: menuHeight + (sizes.barHeight || CALCU_CLIENT_BAR_HEIGHT_UNTIL_CHROME),
+    panelsMinWidth: sizes.panelsMinWidth || 0,
+    panelsMinHeight: sizes.panelsMinHeight || 0,
+    debuggerMinWidth: sizes.debuggerMinWidth || 0,
+    debuggerMinHeight: sizes.debuggerMinHeight || 0,
+    mobile,
+    faceplateUsableWidth: sizes.faceplateUsableWidth || 0,
+    ...(o.panelsToShow && {
+      panelsToShow: o.panelsToShow(cs)
+    })
+  });
+  const faceWidth = Math.max(200, view.faceplateWidth);
+  // The bar below the faceplate by the library's rule: its labels and its
+  // width, centred under the faceplate.
+  const barRef = React.useRef(null);
+  const barFit = useShellBarFit(barRef, faceWidth, W);
+  return {
+    embedded,
+    shell,
+    s,
+    rootRef,
+    rootHandlers,
+    send,
+    sendChecked,
+    notify,
+    openFiles,
+    start,
+    failure,
+    chrome,
+    chromeStyle,
+    chromeColours,
+    controlState: cs,
+    model,
+    map: maps[model] || null,
+    ready,
+    mobile,
+    W,
+    H,
+    view,
+    faceWidth,
+    faceArt: o.faceArt[model] || o.faceArt[o.defaultModel],
+    faceAspect,
+    barRef,
+    barFit,
+    shiftFlash,
+    romsMissing: !!s.romsMissing && !s.started,
+    failed: start === "failed",
+    programDialogs: programs.element
+  };
+}
+function ShellClient({
+  client: c,
+  faceHidden,
+  barProps,
+  savedMedia,
+  after,
+  children
+}) {
+  const {
+    s,
+    shell
+  } = c;
+  return /*#__PURE__*/React.createElement("div", _extends({
+    className: "calcu-client calcu-shell-client",
+    ref: c.rootRef,
+    tabIndex: 0,
+    style: {
+      ...c.chromeStyle,
+      width: c.W,
+      height: c.H
+    },
+    "data-ready": c.ready ? "true" : "false",
+    "data-model": c.model
+  }, c.rootHandlers), !c.mobile && /*#__PURE__*/React.createElement(ShellMenuBar, {
+    shell: s
+  }), /*#__PURE__*/React.createElement(ShellStorageBanner, {
+    shell: shell
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-face-row",
+    style: faceHidden ? {
+      display: "none"
+    } : undefined
+  }, /*#__PURE__*/React.createElement(ShellRomsMissing, {
+    shell: s,
+    start: c.start,
+    failure: c.failure
+  }), !c.romsMissing && !c.failed && /*#__PURE__*/React.createElement(ShellFaceplate, {
+    shell: shell,
+    model: c.model,
+    map: c.map,
+    width: c.faceWidth,
+    colours: c.chromeColours,
+    art: c.faceArt,
+    aspect: c.faceAspect,
+    flashKey: "shift",
+    flashCount: c.shiftFlash,
+    switches: c.controlState && c.controlState.machineControls
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-controlbar",
+    ref: c.barRef,
+    style: faceHidden ? {
+      display: "none"
+    } : {
+      width: c.barFit.width,
+      alignSelf: "center"
+    }
+  }, /*#__PURE__*/React.createElement(ShellControlBar, _extends({
+    shell: s,
+    compact: !c.barFit.labels,
+    dropped: c.barFit.dropped
+  }, barProps))), children, /*#__PURE__*/React.createElement(ShellDialogs, {
+    shell: s,
+    savedMedia: savedMedia
+  }), c.programDialogs, after);
+}
+/* === bytes.js === */
+// The page's small helper that makes bytes of a canvas (the library's
+// canvas helpers are library/web/src/canvas.js).
+
+// A PNG Blob of a canvas.
+function canvasPng(canvas) {
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+/* === Panels.jsx === */
+// The product's panels in the library's frame (ShellPanel, Panels.jsx of
+// the component set), as in the desktop app: the INSPECTOR (the library's
+// ShellInspector with the product's Module YAML) and the CE-158 printer
+// output (Ce158PrinterWidget) while the product entry
+// `c1600.ce158-printer-panel` says so. The plotters' paper is the library's
+// ShellPaperDock.
+
+// The INSPECTOR: the library's ShellInspector over the machine's views,
+// with the product's Module YAML (`c1600.module-yaml`) before Clear.
+function Inspector({
+  shell
+}) {
+  const ask = () => (shell ? shell.request("c1600.module-yaml", null) : Promise.resolve({
+    value: null
+  })).then(r => r.value);
+  return /*#__PURE__*/React.createElement(ShellInspector, {
+    shell: shell,
+    buttons: add => /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "calcu-pill",
+      title: "The module in each slot, as initial-content: YAML for a module definition",
+      onClick: async () => add((await ask()) || [])
+    }, "Module YAML")
+  });
+}
+
+// The CE-158's printer output: the stream topic `c1600.printer` after the
+// last item cleared (a marker, not a count: the stream keeps only its last
+// items and starts anew on a reset).
+function Ce158Printer({
+  shell
+}) {
+  const printed = useStream(shell, "c1600.printer");
+  const [lastCleared, setLastCleared] = React.useState(null);
+  const items = calcuStreamAfter(printed, lastCleared);
+  const text = items.map(p => p.text).join("");
+  const outRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = outRef.current;
+    if (el && el.scrollHeight - el.clientHeight - el.scrollTop <= 40) el.scrollTop = el.scrollHeight;
+  }, [text]);
+  const empty = items.length === 0;
+  return /*#__PURE__*/React.createElement(ShellPanel, {
+    title: "CE-158",
+    className: "calcu-printer",
+    panel: "printer",
+    empty: empty,
+    buttons: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "calcu-pill",
+      disabled: empty,
+      title: "Save the printed bytes, exactly as sent, to a file.",
+      onClick: () => calcuDownload("ce158-printout.txt", new Blob(items.map(p => p.bytes)))
+    }, "Save\u2026"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "calcu-pill",
+      disabled: empty,
+      onClick: () => setLastCleared(items[items.length - 1])
+    }, "Clear"))
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "calcu-printer-serial"
+  }, "RS-232C: not available in the browser"), /*#__PURE__*/React.createElement("pre", {
+    className: "calcu-panel-output calcu-printer-output",
+    ref: outRef
+  }, text));
+}
 /* === CalcU1600.jsx === */
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // CalcU1600 -- the web client, and the one global calc.js exposes
 // (docs/developer/Web-Client.md has the props). Put together from the React
-// set's shell: the shell's menu bar, the faceplate
-// scaled to the width with the shell's pointer (useShellFaceplate), the
-// shell's control bar with the product's disk controls (product entry
-// `c1600.disk-controls`) and the cassette controls, and the
+// set's shell by the library's useShellClient and ShellClient: the shell's
+// menu bar, the faceplate scaled to the width with the shell's pointer
+// (ShellFaceplate), the
+// shell's control bar with the library's disk control (ShellDiskControl,
+// the CE-1600F's) and cassette control (ShellTapeControl), and the
 // shell's area for panels with the paper panel, the INSPECTOR and the
 // CE-158's printer panel; the shell's settings, About, notices and
 // "Loading…". The session is the React set's (useShell); everything sent is a
 // library command or one of the product's (`c1600.*`), nothing decided here.
-// The page owns the physical keyboard while focused, the drop, and the
-// dialog-led flows of the program files (Load BASIC Program…, Load Machine
-// Code…). It binds no shortcut to a menu item: those keys are the
-// browser's; the paste event still types.
-//
-// Test hook: the root element's `calcuShell` is the shell (createShell).
+// The program files' flows (Load BASIC Program…, Load Machine Code…, an
+// opened program file) are the library's (useProgramLoading, by the
+// product's program suffixes).
 
-// calc.css: the menu bar is taller on a touch screen (pointer: coarse).
-const MENU_HEIGHT = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? 40 : 26;
-const BAR_HEIGHT_UNTIL_CHROME = 40; // the control bar before the engine answered
-const SHIFT_TAP_MS = 400;
-const SHIFT_TAP_POINTER = 1000; // the screen press a SHIFT tap is sent as (no pointer of the faceplate)
-const IS_MAC = CALCU_HOST_IS_MAC;
-const DEFAULT_MODEL = "PC-1500A";
+// The art of each model and its width / height, known before the session
+// is (layout and prerender need it): app/KeyLayout's imageWidth /
+// imageHeight. The faceplate map of `c1600.faceplate-map` has app/KeyLayout's
+// key and LCD rectangles in art pixels, 24 px around a key, app/LcdLayout's LCD.
+const FACE_ART = {
+  "PC-1500": "pc1500.png",
+  "PC-1500A": "pc1500A.png",
+  "PC-1600": "pc1600.png"
+};
+const FACE_ASPECT = {
+  "PC-1500": 4000 / 1760,
+  "PC-1500A": 4000 / 1760,
+  "PC-1600": 4000 / 1777
+};
 
 // A grey image (Copy Screen) as a PNG Blob.
 function grayPng(image) {
@@ -4752,133 +5848,13 @@ function grayPng(image) {
   return canvasPng(canvas);
 }
 
-// The standard "save" glyph: a diskette.
-function SaveIcon() {
-  return /*#__PURE__*/React.createElement("svg", {
-    className: "calcu-save-icon",
-    viewBox: "0 0 16 16",
-    "aria-hidden": "true"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M2.5 1.5h9l2.5 2.5v9.5a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z",
-    fill: "#3d6fb6"
-  }), /*#__PURE__*/React.createElement("rect", {
-    x: "4",
-    y: "1.5",
-    width: "7",
-    height: "4.5",
-    fill: "#e9eef6"
-  }), /*#__PURE__*/React.createElement("rect", {
-    x: "8.5",
-    y: "2.3",
-    width: "1.6",
-    height: "2.9",
-    fill: "#3d6fb6"
-  }), /*#__PURE__*/React.createElement("rect", {
-    x: "3.5",
-    y: "8.5",
-    width: "9",
-    height: "6",
-    rx: "0.5",
-    fill: "#fff"
-  }));
-}
-
 // The module picker of a slot (the library's ShellSlotPicker), with its
 // Name & Save button (the product's nameAndSave.slotButtons).
 function SlotControls(props) {
   return /*#__PURE__*/React.createElement(ShellSlotPicker, _extends({}, props, {
-    icon: /*#__PURE__*/React.createElement(SaveIcon, null)
+    icon: /*#__PURE__*/React.createElement(ShellSaveIcon, null)
   }));
 }
-
-// The cassette's controls (the shell's media control of the kind
-// `cassette`): the tape picker (Blank records into memory), Name & Save,
-// the counter with the motor (`c1600.lamps`, read here: a running tape
-// re-renders these controls only).
-function TapeControls({
-  shell,
-  entry
-}) {
-  const lamps = useTopic(shell.shell, "c1600.lamps");
-  const place = calcuMediaPlace(shell.inputs.media, "cassette");
-  const ok = calcuShellAvailability(entry, "insert");
-  return /*#__PURE__*/React.createElement("fieldset", {
-    className: "calcu-bar-fieldset",
-    disabled: !ok.now,
-    title: ok.now ? undefined : ok.reason
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "calcu-bar-label"
-  }, "Cassette:"), /*#__PURE__*/React.createElement(CalcuMediaPicker, {
-    place: place,
-    send: (c, a) => shell.shell.send(c, a)
-  }), /*#__PURE__*/React.createElement(ShellNameAndSaveButton, {
-    shell: shell,
-    place: "cassette",
-    icon: /*#__PURE__*/React.createElement(SaveIcon, null)
-  }), /*#__PURE__*/React.createElement("span", {
-    className: `calcu-tape-counter${lamps && lamps.tapeMotor ? " on" : ""}${!lamps || lamps.tapeEmpty ? " empty" : ""}`,
-    "data-lamp": "tape",
-    title: lamps ? lamps.tapeTip : "No cassette"
-  }, lamps ? lamps.tapeCounter : "0:00"));
-}
-
-// The CE-1600F's disk controls:
-// shown while a PC-1600 has the CE-1600P (the product entry
-// `c1600.disk-controls`), last on the bar; usable while no operation runs
-// (the media place's insert, its reason the tooltip).
-function DiskControls({
-  s
-}) {
-  const lamps = useTopic(s.shell, "c1600.lamps");
-  const cs = s.inputs.controlState;
-  const entry = cs && cs.product ? cs.product["c1600.disk-controls"] : null;
-  if (!entry || !entry.shown) return null;
-  const floppy = calcuShellList(cs, "mediaPlaces").find(m => calcuShellText(m, "id") === "floppy");
-  const insert = floppy ? calcuShellAvailability(floppy, "insert") : {
-    now: true,
-    reason: ""
-  };
-  const place = insert.now ? calcuMediaPlace(s.inputs.media, "floppy") : null;
-  const side = place && place.holds && place.holds.side ? 1 : 0;
-  const send = (c, a) => s.shell.send(c, a);
-  return /*#__PURE__*/React.createElement("fieldset", {
-    className: "calcu-bar-fieldset",
-    "data-calcu": "bar-disk",
-    disabled: !insert.now,
-    title: insert.now ? undefined : insert.reason
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "calcu-bar-label"
-  }, "Disk:"), place ? /*#__PURE__*/React.createElement(CalcuMediaPicker, {
-    place: place,
-    send: send
-  }) : /*#__PURE__*/React.createElement("select", {
-    className: "calcu-media-picker",
-    "data-calcu": "media-picker-floppy",
-    disabled: true
-  }, /*#__PURE__*/React.createElement("option", null, "(empty)")), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "calcu-button calcu-compact",
-    disabled: !place || !place.holds,
-    title: "Eject and turn the disk over",
-    "data-calcu": "disk-side",
-    "aria-label": "Disk side",
-    onClick: () => send("media.turn", {
-      place: "floppy"
-    })
-  }, String(side)), /*#__PURE__*/React.createElement(ShellNameAndSaveButton, {
-    shell: s,
-    place: "floppy",
-    label: "disk",
-    icon: /*#__PURE__*/React.createElement(SaveIcon, null)
-  }), /*#__PURE__*/React.createElement("span", {
-    className: `calcu-lamp${lamps && lamps.floppyMotor ? " on" : ""}`,
-    "data-lamp": "floppy",
-    title: "Drive active -- wait for this to go dark before turning the disk over"
-  }, "\u25CF"));
-}
-const C1600_MEDIA_CONTROLS = {
-  cassette: TapeControls
-};
 
 // The paper panel is placed by the product's layout (the INSPECTOR,
 // the paper, the CE-158's printer, in this order; only with room), so the
@@ -4906,162 +5882,28 @@ const C1600_NO_PRODUCT = {
 // with an app log warning. `model` is the model's name (PC-1600); `preset` a
 // path of the bundle, with or without `examples:`.
 function CalcU1600(props) {
-  const embedded = embedProps(props, {
+  const client = useShellClient(props, {
     name: "CalcU1600",
-    layouts: ["auto"],
-    layout: "auto"
+    product: "Calc-U-1600",
+    prefix: "c1600",
+    component: CalcU1600,
+    noProduct: C1600_NO_PRODUCT,
+    defaultModel: "PC-1500A",
+    faceArt: FACE_ART,
+    faceAspect: FACE_ASPECT,
+    fallbackSize: {
+      w: 900,
+      h: 600
+    },
+    // Function keys past F6 and the like stay the browser's.
+    browserKeys: /^F([7-9]|1\d)$/,
+    copyScreen: () => copyScreen()
   });
   const {
-    width,
-    height,
-    keyboard
-  } = embedded;
-  const modelProp = embedded.model ? String(embedded.model) : "";
-  const shell = useShell("Calc-U-1600", {
-    ...embedded,
-    model: modelProp,
-    preset: bundlePathOf(embedded.preset)
-  });
-  const rootRef = React.useRef(null);
-  const hostKeys = React.useRef(null); // the host keys held (the library's calcuHostKeys)
-  if (!hostKeys.current) hostKeys.current = calcuHostKeys();
-  const [shiftFlash, setShiftFlash] = React.useState(0); // SHIFT taps, drawn as a flash
-  const shiftTap = React.useRef(null); // time the bare Shift went down
-  const programFlow = React.useRef(false); // a program flow runs (one at a time)
-  const dialogs = useDialogs();
-  const sRef = React.useRef(null);
-  React.useEffect(() => {
-    if (rootRef.current) rootRef.current.calcuShell = shell;
-  }, [shell]);
-  const start = useShellState(shell, st => st.start);
-  const failure = useShellState(shell, st => st.failure);
-  const programs = useStream(shell, "c1600.program-opened");
-  const tell = text => {
-    if (sRef.current) sRef.current.notify(text);
-  };
-  const sendChecked = (name, args) => sRef.current ? sRef.current.sendChecked(name, args) : Promise.resolve({
-    done: false
-  });
-  const send = (name, args) => shell ? shell.send(name, args || null) : Promise.resolve({
-    done: false,
-    reason: ""
-  });
-
-  // A drop and Load Preset… are the session's `open`: it decides what the
-  // files are (several are one folder in /uploads, its preset opened),
-  // keeps them while busy, refuses with a notice and asks before a medium
-  // of the same name is replaced (the shell's question). A program file comes back as the stream c1600.program-opened.
-  const openFiles = (files, way) => calcuOpenFiles(sendChecked, files, way);
-
-  // Load BASIC Program / Load Machine Code on a file: the session's file kind, the WAV's choice, then the load.
-  // `index`: the file of a WAV already chosen (from 1); otherwise asked when
-  // it holds several.
-  // The file of a WAV that holds several (from 1); 0 when
-  // there is nothing to choose, null when the user cancels.
-  const pickWavFile = async (title, name, tapeFiles) => {
-    if (!tapeFiles || tapeFiles.length <= 1) return 0;
-    const names = tapeFiles.map((n, i) => `${i + 1}. ${n}`);
-    const picked = await dialogs.ask("choice", {
-      title,
-      text: `${name} holds ${names.length} files. Load which one?`,
-      options: names
-    });
-    return picked === null ? null : picked + 1;
-  };
-  const openProgram = async (kind, name, bytes, index) => {
-    const title = kind === "basic" ? "Load BASIC Program" : "Load Machine Code";
-    if (!index) {
-      const k = await shell.request("c1600.file-kind", {
-        bytes
-      });
-      index = await pickWavFile(title, name, k.done && k.value ? k.value.tapeFiles : null);
-      if (index === null) return;
-    }
-    index = index || 0;
-    if (kind === "basic") {
-      await sendChecked("c1600.load-basic", {
-        name,
-        bytes,
-        file: index
-      });
-      return;
-    }
-    const planned = await shell.request("c1600.code-plan", {
-      bytes,
-      file: index,
-      address: ""
-    });
-    const plan = planned.done ? planned.value : {
-      refusal: planned.reason
-    };
-    let address = "";
-    if (plan.needsAddress) {
-      address = await dialogs.ask("address", {
-        shell,
-        plan,
-        bytes,
-        index
-      });
-      if (address === null) return;
-    } else if (plan.refusal) {
-      tell(`${name}: ${plan.refusal}`);
-      return;
-    }
-    const r = await sendChecked("c1600.load-code", {
-      name,
-      bytes,
-      file: index,
-      address
-    });
-    if (!r.done) return;
-    await dialogs.ask("loaded", {
-      result: r.value
-    });
-    // Type the proposed CALL, ready to run: the user presses ENTER.
-    send("paste", {
-      text: r.value.callCommand
-    });
-  };
-  const pickProgram = async kind => {
-    const [f] = await calcuPickFiles(kind === "basic" ? ".bas,.bbin,.wav" : ".bin,.wav", false);
-    if (f) openProgram(kind, f.name, await fileBytes(f));
-  };
-
-  // A program file the session opened runs the flow
-  // of Load BASIC Program… or Load Machine Code… without its file dialog.
-  // A WAV with several files asks which one; the file chosen goes to the
-  // flow of its own kind. One flow at a time: one that comes meanwhile is
-  // dropped with an app log line. The last program taken marks the place in the
-  // stream (which keeps only its last items and starts anew on a reset).
-  const programTaken = React.useRef(null);
-  React.useEffect(() => {
-    if (!shell || dialogs.open) return;
-    const fresh = calcuStreamAfter(programs, programTaken.current);
-    if (!fresh.length) return;
-    const p = fresh[0];
-    programTaken.current = p;
-    if (programFlow.current) {
-      calcuAppLog("info", `Open: a program flow runs; ${p.name} is dropped.`);
-      return;
-    }
-    programFlow.current = true;
-    (async () => {
-      let flow = p.kind === "machine-code-program" ? "code" : "basic";
-      const k = await shell.request("c1600.file-kind", {
-        bytes: p.bytes
-      });
-      const {
-        tapeFiles,
-        tapeKinds
-      } = k.done && k.value || {};
-      const index = await pickWavFile("Open", p.name, tapeFiles);
-      if (index === null) return;
-      if (index && tapeKinds && tapeKinds[index - 1]) flow = tapeKinds[index - 1].startsWith("code-") ? "code" : "basic";
-      await openProgram(flow, p.name, p.bytes, index);
-    })().finally(() => {
-      programFlow.current = false;
-    });
-  }, [shell, programs, dialogs.open]);
+    shell,
+    s
+  } = client;
+  const cs = client.controlState;
   const copyScreen = () => {
     // Armed in the click, as the paper's Copy; a refused picture disarms it:
     // nothing is copied, and the app log names the session's reason.
@@ -5084,315 +5926,44 @@ function CalcU1600(props) {
     }).catch(e => notMade(calcuErrorText(e)));
   };
 
-  // The product's shell data with the page's acts. Load Preset…: the
-  // picked files through the session's `open` (a preset with the files it
-  // names, as one folder).
-  const {
-    product,
-    ready: productReady,
-    chrome
-  } = useShellProduct(shell, {
-    request: "c1600.shell-product",
-    fallback: C1600_NO_PRODUCT,
-    version: CalcU1600.version,
-    build: CalcU1600.build,
-    buildTime: CalcU1600.buildTime,
-    copyScreen,
-    openFiles,
-    acts: {
-      "load-basic-program": () => pickProgram("basic"),
-      "load-machine-code": () => pickProgram("code")
-    }
-  });
-  const s = useCalcuShell(shell, product, CALCU_SHELL_WEB_TRAITS);
-  sRef.current = s;
-  // The paper's own window: never in the row then.
-  const paperWindow = useCalcuPaperWindow(shell, {
-    paperWindow: embedded.paperWindow,
-    product: "Calc-U-1600",
-    notify: tell
-  });
-  const ownWindow = paperWindow.ownWindow;
-  // The product's chrome (app/SharpChrome) as the root's custom properties,
-  // light or dark with the system.
-  const dark = useColourScheme();
-  const chromeStyle = React.useMemo(() => calcuChromeStyle(chrome, dark), [chrome, dark]);
-  const cs = s.inputs.controlState;
-  const busy = !!(s.inputs.busy && s.inputs.busy.operationRuns);
-  const model = cs && cs.model || modelProp || DEFAULT_MODEL;
-
-  // The faceplate maps, one request per model.
-  const maps = useFaceplateMaps(shell, "c1600.faceplate-map", model);
-
-  // Ready once the start (an operation: the model, then its preset) is
-  // over: keys pressed while an operation runs are dropped.
-  const [started, setStarted] = React.useState(false);
-  React.useEffect(() => {
-    if (!started && s.started && s.inputs.busy && !busy) setStarted(true);
-  }, [s.started, busy, s.inputs.busy]);
-  const ready = start === "running" && started && !!maps[model] && productReady;
-
-  // The keyboard reaches the calculator without a click first: the client
-  // takes the focus once it runs and after each dialog, unless the host
-  // page has put it elsewhere.
-  const modalOpen = dialogs.open || !!s.open || !!s.notice;
-  React.useEffect(() => {
-    const el = rootRef.current;
-    if (!keyboard || !ready || modalOpen || !el) return;
-    const active = document.activeElement;
-    if (!active || active === document.body) el.focus({
-      preventScroll: true
-    });
-  }, [keyboard, ready, modalOpen]);
-
-  // After a tap or click anywhere but a text field or picker, the keyboard
-  // goes back to the calculator. A control-bar button that kept it would be
-  // pressed again by ENTER or SPACE. A dialog keeps its own focus, and so
-  // does a host page element outside the client.
-  const reclaimFocus = () => {
-    const el = rootRef.current;
-    if (!keyboard || !el) return;
-    setTimeout(() => {
-      if (el.querySelector(".calcu-shell-modal")) return;
-      const active = document.activeElement;
-      if (active && active !== document.body && !el.contains(active)) return;
-      if (active && active !== el && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
-      el.focus({
-        preventScroll: true
-      });
-    }, 0);
-  };
-  // A button in the client never keeps the focus: every key, Tab included,
-  // goes to the calculator. iOS moves the focus there on its own (a tapped
-  // button after the tap, a menu title on its first letter typed on a
-  // hardware keyboard).
-  const onFocusCapture = e => {
-    if (e.target.tagName === "BUTTON" && !e.target.closest(".calcu-shell-modal")) reclaimFocus();
-  };
-
-  // ── Keyboard (MainWindow::keyPressEvent / keyReleaseEvent) ──────────
-  const releaseHeldKeys = () => {
-    if (hostKeys.current.focusLost() && shell) send("focus-lost"); // every held key comes up
-    shiftTap.current = null;
-  };
-  const onKeyDown = e => {
-    if (!keyboard || !shell || !s.started || modalOpen) return;
-    shell.unlockAudio();
-    // A key with ⌘ (Ctrl elsewhere) is the browser's: no menu item has a
-    // shortcut here; ⌘V / Ctrl+V comes as the paste event.
-    if (IS_MAC ? e.metaKey : e.ctrlKey && !e.altKey) {
-      shiftTap.current = null;
-      return;
-    }
-    if (e.repeat) {
-      e.preventDefault();
-      return;
-    }
-    if (e.key === "Shift") {
-      shiftTap.current = performance.now();
-      return;
-    }
-    shiftTap.current = null;
-    if (e.key === "Dead" || e.isComposing) return;
-    // Function keys past F6 and the like stay the browser's.
-    if (/^F([7-9]|1\d)$/.test(e.key)) return;
-    e.preventDefault();
-    const down = hostKeys.current.down(e); // through the keyboard map; none while held
-    if (down) send("host-key-down", down);
-  };
-  const onKeyUp = e => {
-    if (!shell) return;
-    if (e.key === "Shift") {
-      const tapped = shiftTap.current !== null && performance.now() - shiftTap.current <= SHIFT_TAP_MS;
-      shiftTap.current = null;
-      // A SHIFT tap is one press of the machine's shift key (the wall-time
-      // rule stays here; the engine holds it its minimum).
-      if (tapped) {
-        send("screen-key-down", {
-          key: "shift",
-          pointer: SHIFT_TAP_POINTER
-        });
-        send("screen-key-up", {
-          key: "shift",
-          pointer: SHIFT_TAP_POINTER
-        });
-        setShiftFlash(n => n + 1); // too short for the held keys to show
-      }
-    }
-    // The engine keeps a quick tap down long enough to be scanned.
-    const up = hostKeys.current.up(e);
-    if (up) send("host-key-up", up);
-  };
-
-  // ── Layout ──────────────────────────────────────────────────────────
-  const [measured, setMeasured] = React.useState({
-    w: width || 0,
-    h: height || 0
-  });
-  React.useEffect(() => {
-    if (width && height) {
-      setMeasured({
-        w: width,
-        h: height
-      });
-      return undefined;
-    }
-    const el = rootRef.current && rootRef.current.parentElement;
-    if (!el) return undefined;
-    const ro = new ResizeObserver(() => setMeasured({
-      w: width || el.clientWidth,
-      h: height || el.clientHeight
-    }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [width, height]);
-  const W = measured.w || 900,
-    H = measured.h || 600;
-  const mobile = !!s.traits.mobile;
-  const menuHeight = mobile ? 0 : MENU_HEIGHT; // mobile has no menu bar
-  // The library's view rule on app/'s chrome: the faceplate as large as
-  // the window allows; the panels' row below it where the room below takes
-  // it, else the calculator alone (a phone in landscape); a phone upright
-  // (mobile, the faceplate too narrow to use) the panels alone.
-  const sizes = chrome && chrome.sizes || {};
-  const view = calcuShellView({
-    width: W,
-    height: H,
-    faceplateAspect: FACE_ASPECT[model] || FACE_ASPECT[DEFAULT_MODEL],
-    fixedHeight: menuHeight + (sizes.barHeight || BAR_HEIGHT_UNTIL_CHROME),
-    panelsMinWidth: sizes.panelsMinWidth || 0,
-    panelsMinHeight: sizes.panelsMinHeight || 0,
-    debuggerMinWidth: sizes.debuggerMinWidth || 0,
-    debuggerMinHeight: sizes.debuggerMinHeight || 0,
-    mobile,
-    faceplateUsableWidth: sizes.faceplateUsableWidth || 0
-  });
-  const faceWidth = Math.max(200, view.faceplateWidth);
-  // The bar below the faceplate by the library's rule: its labels
-  // ("Cassette:", "Disk:") and its width, centred under the faceplate.
-  const barRef = React.useRef(null);
-  const barFit = useShellBarFit(barRef, faceWidth, W);
-  const panelRoom = view.panelsAlone || view.side === "below" && view.panelsFit;
-  const paperPanel = s.panels.find(p => p.kind === "paper") || {};
-  const paperOwner = paperPanel.owner || "";
+  // The library's panel row (shell::panelRow): the paper beside the
+  // INSPECTOR where the debugger fits, narrower the paper while a plotter
+  // owns it, else the INSPECTOR; the CE-158's output while it is listed.
+  // A phone upright (mobile, the faceplate too narrow to use) shows the
+  // panels alone: the paper, the CE-158's output. The keys are too small
+  // to use there, so the calculator is used turned; the bar goes with the
+  // faceplate.
   const printerEntry = cs && cs.product ? cs.product["c1600.ce158-printer-panel"] : null;
-  // The paper panel with or without a plotter, the inspector beside it
-  // where the view rule's debugger fits. Narrower, the paper gives way to
-  // the inspector while no plotter is plugged in. The panels alone (mobile)
-  // are the paper, with its hint without a plotter, and never the inspector.
-  const showPaper = panelRoom && !paperWindow.own && (view.panelsAlone || view.debuggerFits || !!paperOwner);
-  const showPrinter = panelRoom && !!(printerEntry && printerEntry.shown);
-  const showInspector = panelRoom && !view.panelsAlone && (view.debuggerFits || !(showPaper || showPrinter));
-  const anyPanel = showInspector || showPaper || showPrinter;
-  // The panels alone: the paper over the whole width; the keys are too
-  // small to use there, so the calculator is used turned. The bar goes
-  // with the faceplate: turned, the calculator has it.
-  const panelsOnly = view.panelsAlone && anyPanel;
-  const romsMissing = !!s.romsMissing && !s.started;
-  const failed = start === "failed";
-  const faceHidden = panelsOnly && !romsMissing && !failed;
-  return /*#__PURE__*/React.createElement("div", _extends({
-    className: "calcu-client",
-    ref: rootRef,
-    tabIndex: 0,
-    style: {
-      ...chromeStyle,
-      width: W,
-      height: H
+  const {
+    row,
+    faceHidden,
+    dock,
+    after
+  } = useShellPanelRow(client, {
+    product: "Calc-U-1600",
+    otherPanel: !!(printerEntry && printerEntry.shown)
+  });
+  return /*#__PURE__*/React.createElement(ShellClient, {
+    client: client,
+    faceHidden: faceHidden,
+    savedMedia: ShellSavedMedia,
+    barProps: {
+      slotPicker: SlotControls
     },
-    "data-ready": ready ? "true" : "false",
-    "data-model": model,
-    onKeyDown: onKeyDown,
-    onKeyUp: onKeyUp,
-    onBlur: releaseHeldKeys,
-    onPointerDown: () => {
-      shiftTap.current = null;
-      if (shell) shell.unlockAudio();
-    },
-    onPointerUp: reclaimFocus,
-    onFocusCapture: onFocusCapture,
-    onChange: e => {
-      if (e.target.tagName === "SELECT" && !e.target.closest(".calcu-shell-modal")) {
-        e.target.blur();
-        reclaimFocus();
-      }
-    },
-    onPaste: e => {
-      const text = e.clipboardData && e.clipboardData.getData("text/plain");
-      if (text && shell) {
-        e.preventDefault();
-        send("paste", {
-          text
-        });
-      }
-    }
-  }, calcuFileDrop(shell ? openFiles : null)), !mobile && /*#__PURE__*/React.createElement(ShellMenuBar, {
-    shell: s
-  }), /*#__PURE__*/React.createElement(ShellStorageBanner, {
-    shell: shell
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "calcu-face-row",
-    style: faceHidden ? {
-      display: "none"
-    } : undefined
-  }, romsMissing && /*#__PURE__*/React.createElement(ShellRomsMissing, {
-    shell: s
-  }), failed && !romsMissing && /*#__PURE__*/React.createElement("div", {
-    className: "calcu-shell-roms-missing",
-    "data-calcu": "start-failed",
-    role: "alert"
-  }, failure), !romsMissing && !failed && /*#__PURE__*/React.createElement(Faceplate, {
-    shell: shell,
-    model: model,
-    map: maps[model] || null,
-    width: faceWidth,
-    shiftFlash: shiftFlash
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "calcu-controlbar",
-    ref: barRef,
-    style: faceHidden ? {
-      display: "none"
-    } : {
-      width: barFit.width,
-      alignSelf: "center"
-    }
-  }, /*#__PURE__*/React.createElement(ShellControlBar, {
-    shell: s,
-    compact: !barFit.labels,
-    slotPicker: SlotControls,
-    mediaControls: C1600_MEDIA_CONTROLS,
-    extra: {
-      Media: [/*#__PURE__*/React.createElement(DiskControls, {
-        key: "disk",
-        s: s
-      })]
-    }
-  })), anyPanel && s.started && /*#__PURE__*/React.createElement("div", {
+    after: after
+  }, row.any && s.started && /*#__PURE__*/React.createElement("div", {
     className: "calcu-panels"
   }, /*#__PURE__*/React.createElement(ShellPanelArea, {
     shell: s,
     panels: C1600_PANELS
-  }, showInspector && /*#__PURE__*/React.createElement(Inspector, {
+  }, row.inspector && /*#__PURE__*/React.createElement(Inspector, {
     shell: shell
-  }), showPaper && /*#__PURE__*/React.createElement(PaperDock, {
-    shell: shell,
-    owner: paperOwner,
-    hint: paperPanel.hint,
-    ownWindow: ownWindow
-  }), showPrinter && /*#__PURE__*/React.createElement(Ce158Printer, {
+  }), row.paper && dock(), row.other && /*#__PURE__*/React.createElement(Ce158Printer, {
     shell: shell
-  }))), /*#__PURE__*/React.createElement(ShellDialogs, {
-    shell: s,
-    savedMedia: ShellSavedMedia
-  }), dialogs.element, paperWindow.portal(/*#__PURE__*/React.createElement(PaperDock, {
-    shell: shell,
-    owner: paperOwner,
-    hint: paperPanel.hint,
-    ownWindow: ownWindow
-  }), chromeStyle));
+  }))));
 }
-CalcU1600.version = "0.9.0";
-CalcU1600.build = "be0d0fe"; // tools/build-id.cmake
-CalcU1600.buildTime = "2026-11-28T11:15:43Z";
+CalcU1600.version = "0.9.1";
+CalcU1600.build = "828ec5d"; // tools/build-id.cmake
+CalcU1600.buildTime = "2026-12-05T11:13:39Z";
 if (typeof window !== "undefined") window.CalcU1600 = CalcU1600;
 })();

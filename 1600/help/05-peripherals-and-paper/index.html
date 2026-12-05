@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -100,10 +100,12 @@ computer. On macOS and Linux the product then gives the serial port a
 settings dialog; by default the save folder). A program on your
 computer opens that file as a serial port, with any line settings, and
 the bytes pass as they are.</p>
-<p>The file keeps its name as long as the product runs. When the machine
-or the peripheral with the port goes away (a model switch, a detach),
-the file stays, so that a program that has it open is not cut off; it
-is connected again when a port of the same kind is back.</p>
+<p>The file is there only while its port is. When the machine or the
+peripheral with the port goes away (a switch to a model without it, a
+detach), the file is removed, and a program that has it open loses the
+connection; the file comes back, under the same name, with the port. A
+Reset, a Cold boot and a preset that builds a machine with the same port
+keep it.</p>
 <h2 id="clocks">Clocks</h2>
 <p>A machine with a real-time clock is given your computer's date and time
 when it is built, and again after every operation, such as a Reset or a
@@ -122,8 +124,13 @@ its dot.</p>
 <li>While a printer is plugged in, the panel shows its paper under the
 printer's name, the whole width of the paper scaled to the panel, each
 dot in its shade or each pen stroke in its colour.</li>
-<li>While none is plugged in, the panel shows an empty paper without a
-name, and Copy and Cut cannot be used.</li>
+<li>Once you take the printer out (detach it, or choose &quot;No printer&quot;), the
+panel keeps its paper under its name, dimmed; its controls go, Copy
+and Cut still work. Plug in another printer and the panel shows that
+one's paper. A model the printer does not fit shows no paper of it.</li>
+<li>While no printer has been plugged in yet, the panel shows an empty
+paper without a name, with &quot;No printer attached.&quot; at its top, and Copy
+and Cut cannot be used.</li>
 </ul>
 <p>The view follows the newest marks while it is at the end of the paper.
 When you scroll further back, it stays where you are. Scroll with the
@@ -147,7 +154,11 @@ until it quits, whatever machine runs:</p>
 <td>stays</td>
 </tr>
 <tr>
-<td>the printer is detached, or the model switched to one without it</td>
+<td>the printer is detached, or the model switched to another it fits</td>
+<td>kept, shown dimmed until another printer is plugged in</td>
+</tr>
+<tr>
+<td>the model switched to one the printer does not fit</td>
 <td>kept, but not shown</td>
 </tr>
 <tr>
@@ -216,13 +227,13 @@ In the browser a preset never copies: <code>- copy-paper:</code> does nothing an
 <code>- cut-paper:</code> only cuts.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/04-media/media/">← 4 · Memory modules and floppy disks</a><a class="btn dark" rel="next" href="/1600/help/05-peripherals-and-paper/peripherals/">5 · Plotters and the CE-158 →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Calc-U-1600 0.9.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.0</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

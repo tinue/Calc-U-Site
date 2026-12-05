@@ -15,7 +15,7 @@
 // caches of this app; the fetch handler answers from this release's cache
 // only. The persistent file system is IndexedDB and is never touched here.
 const CACHE_PREFIX = `calc-u-1600-app ${self.registration.scope} `;
-const CACHE_NAME = CACHE_PREFIX + "3d8f1410efd55f0d";
+const CACHE_NAME = CACHE_PREFIX + "2b05026bc3a2f43f";
 
 const ASSETS = [
   "./",
@@ -29,11 +29,13 @@ const ASSETS = [
   "../vendor/react.production.min.js",
   "../wasm/calcu1600-core.js",
   "../wasm/calcu1600-core.wasm",
-  "../img/icon.png",
   "../img/pc1500.png",
   "../img/pc1500A.png",
   "../img/pc1600.png",
   "../img/pc1600K.png",
+  "../fonts/JetBrainsMono-OFL.txt",
+  "../fonts/JetBrainsMonoNL-Bold.woff2",
+  "../fonts/JetBrainsMonoNL-Regular.woff2",
   "../calc.js",
   "../calc.css",
   "../calc-engine-worker.js",
@@ -63,9 +65,8 @@ const ASSETS = [
   "../bundle/PC1600-P1-B5-CE1600P-OR-F-old.bin",
   "../bundle/PC1600-P2-B6-new.bin",
   "../bundle/PC1600-P2-B6-old.bin",
-  "../bundle/blank.cassette.yaml",
-  "../bundle/blank.floppy.yaml",
-  "../bundle/blank.wav",
+  "../bundle/cassettes/blank.cassette.yaml",
+  "../bundle/cassettes/blank.wav",
   "../bundle/ce151.module.yaml",
   "../bundle/ce155.module.yaml",
   "../bundle/ce1600m.module.yaml",
@@ -73,7 +74,8 @@ const ASSETS = [
   "../bundle/ce161.module.yaml",
   "../bundle/ce1638.module.yaml",
   "../bundle/ce163f.module.yaml",
-  "../bundle/formatted.floppy.yaml",
+  "../bundle/floppies/blank.floppy.yaml",
+  "../bundle/floppies/formatted.floppy.yaml",
   "../bundle/superRAMr4.module.yaml",
   "../presets/basic/hanoi.bas",
   "../presets/basic/hanoi.pc1600",

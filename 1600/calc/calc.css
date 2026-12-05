@@ -9,16 +9,9 @@
      answer, light or dark with the system; until it came, these neutral
      system colours for the product's own names (the common ones are the
      library's, shell.css). */
-  --calcu-control: ButtonFace;
-  --calcu-control-hover: ButtonFace;
   --calcu-control-pressed: ButtonFace;
-  --calcu-separator: GrayText;
   --calcu-accent: Highlight;
   --calcu-accent-text: HighlightText;
-  --calcu-lamp-off: GrayText;
-  --calcu-lamp-on: Highlight;
-  --calcu-key-pressed: transparent;
-  --calcu-mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
 
   position: relative;
   display: flex;
@@ -38,114 +31,10 @@
 .calcu-client *::before,
 .calcu-client *::after { box-sizing: border-box; }
 
-/* ── Menu bar ─────────────────────────────────────────────────────── */
-.calcu-client .calcu-menubar {
-  flex: none;
-  display: flex;
-  height: 26px;
-  padding: 0 6px;
-  align-items: stretch;
-  border-bottom: 1px solid var(--calcu-separator);
-  background: var(--calcu-window);
-  z-index: 20;
-}
-.calcu-client .calcu-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  min-width: 200px;
-  padding: 5px;
-  color: var(--calcu-text);
-  background: var(--calcu-menu);
-  border: 1px solid var(--calcu-menu-border);
-  border-radius: 7px;
-  box-shadow: 0 8px 24px var(--calcu-shadow);
-  z-index: 30;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-.calcu-client .calcu-submenu { top: -6px; left: 100%; }
-.calcu-client .calcu-menu-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 3px 8px 3px 2px;
-  border-radius: 4px;
-  white-space: nowrap;
-  cursor: default;
-}
-.calcu-client .calcu-menu-item:hover:not(.disabled),
-.calcu-client .calcu-menu-item.open:not(.disabled) { background: var(--calcu-menu-hover); color: var(--calcu-accent-text); }
-/* Touch screens: a taller bar and taller rows. In landscape, iOS Safari
-   takes a tap at the very top of the page to bring back its toolbar, so a
-   26 px bar is nearly untappable there; this one has a lower part Safari
-   leaves to the page. */
-@media (pointer: coarse) {
-  .calcu-client .calcu-menubar { height: 40px; }
-  .calcu-client .calcu-menu-item { padding-top: 8px; padding-bottom: 8px; }
-}
-.calcu-client .calcu-menu-item.disabled { color: var(--calcu-text-dim); }
-.calcu-client .calcu-menu-check { width: 18px; text-align: center; flex: none; }
-.calcu-client .calcu-menu-label { flex: 1; }
-.calcu-client .calcu-menu-shortcut { margin-left: 24px; opacity: 0.6; }
-.calcu-client .calcu-menu-separator { height: 1px; margin: 5px 8px; background: var(--calcu-menu-border); }
-.calcu-client .calcu-menu-heading { padding: 4px 8px 2px 20px; font-size: 11px; font-weight: 600; opacity: 0.55; }
-
-/* ── Faceplate ────────────────────────────────────────────────────── */
-.calcu-client .calcu-face-row { flex: none; display: flex; justify-content: center; }
-.calcu-client .calcu-face { position: relative; touch-action: none; cursor: default; }
-.calcu-client .calcu-face-art { position: absolute; left: 0; top: 0; }
-.calcu-client .calcu-lcd { position: absolute; }
-.calcu-client .calcu-key {
-  position: absolute;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  pointer-events: none;
-}
-.calcu-client .calcu-key[aria-pressed="true"] { background: var(--calcu-key-pressed); }
-
-/* ── Control bar ──────────────────────────────────────────────────── */
-.calcu-client .calcu-controlbar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--calcu-bar-gap, 0);
-  height: var(--calcu-bar-height, auto);
-  padding: 0 11px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.calcu-client .calcu-bar-stretch { flex: 1; }
-.calcu-client .calcu-bar-label { flex: none; }
-/* The pickers (the shell's on the control bar too) and the buttons in the
-   desktop app's look (Qt6 on macOS): rounded, the control colour. */
-.calcu-client .calcu-controlbar .calcu-shell-picker,
-.calcu-client .calcu-controlbar .calcu-media-picker {
-  height: 22px;
-  padding: 0 24px 0 9px;
-  border: none;
-  border-radius: 6px;
-  /* The arrow: two half-squares of the chrome's dim text, a caret. */
-  background:
-    linear-gradient(45deg, transparent 50%, var(--calcu-text-dim) 50%) no-repeat right 12px center / 4px 4px,
-    linear-gradient(135deg, var(--calcu-text-dim) 50%, transparent 50%) no-repeat right 8px center / 4px 4px,
-    var(--calcu-control);
-  color: inherit;
-  font: inherit;
-  -webkit-appearance: none;
-  appearance: none;
-  outline: none;
-  max-width: 14em;
-  text-overflow: ellipsis;
-}
-.calcu-client .calcu-controlbar .calcu-shell-picker:disabled,
-.calcu-client .calcu-controlbar .calcu-media-picker:disabled { color: var(--calcu-text-dim); opacity: 0.7; }
-.calcu-client .calcu-button,
-.calcu-client .calcu-iconbutton,
-.calcu-client .calcu-controlbar .calcu-shell-place,
-.calcu-client .calcu-controlbar .calcu-shell-action {
+/* ── Control bar (its layout is the library's, shell.css; the disk
+   control's buttons media.css) ───────────────────────────────────── */
+/* The places in the look of the bar's buttons, pressed while plugged. */
+.calcu-client .calcu-controlbar .calcu-shell-place {
   height: 22px;
   padding: 0 12px;
   border: none;
@@ -155,143 +44,29 @@
   font: inherit;
   cursor: default;
 }
-.calcu-client .calcu-button:hover:not(:disabled),
-.calcu-client .calcu-iconbutton:hover:not(:disabled),
-.calcu-client .calcu-controlbar .calcu-shell-place:hover,
-.calcu-client .calcu-controlbar .calcu-shell-action:hover { background: var(--calcu-control-hover); }
-.calcu-client .calcu-button:active:not(:disabled),
-.calcu-client .calcu-iconbutton:active:not(:disabled),
+.calcu-client .calcu-controlbar .calcu-shell-place:hover { background: var(--calcu-control-hover); }
 .calcu-client .calcu-controlbar .calcu-shell-place:active,
 .calcu-client .calcu-controlbar .calcu-shell-place.calcu-shell-plugged { background: var(--calcu-control-pressed); box-shadow: none; }
-.calcu-client .calcu-controlbar .calcu-shell-place[aria-disabled="true"],
-.calcu-client .calcu-controlbar .calcu-shell-action[aria-disabled="true"] { color: var(--calcu-text-dim); }
-.calcu-client .calcu-button:disabled,
-.calcu-client .calcu-iconbutton:disabled { color: var(--calcu-text-dim); }
-.calcu-client .calcu-iconbutton:disabled .calcu-save-icon { opacity: 0.4; }
-.calcu-client .calcu-iconbutton { width: 33px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.calcu-client .calcu-compact { width: 26px; padding: 0; }
-.calcu-client .calcu-save-icon { width: 16px; height: 16px; }
-.calcu-client .calcu-lamp { flex: none; width: 14px; text-align: center; color: var(--calcu-lamp-off); }
-.calcu-client .calcu-lamp.on,
-.calcu-client .calcu-tape-counter.on { color: var(--calcu-lamp-on); }
-.calcu-client .calcu-tape-counter { flex: none; width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
-.calcu-client .calcu-tape-counter.empty { color: var(--calcu-text-dim); }
-
-/* ── Docked panels ────────────────────────────────────────────────── */
-.calcu-client .calcu-panels { flex: 1; min-height: 0; display: flex; gap: var(--calcu-panel-inset, 0); padding: 0 var(--calcu-panel-inset, 0) var(--calcu-panel-inset, 0); }
-.calcu-client .calcu-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.calcu-client .calcu-inspector { flex: 2; }
-.calcu-client .calcu-paper,
-.calcu-client .calcu-printer { flex: 1; }
-/* Panels side by side line up: every header and every button bar has one
-   height, the paper panel's too. */
-.calcu-client .calcu-panel-header {
-  flex: none;
-  box-sizing: border-box;
-  height: var(--calcu-panel-header-height, auto);
-  padding: 6px 0;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--calcu-header);
-  color: var(--calcu-header-text);
-}
-.calcu-client .calcu-panel-body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--calcu-output);
-  border: 1px solid var(--calcu-output-border);
-  border-top: none;
-}
-.calcu-client .calcu-panel-buttons {
-  flex: none;
-  box-sizing: border-box;
-  height: var(--calcu-panel-buttons-height, auto);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  background: var(--calcu-button-bar);
-}
-/* The pill: the panels' buttons, the paper panel's too. */
-.calcu-client .calcu-pill,
-.calcu-client .calcu-paper .calcu-paper-header button,
-.calcu-client .calcu-paper .calcu-paper-footer button {
-  height: var(--calcu-pill-height, auto);
-  padding: var(--calcu-pill-padding, 0);
-  border: none;
-  border-radius: var(--calcu-pill-radius, 0);
-  background: var(--calcu-pill);
-  color: var(--calcu-pill-text);
-  font: inherit;
-  font-size: var(--calcu-pill-font-size, inherit);
-  font-weight: var(--calcu-pill-font-weight, inherit);
-  cursor: default;
-}
-.calcu-client .calcu-pill:hover:not(:disabled),
-.calcu-client .calcu-paper .calcu-paper-footer button:hover:not(:disabled) { background: var(--calcu-pill-hover); }
-.calcu-client .calcu-pill:active:not(:disabled),
-.calcu-client .calcu-paper .calcu-paper-footer button:active:not(:disabled),
-.calcu-client .calcu-paper .calcu-paper-control.calcu-paper-down { background: var(--calcu-pill-pressed); }
-.calcu-client .calcu-pill:disabled,
-.calcu-client .calcu-paper .calcu-paper-footer button:disabled { background: var(--calcu-pill-off); color: var(--calcu-pill-text-off); }
-.calcu-client .calcu-pill-icon { width: 30px; display: inline-flex; align-items: center; justify-content: center; }
-.calcu-client .calcu-pill-icon svg { width: 14px; height: 14px; }
-.calcu-client .calcu-pill-arrow { font-size: 9px; opacity: 0.7; }
-.calcu-client .calcu-pillmenu { position: relative; }
-.calcu-client .calcu-pillmenu-list { top: auto; bottom: 100%; margin-bottom: 4px; }
-.calcu-client .calcu-inspector-output,
-.calcu-client .calcu-printer-output {
-  flex: 1;
-  margin: 0;
-  padding: 6px 8px;
-  overflow: auto;
-  font: 11px/1.35 var(--calcu-mono);
-  color: var(--calcu-output-text);
-  white-space: pre;
-  user-select: text;
-  -webkit-user-select: text;
-}
-.calcu-client .calcu-printer-output { white-space: pre-wrap; }
-.calcu-client .calcu-printer-serial { flex: none; padding: 4px 8px; font-size: 11px; opacity: 0.7; border-bottom: 1px solid var(--calcu-output-border); }
-.calcu-client .calcu-paper > .calcu-paper-panel { flex: 1; }
-
-/* ── The shell of the React set in this page ─────────────────────────── */
-/* The menu bar is as tall as the layout counts it (MENU_HEIGHT). */
-.calcu-client .calcu-shell-menubar { flex: none; height: 26px; align-items: center; padding: 0 4px; }
-@media (pointer: coarse) {
-  .calcu-client .calcu-shell-menubar { height: 40px; }
-  .calcu-client .calcu-shell-menu-title { padding: 0 14px; height: 40px; }
-  .calcu-client .calcu-shell-row { padding-top: 8px; padding-bottom: 8px; }
-}
-/* The shell's bar fills the page's 40 px row, on one line. */
-.calcu-client .calcu-controlbar > .calcu-shell-bar { flex: 1; flex-wrap: nowrap; padding: 0; gap: 10px; overflow: hidden; }
-.calcu-client .calcu-bar-fieldset {
-  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0;
-}
-.calcu-client .calcu-shell-panels { flex: 1; min-height: 0; gap: var(--calcu-panel-inset, 0); }
-.calcu-client .calcu-shell-panels > .calcu-inspector { flex: 2 1 0; }
-.calcu-client .calcu-shell-roms-missing { flex: 1; }
+.calcu-client .calcu-controlbar .calcu-shell-place[aria-disabled="true"] { color: var(--calcu-text-dim); }
 /* The slot pickers: one fixed width, the longest module ID ("CE-1600M"),
    whatever they show; the list keeps the full names. */
 .calcu-client .calcu-shell-slot .calcu-media-picker { width: var(--calcu-slot-picker-width, auto); max-width: none; }
 
-/* The paper panel (the library's) in the panels' chrome: the header and the
-   button bar of the INSPECTOR and the CE-158, the Copy and Cut pills. */
-.calcu-client .calcu-paper > .calcu-paper-panel { flex: 1; background: var(--calcu-button-bar); color: var(--calcu-text); }
-.calcu-client .calcu-paper .calcu-paper-header {
-  box-sizing: border-box; height: var(--calcu-panel-header-height, auto); min-height: 0; padding: 0 6px;
-  background: var(--calcu-header); color: var(--calcu-header-text); font-size: 12px;
-}
-.calcu-client .calcu-paper .calcu-paper-owner { font-weight: 700; }
-.calcu-client .calcu-paper .calcu-paper-scroll,
-.calcu-client .calcu-paper .calcu-paper-text { border: 1px solid var(--calcu-output-border); border-top: none; }
-.calcu-client .calcu-paper .calcu-paper-footer {
-  box-sizing: border-box; height: var(--calcu-panel-buttons-height, auto); min-height: 0; gap: 8px; padding: 0 10px;
-  background: var(--calcu-button-bar);
-}
+/* ── The product's panels in the library's row (panels.css) ────────── */
+.calcu-client .calcu-panels .calcu-printer { flex: 1 1 0; }
+.calcu-client .calcu-panel.calcu-printer .calcu-printer-output { white-space: pre-wrap; }
+.calcu-client .calcu-printer-serial { flex: none; padding: 4px 8px; font-size: 11px; opacity: 0.7; border-bottom: 1px solid var(--calcu-output-border); }
+
+/* The fixed-width font of every Web client: JetBrains Mono NL
+   (vendor/jetbrains-mono, SIL OFL 1.1), served from the client's own
+   fonts/ beside calc.css and precached by its service worker; never loaded
+   from another server. Tables, paper and listings line up the same in every
+   browser. */
+@font-face { font-family: "Calc-U Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fonts/JetBrainsMonoNL-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Calc-U Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("fonts/JetBrainsMonoNL-Bold.woff2") format("woff2"); }
+.calcu-client { --calcu-mono: "Calc-U Mono", ui-monospace, Menlo, Consolas, monospace; }
 
 /* The paper panel of the React component set: every selector inside
    .calcu-client (build/dist.js checks it). No scroll bar is drawn: the paper
@@ -335,6 +110,7 @@
 }
 .calcu-client .calcu-paper-places .calcu-shell-place.calcu-shell-plugged::after { background: var(--calcu-plugged); }
 .calcu-client .calcu-paper-owner { font-weight: 600; white-space: nowrap; }
+.calcu-client .calcu-paper-owner[data-connected="false"] { color: var(--calcu-paper-owner-off); }
 .calcu-client .calcu-paper-views { display: inline-flex; gap: 4px; justify-self: end; }
 /* The paper's own window: the panel over the whole window. */
 .calcu-client.calcu-paper-window {
@@ -397,7 +173,7 @@
   overflow: auto;
   background: var(--calcu-paper);
   color: var(--calcu-paper-text);
-  font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+  font-family: var(--calcu-mono);
   user-select: text;
   -webkit-user-select: text;
   white-space: pre;
@@ -438,9 +214,173 @@
 /* Inside a modal (ShellModal) the modal gives the room around it. */
 .calcu-client .calcu-shell-modal-body > .calcu-media-dialog { padding: 0; min-width: 0; }
 
+/* A drive's lamp (ShellDiskControl): green while the drive works. */
+.calcu-client .calcu-lamp { flex: none; width: 14px; text-align: center; color: var(--calcu-lamp-off); }
+.calcu-client .calcu-lamp.on { color: var(--calcu-lamp-on); }
+
+/* The tape counter (ShellTapeControl): as wide as its widest text, in the
+   lamp's colour while the motor runs, dimmed without a cassette. */
+.calcu-client .calcu-tape-counter { flex: none; width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.calcu-client .calcu-tape-counter.on { color: var(--calcu-lamp-on); }
+.calcu-client .calcu-tape-counter.empty { color: var(--calcu-text-dim); }
+
+/* The disk control's and the slot picker's row (ShellMedia.jsx): a fieldset
+   without its frame, the side button, Name & Save with its glyph. */
+.calcu-client .calcu-bar-fieldset {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0;
+}
+.calcu-client .calcu-bar-label { flex: none; }
+.calcu-client .calcu-bar-fieldset .calcu-button,
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton {
+  height: 22px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--calcu-control);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.calcu-client .calcu-bar-fieldset .calcu-button:hover:not(:disabled),
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton:hover:not(:disabled) { background: var(--calcu-control-hover); }
+.calcu-client .calcu-bar-fieldset .calcu-button:active:not(:disabled),
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton:active:not(:disabled) { background: var(--calcu-control-pressed, var(--calcu-control-hover)); box-shadow: none; }
+.calcu-client .calcu-bar-fieldset .calcu-button:disabled,
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton:disabled { color: var(--calcu-text-dim); }
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton:disabled .calcu-save-icon { opacity: 0.4; }
+.calcu-client .calcu-bar-fieldset .calcu-iconbutton { width: 33px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.calcu-client .calcu-bar-fieldset .calcu-compact { width: 26px; padding: 0; }
+.calcu-client .calcu-bar-fieldset .calcu-save-icon { width: 16px; height: 16px; }
+
+/* The Sharp products' panel row (Panels.jsx): the INSPECTOR, the paper and
+   a product's own panels, side by side below the faceplate. Panels side by
+   side line up: every header and every button bar has one height, the
+   paper panel's too. The colours and heights are the product's chrome. */
+.calcu-client .calcu-panels { flex: 1; min-height: 0; display: flex; gap: var(--calcu-panel-inset, 0); padding: 0 var(--calcu-panel-inset, 0) var(--calcu-panel-inset, 0); }
+.calcu-client .calcu-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.calcu-client .calcu-panels .calcu-shell-panels { flex: 1; min-height: 0; gap: var(--calcu-panel-inset, 0); }
+.calcu-client .calcu-panels .calcu-inspector,
+.calcu-client .calcu-shell-panels > .calcu-inspector { flex: 2 1 0; }
+.calcu-client .calcu-panels .calcu-paper { flex: 1 1 0; }
+.calcu-client .calcu-panel-header {
+  flex: none;
+  height: var(--calcu-panel-header-height, auto);
+  padding: 6px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--calcu-header);
+  color: var(--calcu-header-text);
+}
+.calcu-client .calcu-panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--calcu-output);
+  border: 1px solid var(--calcu-output-border);
+  border-top: none;
+}
+.calcu-client .calcu-panel-buttons {
+  flex: none;
+  height: var(--calcu-panel-buttons-height, auto);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--calcu-button-bar);
+}
+/* A panel's text output (the INSPECTOR's, a printer's). */
+.calcu-client .calcu-panel .calcu-panel-output {
+  flex: 1;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  font: var(--calcu-panel-output-size, 11px)/1.35 var(--calcu-mono);
+  color: var(--calcu-output-text);
+  white-space: pre;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* The pill: the panels' buttons, the paper panel's too. */
+.calcu-client .calcu-panel .calcu-pill,
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-header button,
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-footer button {
+  height: var(--calcu-pill-height, auto);
+  padding: var(--calcu-pill-padding, 0);
+  border: none;
+  border-radius: var(--calcu-pill-radius, 0);
+  background: var(--calcu-pill);
+  color: var(--calcu-pill-text);
+  font: inherit;
+  font-size: var(--calcu-pill-font-size, inherit);
+  font-weight: var(--calcu-pill-font-weight, inherit);
+  cursor: default;
+}
+.calcu-client .calcu-panel .calcu-pill:hover:not(:disabled),
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-footer button:hover:not(:disabled) { background: var(--calcu-pill-hover); }
+.calcu-client .calcu-panel .calcu-pill:active:not(:disabled),
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-footer button:active:not(:disabled),
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-control.calcu-paper-down { background: var(--calcu-pill-pressed); }
+.calcu-client .calcu-panel .calcu-pill:disabled,
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-footer button:disabled { background: var(--calcu-pill-off); color: var(--calcu-pill-text-off); }
+/* The paper panel (the library's) in the panels' frame: the header and the
+   button bar of the others. */
+.calcu-client .calcu-panel.calcu-paper > .calcu-paper-panel { flex: 1; background: var(--calcu-button-bar); color: var(--calcu-text); }
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-header {
+  height: var(--calcu-panel-header-height, auto); min-height: 0; padding: 0 6px;
+  background: var(--calcu-header); color: var(--calcu-header-text); font-size: 12px;
+}
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-owner { font-weight: 700; }
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-scroll,
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-text { border: 1px solid var(--calcu-output-border); border-top: none; }
+.calcu-client .calcu-panel.calcu-paper .calcu-paper-footer {
+  height: var(--calcu-panel-buttons-height, auto); min-height: 0; gap: 8px; padding: 0 10px;
+  background: var(--calcu-button-bar);
+}
+/* The INSPECTOR's bar (Panels.jsx's ShellInspector): the stretch before
+   the product's buttons, the Clear icon, the pill menus and their lists,
+   which open upwards. */
+.calcu-client .calcu-bar-stretch { flex: 1; }
+.calcu-client .calcu-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  padding: 5px;
+  color: var(--calcu-text);
+  background: var(--calcu-menu);
+  border: 1px solid var(--calcu-menu-border);
+  border-radius: 7px;
+  box-shadow: 0 8px 24px var(--calcu-shadow);
+  z-index: 30;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.calcu-client .calcu-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 3px 8px 3px 20px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: default;
+}
+.calcu-client .calcu-menu-item:hover:not(.disabled) { background: var(--calcu-menu-hover); color: var(--calcu-accent-text, var(--calcu-menu-hover-text)); }
+/* Touch screens: taller rows. */
+@media (pointer: coarse) {
+  .calcu-client .calcu-menu-item { padding-top: 8px; padding-bottom: 8px; }
+}
+.calcu-client .calcu-menu-item.disabled { color: var(--calcu-text-dim); }
+.calcu-client .calcu-pill-icon { width: 30px; display: inline-flex; align-items: center; justify-content: center; }
+.calcu-client .calcu-pill-icon svg { width: 14px; height: 14px; }
+.calcu-client .calcu-pill-arrow { font-size: 9px; opacity: 0.7; }
+.calcu-client .calcu-pillmenu { position: relative; }
+.calcu-client .calcu-pillmenu-list { top: auto; bottom: 100%; margin-bottom: 4px; }
+
 /* The shell of the React component set: every selector inside .calcu-client
    (build/dist.js checks it). Colours are the product's chrome only: the
-   common ones (shell::ChromeColours) and shell::kWebColourNames, set on
+   common ones (shell::ChromeColours) and shell::shellColourNames(), set on
    the client by calcuChromeStyle; until the engine answers, these neutral
    system colours. */
 .calcu-client {
@@ -475,9 +415,19 @@
   --calcu-banner-border: GrayText;
   --calcu-paper: Canvas;
   --calcu-paper-text: CanvasText;
+  --calcu-key-pressed: transparent;
+  --calcu-control: ButtonFace;
+  --calcu-control-hover: ButtonFace;
+  --calcu-lamp-off: GrayText;
+  --calcu-lamp-on: Highlight;
 }
+/* The menu bar is as tall as a page counts it (ShellClient's
+   CALCU_CLIENT_MENU_HEIGHT, a page's own). */
 .calcu-client .calcu-shell-menubar {
+  flex: none;
   display: flex;
+  height: 26px;
+  align-items: center;
   gap: 2px;
   padding: 2px 4px;
   background: var(--calcu-menu);
@@ -551,6 +501,65 @@
   font: 13px system-ui, sans-serif;
 }
 .calcu-client .calcu-shell-bar-group { display: inline-flex; align-items: center; gap: 4px; }
+/* The page of a pictured faceplate (ShellClient, the root's
+   calcu-shell-client): a column of the menu bar, the faceplate's row and the
+   control bar, the shell's bar on one line in its row. */
+.calcu-client .calcu-face-row { flex: none; display: flex; justify-content: center; }
+.calcu-client.calcu-shell-client .calcu-shell-roms-missing { flex: 1; }
+.calcu-client .calcu-controlbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--calcu-bar-gap, 0);
+  height: var(--calcu-bar-height, auto);
+  padding: 0 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.calcu-client .calcu-controlbar > .calcu-shell-bar { flex: 1; flex-wrap: nowrap; padding: 0; gap: 10px; overflow: hidden; }
+/* Its pickers and buttons in the desktop app's look: rounded, the control
+   colour. :where keeps them below a product's own rules (a slot's picker,
+   a picker that shows its short text, the places' pressed look). */
+.calcu-client .calcu-controlbar :where(.calcu-shell-picker),
+.calcu-client .calcu-controlbar :where(.calcu-media-picker) {
+  height: 22px;
+  padding: 0 24px 0 9px;
+  border: none;
+  border-radius: 6px;
+  /* The arrow: two half-squares of the chrome's dim text, a caret. */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--calcu-text-dim) 50%) no-repeat right 12px center / 4px 4px,
+    linear-gradient(135deg, var(--calcu-text-dim) 50%, transparent 50%) no-repeat right 8px center / 4px 4px,
+    var(--calcu-control);
+  color: inherit;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  max-width: 14em;
+  text-overflow: ellipsis;
+}
+.calcu-client .calcu-controlbar :where(.calcu-shell-picker:disabled),
+.calcu-client .calcu-controlbar :where(.calcu-media-picker:disabled) { color: var(--calcu-text-dim); opacity: 0.7; }
+.calcu-client .calcu-controlbar :where(.calcu-shell-action) {
+  height: 22px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--calcu-control);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+.calcu-client .calcu-controlbar :where(.calcu-shell-action:hover) { background: var(--calcu-control-hover); }
+.calcu-client .calcu-controlbar :where(.calcu-shell-action[aria-disabled="true"]) { color: var(--calcu-text-dim); }
+/* Touch screens: a taller menu bar (iOS Safari takes a tap at the very top
+   of the page to bring back its toolbar, so a 26 px bar is nearly
+   untappable there; this one has a lower part Safari leaves to the page). */
+@media (pointer: coarse) {
+  .calcu-client.calcu-shell-client .calcu-shell-menubar,
+  .calcu-client.calcu-shell-client .calcu-shell-menu-title { height: 40px; }
+}
 .calcu-client .calcu-shell-slot { display: inline-flex; align-items: center; gap: 2px; }
 .calcu-client .calcu-shell-place.calcu-shell-plugged { box-shadow: inset 0 1px 3px var(--calcu-shadow); background: var(--calcu-pill-pressed); }
 .calcu-client .calcu-shell-place[aria-disabled="true"] { color: var(--calcu-text-dim); }
@@ -593,7 +602,7 @@
 .calcu-client .calcu-shell-modal-body p { margin: 0; }
 .calcu-client .calcu-shell-modal-body small { opacity: 0.7; }
 .calcu-client .calcu-shell-modal-body a { color: var(--calcu-link); }
-.calcu-client .calcu-shell-modal-body tt { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.calcu-client .calcu-shell-modal-body tt { font-family: var(--calcu-mono); }
 .calcu-client .calcu-shell-notice-text { white-space: pre-wrap; }
 /* About's Support Information: set off from the links, selectable. */
 .calcu-client .calcu-shell-about-section { margin-top: 1em; user-select: text; -webkit-user-select: text; }
@@ -641,6 +650,9 @@
 .calcu-client .calcu-shell-section { margin: 0; min-width: 0; border: 1px solid var(--calcu-menu-border); }
 .calcu-client .calcu-shell-setting { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .calcu-client .calcu-shell-setting-label { min-width: 160px; }
+.calcu-client .calcu-shell-slider { display: flex; align-items: center; gap: 8px; flex: 1; }
+.calcu-client .calcu-shell-slider input { flex: 1; }
+.calcu-client .calcu-shell-slider-value { min-width: 3ch; text-align: right; }
 .calcu-client .calcu-shell-folder { display: inline-flex; align-items: center; gap: 6px; }
 .calcu-client .calcu-shell-loading {
   position: absolute;
@@ -668,7 +680,8 @@
   animation: calcu-shell-spin 0.8s linear infinite;
 }
 @keyframes calcu-shell-spin { to { transform: rotate(360deg); } }
-.calcu-client .calcu-shell-roms-missing { padding: 24px; white-space: pre-wrap; }
+/* The lines left-aligned as the text has them, indents kept. */
+.calcu-client .calcu-shell-roms-missing { padding: 24px; white-space: pre-wrap; text-align: left; }
 
 /* The bar's actions and the More button of
    a window without a menu bar, its popup inside the client (submenus open
@@ -723,3 +736,24 @@
 .calcu-client .calcu-shell-bar-group.calcu-shell-pushed { margin-left: auto; }
 /* A compact bar keeps its labels unseen and out of the flow (measurable). */
 .calcu-client .calcu-shell-compact .calcu-bar-label { position: absolute; visibility: hidden; pointer-events: none; }
+/* A droppable control (the model picker, a place's) wraps nothing of its
+   own; one the bar leaves out, and a group left without a control, is
+   unseen and out of the flow, measurable (useShellBarFit). */
+.calcu-client .calcu-bar-droppable { display: inline-flex; align-items: center; }
+.calcu-client .calcu-shell-bar { position: relative; }
+.calcu-client .calcu-bar-dropped { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+/* A faceplate drawn from a picture (ShellFaceplate): the art, the LCD over
+   it, transparent key buttons that take no pointer (the faceplate's); a held
+   key in the chrome's key-pressed colour. */
+.calcu-client .calcu-shell-face { position: relative; touch-action: none; cursor: default; }
+.calcu-client .calcu-shell-face .calcu-face-art { position: absolute; left: 0; top: 0; }
+.calcu-client .calcu-shell-face .calcu-lcd { position: absolute; }
+.calcu-client .calcu-shell-face .calcu-key {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+}
+.calcu-client .calcu-shell-face .calcu-key[aria-pressed="true"] { background: var(--calcu-key-pressed); }
