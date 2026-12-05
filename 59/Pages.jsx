@@ -5,7 +5,7 @@
 // to its chapters through HELP, and check.js fails on a link that leads
 // nowhere.
 
-const RELEASE = "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0";
+const RELEASE = "https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0";
 const APP_STORE = "https://apps.apple.com/us/app/calc-u-59/id6761413142";
 
 // Help pages the site pages link to (addresses made by .help/render.js).
@@ -139,9 +139,9 @@ function HomePage() {
           <img src="/59/assets/app-icon.png" alt=""
                style={{ width: 80, height: 80, borderRadius: 18, flex: "0 0 auto" }}/>
           <div style={{ flex: "1 1 420px", minWidth: 0 }}>
-            <h3 className="sub" style={{ margin: "0 0 4px" }}>Version 3.0.0</h3>
+            <h3 className="sub" style={{ margin: "0 0 4px" }}>Version 3.1.0</h3>
             <p style={{ margin: 0, fontSize: 14 }}>
-              The Mac, Windows and Linux builds are free downloads of the <a href={RELEASE}>3.0.0 release on GitHub</a>.
+              The Mac, Windows and Linux builds are free downloads of the <a href={RELEASE}>3.1.0 release on GitHub</a>.
               The iPhone and iPad build is on the <a href={APP_STORE}>App Store</a>.
               On Android, the web app <a href={HELP.installAndroid}>installs from the browser</a>.
               Calc-U 59 is free software under the GNU GPL version 3; the source code is on <a href="https://github.com/tinue/Calc-U">GitHub</a>.
@@ -342,7 +342,7 @@ function SoftwarePage() {
       <h2 className="section">Source and format</h2>
       <div className="prose panel" style={{ padding: 20, lineHeight: 1.7 }}>
         <p style={{ marginTop: 0 }}>
-          These files are maintained in the <a href="https://github.com/tinue/Calc-U/tree/calc-u-59-v3.0.0/products/calc-u-59/examples">
+          These files are maintained in the <a href="https://github.com/tinue/Calc-U/tree/calc-u-59-v3.1.0/products/calc-u-59/examples">
           examples/ directory</a> of Calc-U 59 in the Calc-U repository — its name predates this collection outgrowing
           "examples" — together with a few internal debugging and screenshot-test files not listed here. The{" "}
           <a href={HELP.presets}>preset file format</a> is documented if you want to write your own — the{" "}

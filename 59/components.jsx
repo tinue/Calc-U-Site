@@ -90,8 +90,8 @@ function SiteFooter() {
             it would otherwise compete with /play/ for the same searches. */}
         <a href="/59/calc/app/">Install the web app</a>
         <a href="https://github.com/tinue/Calc-U">GitHub</a>
-        <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Release notes</a>
-        <a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.0.0/products/calc-u-59/PRIVACY.md">Privacy</a>
+        <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Release notes</a>
+        <a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.1.0/products/calc-u-59/PRIVACY.md">Privacy</a>
         <span className="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span>
         <p className="disclaimer">
           Calc-U 59 is an independent project and is not affiliated with, authorized,

@@ -24,7 +24,7 @@
 <header class="site-header"><div class="inner"><a class="brand" href="/59/"><img class="app-icon" src="/59/assets/app-icon.png" alt="Calc-U 59 — TI-59 emulator app icon"/><div class="wm"><span class="top">Calc-U <em>59</em></span><span class="sub">User Guide</span></div></a><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span></button><div id="site-nav" class="nav-panel"><nav class="nav"><a href="/59/" class="">Overview</a><a href="/59/help/" class="active">Help</a><a href="/59/help/02-getting-started/installing/" class="">Install</a><a href="/59/play/" class="">Play</a><a href="/59/software/" class="">Software</a><a href="https://github.com/tinue/Calc-U">GitHub</a></nav><a class="nav-cta" href="https://apps.apple.com/us/app/calc-u-59/id6761413142" title="Calc-U 59 TI-59 emulator on the App Store">App Store</a></div></div></header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/59/help/">Help</a> · 3.0.0</p>
+<p class="eyebrow"><a href="/59/help/">Help</a> · 3.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/59/help/01-introduction/"><span class="k dark">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/59/help/02-getting-started/"><span class="k dark">2</span><span>Getting started</span></a></li>
@@ -66,8 +66,12 @@ sections, each shown when the frontend has one of its settings:</p>
 <td>Startup model: &quot;Last used&quot; or one of the product's models</td>
 </tr>
 <tr>
+<td>Sound</td>
+<td>Volume: a slider from 0 (off) to 100, heard as you move it (products whose calculator has a buzzer)</td>
+</tr>
+<tr>
 <td>Startup presets</td>
-<td>one row per model: &quot;None&quot;, the bundled startup presets for that model, or a file chosen with &quot;Choose…&quot; (checked before it is set)</td>
+<td>one row per model: &quot;None&quot;, the bundled startup presets for that model by their names, or a file chosen with &quot;Choose…&quot; (checked before it is set)</td>
 </tr>
 <tr>
 <td>Storage</td>
@@ -197,6 +201,11 @@ product itself.</p>
 <td>Where traces go in the frontends that offer the choice: <code>app-support</code> or <code>icloud</code></td>
 </tr>
 <tr>
+<td><code>[sound] volume</code></td>
+<td><code>50</code></td>
+<td>The calculator's own volume, 0 (off) to 100 (as loud as the emulated buzzer is); your computer's or phone's volume applies on top. Applied at once; recordings the harness makes keep the full sound</td>
+</tr>
+<tr>
 <td><code>[app-log] level</code></td>
 <td><code>default</code></td>
 <td>How much the app log keeps: <code>default</code> (<code>warn</code>; <code>info</code> in a development build), <code>error</code>, <code>warn</code>, <code>info</code> or <code>debug</code>; applied at once (<a href="#the-app-log">The app log</a>)</td>
@@ -315,10 +324,10 @@ the page; screenshots and traces are offered as downloads instead.</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn secondary" rel="prev" href="/59/help/07-debugger/debugger/">← 7 · Debugger of Calc-U-59</a><a class="btn primary" rel="next" href="/59/help/08-settings/settings/">8 · Settings of Calc-U-59 →</a></nav>
-<p class="help-built">Help built from Calc-U-59-help.zip 3.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Calc-U-59 3.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-59-help.zip 3.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Calc-U-59 3.1.0 release</a>.</p>
 </article>
 </main>
-<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.0.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
+<footer class="site-footer"><div class="inner"><strong style="font-family:var(--font-key);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)">Calc-U 59</strong><a href="/59/help/">Help</a><a href="/59/play/">Online emulator</a><a href="/59/software/">TI-59 Software Collection</a><a href="/59/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U">GitHub</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-59-v3.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/blob/calc-u-59-v3.1.0/products/calc-u-59/PRIVACY.md">Privacy</a><span class="credits">© 2026 · TI-59, TI-58 and TI-58C emulator for Mac, Windows, Linux, iPhone and iPad</span><p class="disclaimer">Calc-U 59 is an independent project and is not affiliated with, authorized, or endorsed by Texas Instruments. “TI-59”, “TI-58”, “TI-58C”, “Texas Instruments”, “Solid State Software”, and “Master Library” are trademarks of their respective owners, used here for descriptive purposes only.</p></div></footer>
 <script src="/59/help/help.js" defer></script>
 </body>
 </html>
