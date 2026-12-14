@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -265,8 +265,8 @@ program module, as in its manual: <code>NEW 256</code>, enter the program, run t
 manual's fill program, <code>POKE 0,85,0,1,0,0,0,0,255</code>, then Name &amp; Save with
 the box ticked, and <code>NEW 0</code>.</p>
 <h2 id="opening-a-file">Opening a file</h2>
-<p>Drop a file on the window, or open it with <strong>File ▸ Load Preset…</strong>, and it
-is opened as what it is (the family's rules for opening files are in the
+<p>Drop a file on the window, or open it with Calc-U-1600 from your file
+manager, and it is opened as what it is (the family's rules for opening files are in the
 <a href="/1600/help/04-media/">shared part</a>). A preset and a module,
 disk or cassette file are told by their names; for the rest, what's inside the
 file decides:</p>
@@ -288,15 +288,19 @@ file decides:</p>
 </tr>
 <tr>
 <td>a BASIC listing, or tokenized BASIC (<code>.bbin</code>)</td>
-<td><strong>File ▸ Load BASIC Program…</strong> (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>)</td>
+<td><strong>File ▸ Load Program…</strong> (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>)</td>
 </tr>
 <tr>
 <td>machine code with a CE-158 or PC-1600 header</td>
-<td><strong>File ▸ Load Machine Code…</strong> (<a href="/1600/help/09-product-topics/machine-code/">Machine code</a>)</td>
+<td><strong>File ▸ Load Program…</strong> (<a href="/1600/help/09-product-topics/machine-code/">Machine code</a>)</td>
 </tr>
 <tr>
 <td>machine code without a header, in a <code>.bin</code> file</td>
-<td><strong>File ▸ Load Machine Code…</strong>, which asks for the address</td>
+<td><strong>File ▸ Load Program…</strong>, which asks for the address</td>
+</tr>
+<tr>
+<td>an assembly source (<code>.asm</code>) with a <code>.machine</code></td>
+<td>assembled, then <strong>File ▸ Load Program…</strong> of the file it gives (<a href="/1600/help/09-product-topics/machine-code/">Machine code</a>)</td>
 </tr>
 <tr>
 <td>a cassette's sound file (<code>.wav</code>) of a PC-1500 (CE-150) or PC-1600 (CE-1600P)</td>
@@ -304,7 +308,8 @@ file decides:</p>
 </tr>
 </tbody>
 </table></div>
-<p>Anything else, and a file over 1 MiB, is refused with a notice. A file
+<p>Anything else, and a file over 1 MiB, is refused with a notice; the
+<strong>File</strong> menu's dialogs have no size limit. A file
 loads into the running computer, exactly like the menu item, so prepare
 the computer the same way first (<code>NEW0</code> before a BASIC program, and so
 on). In the browser a module, disk or cassette file is imported into the
@@ -315,13 +320,13 @@ double-clicking a preset (<code>.pc1500</code>, <code>.pc1500a</code>, <code>.pc
 Calc-U-1600.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/04-media/">← 4 · Media</a><a class="btn dark" rel="next" href="/1600/help/05-peripherals-and-paper/">5 · Peripherals and paper →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

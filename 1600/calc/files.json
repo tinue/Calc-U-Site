@@ -40,7 +40,7 @@
     "basic/hanoi.bas",
     "basic/hanoi.pc1600",
     "bundle.yaml",
-    "machine-code/memtest_1500a.bin",
+    "machine-code/memtest.asm",
     "machine-code/memtest_1500a.pc1500a",
     "plotter/ascii.bas",
     "plotter/ascii.pc1600",

@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -114,10 +114,10 @@ keys:
 <code>NEW0</code>, as above, and switch to RUN mode afterwards. For a PC-1500
 program on the PC-1600, type <code>MODE1</code> first; for a program module,
 <code>INIT&quot;S1:&quot;,&quot;P&quot;</code> and <code>TITLE&quot;S1:&quot;</code>. The loader follows MODE and <code>TITLE</code>,
-as Load BASIC Program does.</p>
+as Load Program… does.</p>
 </li>
 <li>
-<p><code>file:</code> works like <strong>File ▸ Load BASIC Program…</strong>
+<p><code>file:</code> works like <strong>File ▸ Load Program…</strong>
 (<a href="/1600/help/09-product-topics/basic-programs/">Loading a BASIC program</a>) and is fast: the file
 is a <code>.bas</code> listing, a tokenized <code>.bbin</code>, or a cassette WAV. What the
 file holds decides how it is loaded, as when you drop it on the window.</p>
@@ -135,19 +135,33 @@ are left out:</p>
 </ul>
 <h2 id="machine-code">Machine code</h2>
 <pre class="lcd"><code class="language-yaml">program:
-  file: memtest_bank.bin
+  file: game.bin
   address: &amp;7C01              # needed if the file has no header
 # length: &amp;200                # load only part of the file
+</code></pre>
+<p>An assembly source is assembled and loaded the same way. <code>machine:</code> and
+<code>mem:</code> (on the PC-1600 <code>mem1:</code> and <code>mem2:</code>, one per slot) stand in for its
+<code>.machine</code> and <code>.mem</code> (<code>.mem1</code>, <code>.mem2</code>) lines, so one source serves
+several machines and modules; <code>mem: none</code> is no module. <code>defines:</code> sets the constants it declares
+with <code>?=</code>:</p>
+<pre class="lcd"><code class="language-yaml">program:
+  file: memtest.asm           # .machine pc1500 in the source
+  machine: pc1500a            # here the PC-1500A: its ML area, &amp;7C01
+# mem: ce155                  # or a module, in place of its .mem
 </code></pre>
 <ul>
 <li><strong>Numbers:</strong> <code>&amp;</code>, <code>0x</code> or <code>$</code> makes a number hex; without one it is
 decimal. This holds for every number in a preset.</li>
 <li><strong>Files with a header</strong> (PC-1600, CE-158) bring their own address.</li>
-<li><strong>PC-1600:</strong> the loader places the code the way Load Machine Code does,
+<li><strong>PC-1600:</strong> the loader places the code the way Load Program… does,
 by MODE, <code>TITLE</code> and the address: in MODE 1 <code>address:</code> is an LH5803
 address. Switch MODE or <code>TITLE</code> in a <code>keys:</code> section first.</li>
 <li><strong>Auto-run:</strong> if the header has an auto-run address, the preset types
 <code>CALL</code> for you and waits until the code returns.</li>
+<li><strong>INSPECTOR:</strong> a preset builds a new machine, so it empties the
+INSPECTOR first. Then, as after Load Program…, it shows what was loaded and
+how to start it (again); for an assembly source in the words of its
+<code>.usage</code> lines.</li>
 </ul>
 <p>More on machine code is in <a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a>.</p>
 <h2 id="media-steps">Media steps</h2>
@@ -213,8 +227,8 @@ and <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/exam
 </tr>
 </tbody>
 </table></div>
-<p>The debugger steps of the family (<code>pause:</code>, <code>step:</code>, <code>resume:</code>) are not
-available on the Sharp models.</p>
+<p>The debugger steps of the family (<code>pause:</code>, <code>pause-on-start:</code>, <code>step:</code>,
+<code>resume:</code>, <code>debug-panel:</code>) are not available on the Sharp models.</p>
 <p><strong>Key IDs for <code>key:</code>:</strong> a single letter, digit, or <code>+ - * / = ( ) .</code>;
 <code>enter</code>, <code>space</code>, <code>cl</code>, <code>mode</code>, <code>shift</code>, <code>def</code>, <code>sml</code>, <code>rcl</code>, <code>rsv</code>,
 <code>off</code>, <code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>, <code>f1</code>–<code>f6</code>, and <code>on</code> (or <code>break</code>);
@@ -254,13 +268,13 @@ handshake (<code>SETCOM &quot;COM1:&quot;,9600,8,N,1,N,N</code>, then <code>OUTS
 <p><img src="/1600/help/images/08-default-pc1600.png" alt="What the PC-1600's startup preset leaves on the LCD" width="1456" height="344" loading="lazy" decoding="async"></p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/06-presets/">← 6 · Presets</a><a class="btn dark" rel="next" href="/1600/help/07-debugger/">7 · Debugger →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

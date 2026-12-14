@@ -15,7 +15,7 @@
 // caches of this app; the fetch handler answers from this release's cache
 // only. The persistent file system is IndexedDB and is never touched here.
 const CACHE_PREFIX = `calc-u-1600-app ${self.registration.scope} `;
-const CACHE_NAME = CACHE_PREFIX + "2b05026bc3a2f43f";
+const CACHE_NAME = CACHE_PREFIX + "a6a77749e9dc9fe4";
 
 const ASSETS = [
   "./",
@@ -80,7 +80,7 @@ const ASSETS = [
   "../presets/basic/hanoi.bas",
   "../presets/basic/hanoi.pc1600",
   "../presets/bundle.yaml",
-  "../presets/machine-code/memtest_1500a.bin",
+  "../presets/machine-code/memtest.asm",
   "../presets/machine-code/memtest_1500a.pc1500a",
   "../presets/plotter/ascii.bas",
   "../presets/plotter/ascii.pc1600",
