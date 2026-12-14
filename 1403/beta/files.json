@@ -1,10 +1,14 @@
 {
   "bundle": [
+    "PC1401-BASIC.bin",
+    "PC1401-CPU.bin",
     "PC1403-BANK08.bin",
     "PC1403-BANK09.bin",
     "PC1403-BANK0A.bin",
     "PC1403-BANK0B.bin",
     "PC1403-INTROM.bin",
+    "PC1421-BASIC.bin",
+    "PC1421-CPU.bin",
     "cassettes/blank.cassette.yaml",
     "cassettes/blank.wav",
     "floppies/blank.floppy.yaml",
@@ -12,8 +16,11 @@
   ],
   "presets": [
     "bundle.yaml",
+    "printer/calendar-1401.bas",
     "printer/calendar.bas",
+    "printer/calendar.pc1401",
     "printer/calendar.pc1403h",
+    "printer/ce126p-charset.pc1401",
     "printer/ce126p-charset.pc1403h"
   ]
 }
