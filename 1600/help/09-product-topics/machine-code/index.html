@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Machine-code programs — Calc-U-1600 help</title>
-<meta name="description" content="File ▸ Load Machine Code… opens a .bin file (or a machine-code file on a cassette WAV, see BASIC programs) and writes it into the calculator's memory. It…">
+<meta name="description" content="File ▸ Load Program… opens a .bin file, an assembly source (.asm, below), or a machine-code file on a cassette WAV (see BASIC programs), and writes it into…">
 <link rel="canonical" href="https://calc-u.org/1600/help/09-product-topics/machine-code/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc-U-1600">
 <meta property="og:url" content="https://calc-u.org/1600/help/09-product-topics/machine-code/">
 <meta property="og:title" content="Machine-code programs — Calc-U-1600 help">
-<meta property="og:description" content="File ▸ Load Machine Code… opens a .bin file (or a machine-code file on a cassette WAV, see BASIC programs) and writes it into the calculator's memory. It…">
+<meta property="og:description" content="File ▸ Load Program… opens a .bin file, an assembly source (.asm, below), or a machine-code file on a cassette WAV (see BASIC programs), and writes it into…">
 <meta property="og:image" content="https://calc-u.org/1600/assets/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="/1600/assets/icon.png">
@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -51,14 +51,16 @@
 <p class="help-crumb"><a href="/1600/">Calc-U-1600</a> <span aria-hidden="true">›</span> <a href="/1600/help/">Help</a> <span aria-hidden="true">›</span> <a href="/1600/help/09-product-topics/">9 Product topics</a> <span aria-hidden="true">›</span> Machine-code programs</p>
 <p class="eyebrow">Chapter 9 · Product topics</p>
 <h1 id="machine-code-programs">Machine-code programs</h1>
-<p><strong>File ▸ Load Machine Code…</strong> opens a <code>.bin</code> file (or a machine-code file on
-a cassette WAV, see <a href="/1600/help/09-product-topics/basic-programs/#fast-loading-a-cassette-wav">BASIC programs</a>)
-and writes it into the calculator's memory. It never runs the code. On a
+<p><strong>File ▸ Load Program…</strong> opens a <code>.bin</code> file, an assembly source (<code>.asm</code>,
+below), or a machine-code file on
+a cassette WAV (see <a href="/1600/help/09-product-topics/basic-programs/#fast-loading-a-cassette-wav">BASIC programs</a>),
+and writes it into the calculator's memory. It runs the code only where
+the file's header names where to start. On a
 PC-1600 the calculator's MODE and the program area <code>TITLE</code> selects decide
 where it goes and which CPU it is for; Calc-U-1600 never changes them. What
 happens next depends on the file:</p>
 <pre class="mermaid">flowchart TD
-    F[&quot;File ▸ Load Machine Code… (.bin)&quot;] --&gt; H{&quot;Header?&quot;}
+    F[&quot;File ▸ Load Program… (.bin)&quot;] --&gt; H{&quot;Header?&quot;}
     H --&gt;|&quot;PC-1600 header (16 bytes)&quot;| Z[&quot;Z-80 code, address known&quot;]
     H --&gt;|&quot;CE-158 header (27 bytes)&lt;br/&gt;PC-1500/1500A, or a PC-1600 in MODE 1&quot;| L[&quot;LH5801 code, LH5803 address known&quot;]
     H --&gt;|none| D{&quot;MODE (PC-1600)&quot;}
@@ -68,10 +70,14 @@ happens next depends on the file:</p>
     L --&gt; P
     DZ --&gt; P
     DL --&gt; P
-    P --&gt; B[&quot;'Machine Code Loaded':&lt;br/&gt;NEW that protects the code, CALL / XCALL that starts it&quot;]
-    B --&gt; C[&quot;the command is typed for you — press ENTER&quot;]
+    P --&gt; B[&quot;INSPECTOR:&lt;br/&gt;NEW that protects the code, how to start it&quot;]
+    B --&gt; C{&quot;start address in the header?&quot;}
+    C --&gt;|yes| R[&quot;started with its CALL / XCALL&quot;]
+    C --&gt;|no| N[&quot;not started: see the program's documentation&quot;]
 </pre>
-<p>A file without a header needs a start address. On a PC-1600 the dialog says
+<p>A file without a header needs a load address. The dialog proposes the
+start of the selected program area (on a stock PC-1600 &amp;C0C5, with a RAM
+module in slot 2 &amp;80C5 there). On a PC-1600 the dialog says
 which address space it expects: in MODE 0 a Z-80 address (Z-80 code is
 assumed), in MODE 1 an LH5803 address as on a PC-1500 (LH5801 code is
 assumed; the internal RAM is &amp;4000-&amp;7FFF there). For every address that
@@ -83,20 +89,44 @@ programs live at the top, in the area of the CE-1F01A bar-code reader pen
 part of the WAKE$ strings. The PC-1500A's machine-code area &amp;7C01 is
 PC-1600 system work area, one reason the PC-1600 is compatible with the
 PC-1500 only.</p>
-<p><img src="/1600/help/images/06-start-address.png" alt="Start address for a file without a header" width="920" height="254" loading="lazy" decoding="async"></p>
-<p>On a PC-1500, a load that meets a byte that is not RAM writes nothing. After loading, Calc-U-1600 tells you two things:</p>
+<p><img src="/1600/help/images/06-start-address.png" alt="Load address for a file without a header" width="920" height="254" loading="lazy" decoding="async"></p>
+<p>On a PC-1500, a load that meets a byte that is not RAM writes nothing. After loading, Calc-U-1600 adds two things to the INSPECTOR's text, where they stay while you work:</p>
 <ul>
 <li>which <code>NEW</code> keeps BASIC from overwriting the code: <code>NEW &quot;S0:&quot;,size</code> in
 MODE 0, <code>NEW &amp;addr</code> the PC-1500 way in MODE 1, <code>NEW &quot;S1:&quot;,size</code> for code
 in a selected program module;</li>
-<li>how to start it: <code>CALL</code> for Z-80 code, <code>XCALL</code> for LH5801 code. The
-command is already typed on the calculator, so you only have to press
-ENTER.</li>
+<li>how to start it. A file whose header names a start address (other than
+0 or &amp;FFFF) has been started already, with <code>CALL</code> for Z-80 code, <code>XCALL</code>
+for LH5801 code. Any other file names no start: the INSPECTOR says so and
+where the first byte is, which is often, but not always, where the code
+starts. See the program's documentation; nothing is typed for you.</li>
 </ul>
-<p><img src="/1600/help/images/06-loaded.png" alt="The advice after loading a PC-1600 program" width="840" height="558" loading="lazy" decoding="async"></p>
+<p><img src="/1600/help/images/06-loaded.png" alt="The advice after loading a PC-1600 program" width="1878" height="614" loading="lazy" decoding="async"></p>
+<p><strong>Assembly sources.</strong> Load Program… (and a drop) also takes an assembly
+source (<code>.asm</code>) written for cuasm, Calc-U-Asm's assembler, which
+Calc-U-1600 has built in. It assembles the source as <code>cuasm</code> would and loads
+the file that gives, exactly as above: the source's <code>.machine pc1600</code> (with
+<code>.cpu z80</code>) gives a PC-1600 file, <code>.machine pc1500</code> or <code>pc1500a</code> (or
+<code>pc1600</code> with <code>.cpu lh5801</code> or <code>lh5803</code>) a CE-158 file; <code>.entry</code> names where
+it starts. <code>.machine</code> names each model the program runs on
+(<code>.machine pc1500, pc1500a</code>): a source for other models than the one
+running is refused, and says which it is for. The ROM's names are
+built in: <code>.include &quot;PC1600.inc&quot;</code> (or <code>PC1500.inc</code>, <code>CE158.inc</code> and the
+others of the SDK) needs no file. Other files it includes are read from its
+folder, so keep all of a program's files in one folder, without subfolders
+(in the browser it has only itself, so put everything into the one file).
+On Windows, a source on a network path (<code>\\server\…</code>, and WSL's
+<code>\\wsl.localhost\…</code>) cannot be assembled: assembling is supported on
+macOS and Linux, on Windows through WSL with the project on a Windows drive. A source that does not assemble, or that has no <code>.machine</code>, is
+refused with cuasm's first message, which says the line and what is wrong,
+and how many more there are; all of them go to the app log. A source that says how to start it, with <code>.usage</code> lines
+(<code>.usage &quot;X=[number of passes]: CALL &amp;{ENTRY},X&quot;</code>), gets these lines,
+values filled in, in the INSPECTOR, in place of the <code>NEW</code> and the <code>CALL</code>;
+with <code>.entry</code> it is started all the same, so leave <code>.entry</code> out of a
+program that must not start on its own.</p>
 <p>To load code into a program module, select it first (<code>TITLE&quot;S1:&quot;</code>); to load
 several files in one go, use a preset: its <code>program:</code> section takes
-machine code too (<a href="/1600/help/10-reference/preset-sections/">Preset sections</a>).</p>
+machine code and assembly sources too (<a href="/1600/help/10-reference/preset-sections/">Preset sections</a>).</p>
 <p><strong>Debugging.</strong> With the debug server on (<strong>File ▸ Settings… ▸ Debugger</strong>),
 VS Code can attach to Calc-U-1600 and debug the program. It can build, load
 and start the program; stop at breakpoints in your <code>.asm</code> source; step
@@ -104,13 +134,13 @@ through it; and show registers and memory. It also works for ROM code. See
 <a href="/1600/help/07-debugger/debugger/">Debugger</a>.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/basic-programs/">← 9 · BASIC programs and the cassette</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/com-ports/">9 · COM ports →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

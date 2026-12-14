@@ -16,8 +16,8 @@ keys:
   - key: mode
 
 program:
-  file: memtest_1500a.bin
-  address: 0x7C01
+  file: memtest.asm
+  machine: pc1500a
 
 keys:
   - type: X=2

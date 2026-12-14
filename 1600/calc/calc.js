@@ -447,6 +447,8 @@ function calcuAppLogText() {
 //                                              {topic, reset, value: [item, ...]}
 //                                              (a component that keeps more than
 //                                              CALCU_STREAM_KEEP items: the paper)
+//     arrival(item) → number,                  a stream item's place among the
+//                                              items of all streams, from 1
 //     unlockAudio(), destroy(),
 //   }
 //   state: {start: "starting" | "running" | "failed", failure (the sentence:
@@ -480,6 +482,8 @@ function createShell({
   let framePending = false;
   const waiters = new Map();
   let lastCall = 0;
+  const arrivals = new WeakMap(); // stream item → its place among all that came
+  let lastArrival = 0;
   const offered = services || calcuWebHostServices();
   const audio = calcuCreateAudio();
   let worker = null;
@@ -568,6 +572,9 @@ function createShell({
     });
   };
   const onStream = m => {
+    (m.value || []).forEach(item => {
+      if (item && typeof item === "object") arrivals.set(item, ++lastArrival);
+    });
     const before = m.reset ? [] : state.streams[m.topic] || [];
     set({
       ...state,
@@ -684,6 +691,8 @@ function createShell({
       listeners.add(l);
       return () => listeners.delete(l);
     },
+    // Where a stream's item stands among the items of all streams, from 1.
+    arrival: item => arrivals.get(item) || 0,
     listenStream: l => {
       streamListeners.add(l);
       return () => streamListeners.delete(l);
@@ -1811,8 +1820,7 @@ function CalcuSavedMediaDialog({
 
 const CALCU_SHELL_ACTIONS = {
   loadPreset: "load-preset",
-  loadBasicProgram: "load-basic-program",
-  loadMachineCode: "load-machine-code",
+  loadProgram: "load-program",
   savedMedia: "saved-media",
   settings: "settings",
   quit: "quit",
@@ -2250,9 +2258,8 @@ if (typeof module !== "undefined" && module.exports) {
 // its name, help address, the page's `version`, `build` and `buildTime`
 // (the worker makes About of them), `product.loadPreset` (optional) in
 // place of the shell's Load Preset… (a product that opens the picked files
-// through the session's `open`), `copyScreen`, `loadProgram(kind)` (a product
-// with a program loader: File ▸ Load BASIC Program… "basic", Load Machine
-// Code… "code"), `nameAndSave` ({slotButtons}: ShellProduct::nameAndSave)
+// through the session's `open`), `copyScreen`, `loadProgram()` (a product
+// with a program loader: File ▸ Load Program…), `nameAndSave` ({slotButtons}: ShellProduct::nameAndSave)
 // and its items' acts by id. The Name & Save
 // prompts by place are the models' (`s.nameAndSavePrompts`).
 
@@ -2416,10 +2423,10 @@ function useCalcuShell(shell, product, traits, shellArgs) {
     }
     const a = CALCU_SHELL_ACTIONS;
     if (item.id === a.loadPreset) (product.loadPreset || loadPreset)(); // a product may open the files itself
-    else if (item.id === a.loadBasicProgram || item.id === a.loadMachineCode) {
-      // a product with a program loader
-      if (product.loadProgram) product.loadProgram(item.id === a.loadMachineCode ? "code" : "basic");
-    } else if (item.id === a.settings) setOpen("settings");else if (item.id === a.about) {
+    else if (item.id === a.loadProgram) {
+      if (product.loadProgram) product.loadProgram();
+    } // a product with a program loader
+    else if (item.id === a.settings) setOpen("settings");else if (item.id === a.about) {
       setDisplay(calcuShellDisplayFacts(window));
       setOpen("about");
     } else if (item.id === a.savedMedia) setOpen("saved-media");else if (item.id.startsWith(a.nameAndSavePrefix)) nameAndSave(item.args.place);else if (item.id === a.help) calcuWebHostServices().answer("open-url", {
@@ -3360,7 +3367,7 @@ function useShellFaceplate(shell, hitMap, ref, options) {
 /* === dotMatrix.js === */
 // A dot-matrix LCD on a canvas, as Qt's DotMatrixLcd draws it:
 //
-//   paintDotMatrix(ctx, layout, display, width, height, colour)
+//   paintDotMatrix(ctx, layout, display, width, height, colour, art)
 //     layout: the Web form of shell::DotMatrixLayout (the `lcd` of a
 //     product's faceplate map); display: the library's `display` topic
 //     ({on, frame: {width, height, dots, brightness}, indicators: [{name, on,
@@ -3368,7 +3375,8 @@ function useShellFaceplate(shell, hitMap, ref, options) {
 //     pixels; colour(name): the chrome's colour of that name as CSS. The
 //     background always, the indicators and the dots while the display is
 //     on, each in its ink at the ink's alpha times its brightness (none: 1),
-//     as shell::DotMatrixLayout says.
+//     as shell::DotMatrixLayout says; art: the layout's art (an image, or
+//     null while it loads: its indicators are not drawn then).
 //   calcuLitIndicators(indicators, display) → [{text, slot, brightness}]
 //     the indicators lit in `display`, in drawing order
 //     (shell::litIndicators)
@@ -3451,7 +3459,7 @@ function calcuPaintDots(ctx, g, frame, left, sx, sy, ink) {
   }
   ctx.globalAlpha = 1;
 }
-function paintDotMatrix(ctx, layout, display, width, height, colour) {
+function paintDotMatrix(ctx, layout, display, width, height, colour, art) {
   if (!layout) return;
   const L = layout;
   const background = colour(L.background),
@@ -3487,6 +3495,14 @@ function paintDotMatrix(ctx, layout, display, width, height, colour) {
     if (s.style === "bar") {
       ctx.fillStyle = c;
       ctx.fillRect(x, y, w, h);
+      continue;
+    }
+    if (s.style === "art") {
+      const k = L.artScale;
+      if (art && k > 0) {
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(art, s.x * k, s.y * k, s.w * k, s.h * k, x, y, w, h);
+      }
       continue;
     }
     const size = Math.max(1, Math.floor(fontSize * s.scale));
@@ -3588,12 +3604,15 @@ function ShellFaceplateLcd({
   colours
 }) {
   const ref = React.useRef(null);
+  // The layout's art (its Art indicators), drawn once it has loaded.
+  const [artLoaded, setArtLoaded] = React.useState(0);
+  const art = lcd.art ? calcImage(lcd.art, () => setArtLoaded(n => n + 1)) : null;
   React.useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !colours) return undefined;
     const ctx = sizeCanvas(canvas, rect.w, rect.h);
     const colour = name => colours[name] || "";
-    const draw = () => paintDotMatrix(ctx, lcd, shell ? shell.frames.display : null, rect.w, rect.h, colour);
+    const draw = () => paintDotMatrix(ctx, lcd, shell ? shell.frames.display : null, rect.w, rect.h, colour, art);
     draw();
     let live = true;
     calcuMonoFontLoaded(lcd.fontWeight || 400).then(() => {
@@ -3607,7 +3626,7 @@ function ShellFaceplateLcd({
       live = false;
       if (shell.frames.onFrame === draw) shell.frames.onFrame = null;
     };
-  }, [shell, lcd, rect.w, rect.h, colours]);
+  }, [shell, lcd, rect.w, rect.h, colours, art, artLoaded]);
   return /*#__PURE__*/React.createElement("canvas", {
     ref: ref,
     className: "calcu-lcd",
@@ -4211,6 +4230,11 @@ function useCalcuPaperWindow(shell, {
 //     group, the product's `buttons`, Clear last. `buttons` is an element,
 //     or a function of `add` (text chunks to the output) giving one.
 //     Its text shrinks to fit the panel's width (calcuFitInspectorText).
+//     What the session puts into it of its own accord (the stream
+//     `inspector-text`: a machine-code load's advice) is added as a view
+//     is, also what came while it was not drawn; an entry with `clear` (a
+//     preset built a new machine) empties the output first. The lines of
+//     the session's `log` are added too.
 
 function ShellPanel({
   title,
@@ -4396,6 +4420,32 @@ function ShellInspector({
   const [views, setViews] = React.useState([]);
   const outRef = React.useRef(null);
   const add = chunks => setEntries(e => e.concat(chunks).slice(-CALCU_INSPECTOR_MAX_ENTRIES));
+  // The session's own entries and its log, in the order they came, after the
+  // last ones taken (markers: a stream keeps only its last items).
+  const sent = useStream(shell, "inspector-text");
+  const logged = useStream(shell, "log");
+  const taken = React.useRef({
+    sent: null,
+    logged: null
+  });
+  React.useEffect(() => {
+    const own = calcuStreamAfter(sent, taken.current.sent);
+    const log = calcuStreamAfter(logged, taken.current.logged);
+    if (own.length) taken.current.sent = own[own.length - 1];
+    if (log.length) taken.current.logged = log[log.length - 1];
+    if (!own.length && !log.length) return;
+    const fresh = own.concat(log.map(l => ({
+      lines: [l.text],
+      at: shell.arrival(l)
+    }))).map(t => ({
+      ...t,
+      at: t.at || shell.arrival(t)
+    })).sort((a, b) => a.at - b.at);
+    // A clear (a preset built a new machine) drops what came before it.
+    const last = fresh.map(t => !!t.clear).lastIndexOf(true);
+    const chunks = fresh.slice(Math.max(last, 0)).map(t => (t.lines || []).join("\n")).filter(t => t);
+    if (last >= 0) setEntries(chunks.slice(-CALCU_INSPECTOR_MAX_ENTRIES));else add(chunks);
+  }, [sent, logged]);
   const ask = (name, args) => (shell ? shell.request(name, args) : Promise.resolve({
     value: null
   })).then(r => r.value);
@@ -4625,7 +4675,7 @@ if (typeof module !== "undefined" && module.exports) {
 //     `build` and `buildTime`; the answer's also Copy Screen (`copyScreen`, or null:
 //     none), Load Preset… (the files picked by the product's
 //     `presetUploads`: the preset with the files it names, through
-//     `openFiles(files, "dialog")`), the program flows (`loadProgram(kind)`,
+//     `openFiles(files, "dialog")`), Load Program… (`loadProgram()`,
 //     where the answer has `programSuffixes`) and the items' acts (`acts`, by
 //     id); its `nameAndSave` the shell carries out. copyScreen, openFiles,
 //     loadProgram and acts are read when used, so they may be new closures
@@ -4690,8 +4740,8 @@ function useShellProduct(shell, options) {
         if (files.length) latest.current.openFiles(files, "dialog");
       },
       // The program flows where the product has a program loader.
-      loadProgram: p.programSuffixes ? kind => {
-        if (latest.current.loadProgram) latest.current.loadProgram(kind);
+      loadProgram: p.programSuffixes ? () => {
+        if (latest.current.loadProgram) latest.current.loadProgram();
       } : null,
       acts: Object.fromEntries(p.items.map(i => [i.id, () => {
         const act = (latest.current.acts || {})[i.id];
@@ -4980,12 +5030,11 @@ function ShellNameAndSaveButton({
 // The dialogs of the program flows (useProgramLoading), each in the React
 // set's ShellModal, as the Qt6 set's (library/qt6/ProgramLoading,
 // CodeAddressDialog): which program of a container, the start address of
-// machine code without a header and what was loaded. Each is done with its
+// machine code without a header. Each is done with its
 // answer (null: cancelled).
 //
 //   <CalcuProgramChoiceDialog title text options done/>   data-calcu="choice"; the index chosen
 //   <CalcuCodeAddressDialog shell plan bytes index done/> data-calcu="machinecode"; the text typed
-//   <CalcuCodeLoadedDialog result done/>                  data-calcu="loaded"; true
 
 // Cancel and OK (or `label`), the default button.
 function CalcuOkCancel({
@@ -5085,7 +5134,7 @@ function CalcuCodeAddressDialog({
     className: "calcu-shell-setting"
   }, /*#__PURE__*/React.createElement("span", {
     className: "calcu-shell-setting-label"
-  }, "Start address:"), /*#__PURE__*/React.createElement("input", {
+  }, "Load address:"), /*#__PURE__*/React.createElement("input", {
     type: "text",
     autoFocus: true,
     value: text,
@@ -5104,40 +5153,24 @@ function CalcuCodeAddressDialog({
     className: check.valid ? "calcu-shell-notice-text" : "calcu-shell-problem"
   }, check.hint));
 }
-
-// How to keep BASIC off the code and how to start it.
-function CalcuCodeLoadedDialog({
-  result,
-  done
-}) {
-  return /*#__PURE__*/React.createElement(ShellModal, {
-    title: "Machine Code Loaded",
-    name: "loaded",
-    onClose: () => done(true),
-    buttons: /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      className: "calcu-shell-default",
-      onClick: () => done(true)
-    }, "OK")
-  }, /*#__PURE__*/React.createElement("p", null, result.summary, "."), (result.newCommand || result.newNote) && /*#__PURE__*/React.createElement("p", null, "Keep BASIC from overwriting it:", /*#__PURE__*/React.createElement("br", null), result.newCommand && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.newCommand)), /*#__PURE__*/React.createElement("br", null)), /*#__PURE__*/React.createElement("small", null, result.newNote)), (result.callCommand || result.callNote) && /*#__PURE__*/React.createElement("p", null, "Start it:", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("b", null, /*#__PURE__*/React.createElement("tt", null, result.callCommand)), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("small", null, result.callNote)));
-}
 /* === useProgramLoading.jsx === */
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // The program flows of a page whose product has a program loader (the
 // product's `programSuffixes`; opening/ProgramPart in the session), as the
-// Qt6 set's (library/qt6/ProgramLoading): File ▸ Load BASIC Program… and
-// Load Machine Code… (the files picked by the kind's suffixes), and a program
-// file the session opened (the stream `program-opened`), which runs the same
-// flow without the file picker. Which program of a container is asked when
-// it holds several; headerless machine code asks its address; loaded code
-// shows how to keep and start it where the loader says, and its starting
-// command, if any, is typed, ready to run. A refusal is the shell's notice.
+// Qt6 set's (library/qt6/ProgramLoading): File ▸ Load Program… (one file
+// picked by the product's suffixes) hands the file to the session's `open`
+// as a drop does (`program`: a preset is refused); a program file the
+// session opened (the stream `program-opened`) runs the flow of its kind.
+// Which program of a container is asked when it holds several; headerless
+// machine code asks its address; how to keep and start loaded code goes to
+// the INSPECTOR (the session does that), and code whose file names its
+// start is started. A refusal is the shell's notice.
 //
-//   useProgramLoading(shell, product, {sendChecked, send, notify})
-//     → {loadProgram(kind), element, open}
-//     kind "basic" or "code"; `element`: the open dialog, for the page to
-//     draw; `open`: a dialog is open. Without the product's programSuffixes
-//     it does nothing. The senders are read when used.
+//   useProgramLoading(shell, product, {sendChecked, notify})
+//     → {loadProgram(), element, open}
+//     `element`: the open dialog, for the page to draw; `open`: a dialog is
+//     open. Without the product's programSuffixes it does nothing. The
+//     senders are read when used.
 
 // The flow a program kind of the session (opening::programKindName) goes to.
 const calcuProgramFlow = programKind => programKind === "machine-code-program" ? "code" : "basic";
@@ -5145,8 +5178,7 @@ const calcuProgramFlow = programKind => programKind === "machine-code-program" ?
 // The dialogs by kind; ask() shows one at a time and resolves with its answer.
 const CALCU_PROGRAM_DIALOGS = {
   choice: CalcuProgramChoiceDialog,
-  address: CalcuCodeAddressDialog,
-  loaded: CalcuCodeLoadedDialog
+  address: CalcuCodeAddressDialog
 };
 function useCalcuProgramDialogs() {
   const [current, setCurrent] = React.useState(null);
@@ -5192,33 +5224,24 @@ function useProgramLoading(shell, product, senders) {
 
   // The program of a container that holds several (from 1); 0 when there
   // is nothing to choose, null when the user cancels.
-  const pickContained = async (title, name, tapeFiles) => {
+  const pickContained = async (name, tapeFiles) => {
     if (!tapeFiles || tapeFiles.length <= 1) return 0;
     const names = tapeFiles.map((n, i) => `${i + 1}. ${n}`);
     const picked = await dialogs.ask("choice", {
-      title,
+      title: "Open",
       text: `${name} holds ${names.length} files. Load which one?`,
       options: names
     });
     return picked === null ? null : picked + 1;
   };
   // The flow of a kind on a file; `index`: the program of a container
-  // already chosen (from 1; 0: nothing to choose), else asked when it holds
-  // several.
-  const openProgram = async (kind, name, bytes, index) => {
+  // chosen (from 1; 0: nothing to choose); `usage`: an assembly source's
+  // `.usage` lines, which `load-code` makes its advice.
+  const openProgram = async (kind, name, bytes, index, usage) => {
     const {
       sendChecked,
-      send,
       notify
     } = latest.current;
-    const title = kind === "basic" ? "Load BASIC Program" : "Load Machine Code";
-    if (index == null) {
-      const k = await shell.request("program-kind", {
-        bytes
-      });
-      index = await pickContained(title, name, k.done && k.value ? k.value.tapeFiles : null);
-      if (index === null) return;
-    }
     if (kind === "basic") {
       await sendChecked("load-basic", {
         name,
@@ -5248,25 +5271,32 @@ function useProgramLoading(shell, product, senders) {
       notify(`${name}: ${plan.refusal}`);
       return;
     }
-    const r = await sendChecked("load-code", {
+    // Code whose file names where to start is started (`run`), and the
+    // machine is the user's again as soon as its CALL is typed (`wait`:
+    // false), whatever the code does; what was loaded and how to start it
+    // is in the INSPECTOR (the session's `inspector-text`).
+    await sendChecked("load-code", {
       name,
       bytes,
       file: index,
-      address
-    });
-    if (!r.done) return;
-    await dialogs.ask("loaded", {
-      result: r.value
-    });
-    // The proposed starting command typed, ready to run: the user presses ENTER.
-    if (r.value.callCommand) send("paste", {
-      text: r.value.callCommand
+      address,
+      run: true,
+      wait: false,
+      ...(usage && usage.length ? {
+        usage
+      } : {})
     });
   };
-  const loadProgram = async kind => {
+  const loadProgram = async () => {
     if (!suffixes || !shell) return;
-    const [f] = await calcuPickFiles((kind === "basic" ? suffixes.basic : suffixes.code).join(","), false);
-    if (f) openProgram(kind, f.name, new Uint8Array(await f.arrayBuffer()));
+    const files = await calcuPickFiles(suffixes.join(","), false);
+    if (!files.length) return;
+    latest.current.sendChecked("open", {
+      files: await calcuNamedFiles(files.slice(0, 1)),
+      way: "dialog",
+      upload: true,
+      program: true
+    });
   };
 
   // A program file the session opened runs the flow of its kind without
@@ -5296,10 +5326,10 @@ function useProgramLoading(shell, product, senders) {
         tapeFiles,
         tapePrograms
       } = k.done && k.value || {};
-      const index = await pickContained("Open", p.name, tapeFiles);
+      const index = await pickContained(p.name, tapeFiles);
       if (index === null) return;
       if (index && tapePrograms && tapePrograms[index - 1]) kind = calcuProgramFlow(tapePrograms[index - 1]);
-      await openProgram(kind, p.name, p.bytes, index);
+      await openProgram(kind, p.name, p.bytes, index, p.usage);
     })().finally(() => {
       flow.current = false;
     });
@@ -5336,9 +5366,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 //       browserKeys   the keys that stay the browser's (function keys)
 //       modalOpen     a dialog of the product's own is open
 //       copyScreen, acts  useShellProduct's
-//       (File ▸ Load BASIC Program… and Load Machine Code… are the library's
-//       program flows, useProgramLoading, where the product has a program
-//       loader: no acts)
+//       (File ▸ Load Program… and the program flows are the library's,
+//       useProgramLoading, where the product has a program loader: no acts)
 //       panelsToShow  (controlState) → whether there are panels to show
 //                     (the view rule's panelsToShow; absent: not passed)
 //     client: {embedded, shell, s, rootRef, send, sendChecked, notify,
@@ -5423,12 +5452,11 @@ function useShellClient(props, o) {
     copyScreen: o.copyScreen || null,
     openFiles,
     acts: o.acts,
-    loadProgram: kind => programs.loadProgram(kind)
+    loadProgram: () => programs.loadProgram()
   });
   // The program flows, where the product has a program loader.
   const programs = useProgramLoading(shell, product, {
     sendChecked,
-    send,
     notify
   });
   const s = useCalcuShell(shell, product, CALCU_SHELL_WEB_TRAITS);
@@ -5811,8 +5839,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 // CE-158's printer panel; the shell's settings, About, notices and
 // "Loading…". The session is the React set's (useShell); everything sent is a
 // library command or one of the product's (`c1600.*`), nothing decided here.
-// The program files' flows (Load BASIC Program…, Load Machine Code…, an
-// opened program file) are the library's (useProgramLoading, by the
+// The program files' flows (Load Program…, an opened program
+// file) are the library's (useProgramLoading, by the
 // product's program suffixes).
 
 // The art of each model and its width / height, known before the session
@@ -5962,8 +5990,8 @@ function CalcU1600(props) {
     shell: shell
   }))));
 }
-CalcU1600.version = "0.9.1";
-CalcU1600.build = "828ec5d"; // tools/build-id.cmake
-CalcU1600.buildTime = "2026-12-05T11:13:39Z";
+CalcU1600.version = "1.0.0";
+CalcU1600.build = "1cefd2d"; // tools/build-id.cmake
+CalcU1600.buildTime = "2026-12-14T13:29:49Z";
 if (typeof window !== "undefined") window.CalcU1600 = CalcU1600;
 })();

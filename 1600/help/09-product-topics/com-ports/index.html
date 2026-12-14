@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -92,14 +92,15 @@ them. <code>28</code> switches the handshake-line checks off.</p>
 <p><strong>Exchanging programs with Sharp-Data-Exchange</strong>
 (<a href="https://github.com/tinue/Sharp-Data-Exchange">github.com/tinue/Sharp-Data-Exchange</a>):</p>
 <pre class="lcd"><code class="language-sh"># computer → PC-1600: start LOAD &quot;COM1:&quot; on the calculator, then
-sde put myprogram.bas --device pc1600emul --port ~/Calc-U-1600/calcu1600-rs232c.serial
+sde put myprogram.bas --device pc1600emul
 
 # PC-1600 → computer: start this first, then SAVE &quot;COM1:&quot; on the calculator
-sde get myprogram.bas --device pc1600emul --port ~/Calc-U-1600/calcu1600-rs232c.serial
+sde get myprogram.bas --device pc1600emul
 </code></pre>
-<p>To avoid typing <code>--port</code> every time, store the folder once:
-<code>sde config set pc1600emul.port ~/Calc-U-1600</code>. sde's own default is
-<code>/tmp</code>, which is not where Calc-U-1600 puts the file.</p>
+<p>sde finds the serial port file in <code>~/Calc-U-1600</code>. If you chose another
+link folder, tell sde once: <code>sde config set emulator.dir &lt;folder&gt;</code>. With
+<code>--device pc1500emul</code> it uses the CE-158's serial port file
+(<a href="#ce-158-serial-and-printer-port">below</a>).</p>
 <h2 id="ce-158-serial-and-printer-port">CE-158: serial and printer port</h2>
 <p>The <strong>CE-158</strong> button on the control bar attaches the CE-158 interface, with
 a power cycle like every peripheral (<a href="/1600/help/05-peripherals-and-paper/peripherals/">Peripherals</a>). It
@@ -133,13 +134,13 @@ built from the source repository
 (<a href="https://github.com/tinue/Calc-U/blob/main/docs/Building.md">Building</a>).</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/machine-code/">← 9 · Machine-code programs</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/host-drive/">9 · A folder as a drive (PC-1600) →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

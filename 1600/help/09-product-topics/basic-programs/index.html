@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BASIC programs and the cassette — Calc-U-1600 help</title>
-<meta name="description" content="File ▸ Load BASIC Program… opens a plain-text BASIC listing (.bas), an already tokenized program (.bbin, as Sharp-Data-Exchange's sde convert writes it, with…">
+<meta name="description" content="File ▸ Load Program… opens a plain-text BASIC listing (.bas), an already tokenized program (.bbin, as Sharp-Data-Exchange's sde convert writes it, with a…">
 <link rel="canonical" href="https://calc-u.org/1600/help/09-product-topics/basic-programs/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc-U-1600">
 <meta property="og:url" content="https://calc-u.org/1600/help/09-product-topics/basic-programs/">
 <meta property="og:title" content="BASIC programs and the cassette — Calc-U-1600 help">
-<meta property="og:description" content="File ▸ Load BASIC Program… opens a plain-text BASIC listing (.bas), an already tokenized program (.bbin, as Sharp-Data-Exchange's sde convert writes it, with…">
+<meta property="og:description" content="File ▸ Load Program… opens a plain-text BASIC listing (.bas), an already tokenized program (.bbin, as Sharp-Data-Exchange's sde convert writes it, with a…">
 <meta property="og:image" content="https://calc-u.org/1600/assets/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="/1600/assets/icon.png">
@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 0.9.1</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -52,7 +52,7 @@
 <p class="eyebrow">Chapter 9 · Product topics</p>
 <h1 id="basic-programs-and-the-cassette">BASIC programs and the cassette</h1>
 <h2 id="loading-a-basic-program">Loading a BASIC program</h2>
-<p><strong>File ▸ Load BASIC Program…</strong> opens a plain-text BASIC listing (<code>.bas</code>), an
+<p><strong>File ▸ Load Program…</strong> opens a plain-text BASIC listing (<code>.bas</code>), an
 already tokenized program (<code>.bbin</code>, as Sharp-Data-Exchange's <code>sde convert</code>
 writes it, with a CE-158 or PC-1600 header), or a cassette WAV
 (<a href="#fast-loading-a-cassette-wav">below</a>), converts a listing to BASIC's
@@ -63,7 +63,7 @@ or run <code>NEW</code> for you. So prepare the machine the same way you would f
 <pre class="mermaid">flowchart TD
     A{&quot;Model?&quot;} --&gt;|PC-1600| B[&quot;MODE (to PRO)&lt;br/&gt;then type NEW0&quot;]
     A --&gt;|PC-1500 / 1500A| C[&quot;CL&lt;br/&gt;then type NEW0&quot;]
-    B --&gt; D[&quot;File ▸ Load BASIC Program…&quot;]
+    B --&gt; D[&quot;File ▸ Load Program…&quot;]
     C --&gt; D
     D --&gt; E[&quot;LIST to check it (PRO mode)&quot;]
     E --&gt; F[&quot;MODE (to RUN), then RUN&quot;]
@@ -89,11 +89,11 @@ fail when the program runs.</li>
 <li><strong>Tokenized files carry their machine.</strong> A PC-1600 <code>.bbin</code> loads in both
 MODEs, as with the calculator's own <code>LOAD</code>. A PC-1500 one (CE-158 header)
 loads on a PC-1500 or PC-1500A, and on a PC-1600 in MODE 1 only.</li>
-<li><strong>Any way in.</strong> Machine code is refused here with a pointer to
-<a href="/1600/help/09-product-topics/machine-code/">Load Machine Code…</a>, and a BASIC program is refused
-there. Dropping the file onto the window, or choosing it in
-<strong>File ▸ Load Preset…</strong>, opens it as what it is and picks the right loader
-for you (<a href="/1600/help/04-media/">Media</a>).</li>
+<li><strong>One way in for every program.</strong> <strong>Load Program…</strong> tells by the file's
+content what it is: a BASIC program loads as above, machine code as in
+<a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a>. A preset chosen there is
+refused: <strong>File ▸ Load Preset…</strong> loads it. Dropping the file onto the
+window opens it the same way (<a href="/1600/help/04-media/">Media</a>).</li>
 <li><strong>Nothing is switched for you.</strong> Calc-U-1600 never changes MODE or <code>TITLE</code>;
 set them first, as on the real calculator.</li>
 <li><strong>Single lines.</strong> <strong>Edit ▸ Paste Text</strong> types the clipboard's text through
@@ -109,7 +109,7 @@ to a <a href="/1600/help/09-product-topics/host-drive/">folder mounted as a driv
 <code>COM1:</code> (<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>).</li>
 </ul>
 <h3 id="fast-loading-a-cassette-wav">Fast-loading a cassette WAV</h3>
-<p><strong>File ▸ Load BASIC Program…</strong>, <strong>File ▸ Load Machine Code…</strong> and a drop also
+<p><strong>File ▸ Load Program…</strong> and a drop also
 open a cassette WAV of a PC-1500 or PC-1500A (CE-150) or PC-1600 (CE-1600P,
 MODE 0): a real recording or one Calc-U-1600 saved. The tape is decoded at
 once (by libsharpdx, the same code as <code>sde get tape.wav</code>) and the file on it
@@ -188,13 +188,13 @@ out (<a href="/1600/help/06-presets/presets/">Presets</a>).</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/models/">← 9 · What differs by model</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/machine-code/">9 · Machine-code programs →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 0.9.1, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Calc-U-1600 0.9.1 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v0.9.1">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 0.9.1</span>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
 <p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>

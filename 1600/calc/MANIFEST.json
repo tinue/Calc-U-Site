@@ -1,7 +1,7 @@
 {
   "name": "Calc-U-1600-web",
-  "version": "0.9.1",
-  "commit": "828ec5d6e7f37b086c028dfc61fb0c3012f0c611-dirty",
+  "version": "1.0.0",
+  "commit": "1cefd2d7b593fd4dc14481060bf1b7c6eeffb82e-dirty",
   "files": {
     "app/app.css": "f16943bbb707222847d38d22bacb2cc3fb2a6326228e938df3a48a2d29b62225",
     "app/app.js": "a33a9465cdc7ff81c5390741ef6b7b37f275be71e5a5971b5609e81dfe05e16f",
@@ -9,7 +9,7 @@
     "app/icon.png": "1ee435271201cdcf5dd3236e695e4e8f5fbcdd8f31fce94905df0a8e4af91a32",
     "app/index.html": "16798cfba0124f2a0d2ab7a08bea85a81120444593c42a5163bf9c45612409d5",
     "app/manifest.json": "1b77068e0b12a1f4c67aa65df7b385c6b835e01bf0b6cbd8b8e1b28e1d3eed60",
-    "app/sw.js": "d803c6a92495b6a1f89b910d23651b3f0c133bdd184098d92ece68b35b247d37",
+    "app/sw.js": "94f9cfdefe27abb37b88ecdcee5f6ca927f5112ae5548a645f2684f06fee0e26",
     "audio-worklet.js": "d91d899f9e9b5d1978716237909ce525a68371be49ea6b0307781a5d532a58d3",
     "bundle/256k-custom.module.yaml": "be809b278b08934dc6bd58e647172a357d98edc2caf2037de13cdf47933b13b4",
     "bundle/CE-150.ROM": "0815e97d6794e1b106d1652f919294eb729d770c4bee9c27d08a6b8e87da0a6b",
@@ -48,8 +48,8 @@
     "bundle/superRAMr4.module.yaml": "e15b18c0252e0034f276cbd088aaf0304b45515be3ebfbbac4308f505da2e522",
     "calc-engine-worker.js": "9e983a29c8525dacf5bf41bf38ef152c39fd6a48162351d0617aeb86634d774d",
     "calc.css": "1229be2401ff2bfd3c7561b20df309e3ef508b51e88457a9ea452edfff124a0b",
-    "calc.js": "2d8ab859b06d08f3ae282e9a4c2ea461b4c50bcc64cbb2ac90e7641b54df998a",
-    "files.json": "352937bcfb5bf915e7efe0e9594ea091ec79bc68785132103dc1e3eb142645a3",
+    "calc.js": "3e48cdde872180b1c35cb0b9f61679dfc6712386c87e1a116257d675700748a6",
+    "files.json": "8317e0ca8347b18baddb6371eaede896580ea3eb79b2b6c151910efef23b60b9",
     "fonts/JetBrainsMono-OFL.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
     "fonts/JetBrainsMonoNL-Bold.woff2": "91b1734d8b92c7dffea9c0151741303bc0e8699ca2f5497776a303bf8edd09b2",
     "fonts/JetBrainsMonoNL-Regular.woff2": "2921c57ffa37f3dd3dd69d47317d9adf061f2d6955a0138fbbcec74a5c3d8c26",
@@ -58,12 +58,12 @@
     "img/pc1600.png": "b134c2096fd6757735ed2e4c51c9ed7a45267ba2092c535f2fdd82f0ffd96682",
     "img/pc1600K.png": "6666846d954445882dc1fd8e9a8c29ec100e1a36158d3830ce984fbc6e9603b7",
     "index.html": "16c6e873b8f76dfc09fda35927515bfe1bab54a8a73d13ade1b97b8a91f5db04",
-    "library-worker.js": "668ae00f663991fe999777445f1ec047d66965d8de39c056bcfc7f72b944dfe3",
+    "library-worker.js": "df72b50837967f7a4089a9db7163af32ba1edb16ff5d306d5b8a292278f9dcaa",
     "presets/basic/hanoi.bas": "59b06633ab1b2b8bb5ae4489fd91e45a648b7c2cded0ece00b936e51e6b63e02",
     "presets/basic/hanoi.pc1600": "60bb989995aeb10d070f0572eacf028ffdb22bc95045698fe1c56883502920d8",
-    "presets/bundle.yaml": "81c4981c98a98b8f9bd6eaea46274ba6fa714fcfea1c326cefe470dd8ff2c68a",
-    "presets/machine-code/memtest_1500a.bin": "01a89a7884331e9fe2b87aafd51f3bd9884a796a71858ac9d971e81f9b1c0196",
-    "presets/machine-code/memtest_1500a.pc1500a": "f258c630c2cfaec7a40c644fc6ec0ff28d7fe3c123cfb8c2ac76e329910cf711",
+    "presets/bundle.yaml": "74ee87d10e01722cbb6fcfdae38cd2aba75398d6cbcefe9fd699967607b47213",
+    "presets/machine-code/memtest.asm": "8e0bc305b09898cac1107adcbb009171c77cbfdee4ff1437558d24df0d790841",
+    "presets/machine-code/memtest_1500a.pc1500a": "6b62901c240535aadf7563c75c89314c8c0c390fac930d2c48bf6794826e427d",
     "presets/plotter/ascii.bas": "79f15c9a25b7a6268c274918e2a7a46940e826414eed14c4797a712130cf625b",
     "presets/plotter/ascii.pc1600": "db6d7047f6d9dd5cf359e127dbf71774a4de5c2272e2a682f865e53d321124e9",
     "presets/plotter/biorhythmus_1600.bas": "42ef88ee499bdba856da9fba6f5e475ec48864789559cf1960675518e9c37a8b",
@@ -82,6 +82,6 @@
     "vendor/react-dom.production.min.js": "35f4f974f4b2bcd44da73963347f8952e341f83909e4498227d4e26b98f66f0d",
     "vendor/react.production.min.js": "d949f1c3687aedadcedac85261865f29b17cd273997e7f6b2bfc53b2f9d4c4dd",
     "wasm/calcu1600-core.js": "88e47eaa8fd4ef0b474e3684cbfc757097b1c80b9eec09d4a2c66b249729d637",
-    "wasm/calcu1600-core.wasm": "3dc8fc032bd0d9669059e1d3e54dbc917eb27cdca7976bce1032244b1c7da9db"
+    "wasm/calcu1600-core.wasm": "e37ead3122f22296d96f563ad63156bf0d9b464d657b059c8819fad23ed9ec39"
   }
 }
