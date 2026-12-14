@@ -4,7 +4,8 @@ self.CALCU_PRODUCT = {
   "wasm": "calcu1403-core",
   "factory": "createCalcU1403Module",
   "host": "CalcU1403Host",
-  "mount": "/persist",
-  "lock": "calcu1403-storage"
+  "mount": "/persist-calc-u-1403",
+  "lock": "calcu1403-storage",
+  "takeFrom": "/persist"
 };
 importScripts(`${self.CALC_ROOT || ""}library-worker.js`);

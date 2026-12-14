@@ -1,6 +1,6 @@
 {
-  "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1403-v0.1.0/Calc-U-1403-web.zip",
-  "sha256": "700f5b10d64fdebd64c01a22e94c8b041c07bcdd948c0dd01afc747024609fea",
-  "version": "0.1.0",
-  "commit": "79dd872f2418597c513cf2054b5f2aab7d06f538"
+  "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1403-v0.2.0/Calc-U-1403-web.zip",
+  "sha256": "d95cb9cf34719891ce99281a8781d696420a2295cf7eed02953fd10c0e44b792",
+  "version": "0.2.0",
+  "commit": "c678944bd946028884e387f02a0172c568d9872b"
 }

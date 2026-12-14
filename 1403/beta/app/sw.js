@@ -15,7 +15,7 @@
 // caches of this app; the fetch handler answers from this release's cache
 // only. The persistent file system is IndexedDB and is never touched here.
 const CACHE_PREFIX = `calc-u-1403-app ${self.registration.scope} `;
-const CACHE_NAME = CACHE_PREFIX + "c22e3ccc7d7b65fb";
+const CACHE_NAME = CACHE_PREFIX + "dd9ba50e648be83d";
 
 const ASSETS = [
   "./",
@@ -29,6 +29,11 @@ const ASSETS = [
   "../vendor/react.production.min.js",
   "../wasm/calcu1403-core.js",
   "../wasm/calcu1403-core.wasm",
+  "../img/pc1401-power-off.png",
+  "../img/pc1401-segments.png",
+  "../img/pc1401.png",
+  "../img/pc1402.png",
+  "../img/pc1403-segments.png",
   "../img/pc1403.png",
   "../img/pc1403h-power-off.png",
   "../img/pc1403h.png",
@@ -41,18 +46,25 @@ const ASSETS = [
   "../library-worker.js",
   "../audio-worklet.js",
   "../files.json",
+  "../bundle/PC1401-BASIC.bin",
+  "../bundle/PC1401-CPU.bin",
   "../bundle/PC1403-BANK08.bin",
   "../bundle/PC1403-BANK09.bin",
   "../bundle/PC1403-BANK0A.bin",
   "../bundle/PC1403-BANK0B.bin",
   "../bundle/PC1403-INTROM.bin",
+  "../bundle/PC1421-BASIC.bin",
+  "../bundle/PC1421-CPU.bin",
   "../bundle/cassettes/blank.cassette.yaml",
   "../bundle/cassettes/blank.wav",
   "../bundle/floppies/blank.floppy.yaml",
   "../bundle/floppies/formatted.floppy.yaml",
   "../presets/bundle.yaml",
+  "../presets/printer/calendar-1401.bas",
   "../presets/printer/calendar.bas",
+  "../presets/printer/calendar.pc1401",
   "../presets/printer/calendar.pc1403h",
+  "../presets/printer/ce126p-charset.pc1401",
   "../presets/printer/ce126p-charset.pc1403h"
 ];
 
