@@ -113,6 +113,13 @@ section("play");
 section("crawl files");
 const sitemap = fs.readFileSync(path.join(DIR, "sitemap.xml"), "utf8");
 for (const p of built.keys()) ok(sitemap.includes(`<loc>${ORIGIN}${p}</loc>`), `sitemap: ${p} missing`);
+{ // the 3D page is built in .3d/, without the site's header and footer
+  const html = fs.readFileSync(path.join(DIR, "3d", "index.html"), "utf8").split("<style>")[0];
+  ok(sitemap.includes(`<loc>${ORIGIN}${BASE}/3d/</loc>`), "sitemap: /1600/3d/ missing");
+  ok(html.includes(`<link rel="canonical" href="${ORIGIN}${BASE}/3d/">`), "/1600/3d/: canonical missing");
+  ok(/<meta name="description" content="[^"]{40,175}"/.test(html), "/1600/3d/: description missing or of the wrong length");
+  ok(!/noindex/.test(html), "/1600/3d/: must not be noindex");
+}
 ok(!/<lastmod>/.test(sitemap), "sitemap: no dates (the build must give the same bytes)");
 const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
 ok(robots.includes(`Sitemap: ${ORIGIN}${BASE}/sitemap.xml`), "robots.txt does not name /1600/sitemap.xml");

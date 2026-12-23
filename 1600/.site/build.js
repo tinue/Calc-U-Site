@@ -57,7 +57,7 @@ const help = buildHelp({
 });
 log(`help: ${help.pages.length} pages from ${path.basename(pins.help.url)} ${pins.help.version}`);
 
-const urls = [[`${BASE}/`, "1.0"], [`${BASE}/play/`, "0.8"], [`${BASE}/help/`, "0.8"]]
+const urls = [[`${BASE}/`, "1.0"], [`${BASE}/play/`, "0.8"], [`${BASE}/3d/`, "0.6"], [`${BASE}/help/`, "0.8"]]
   .concat(help.pages.map((p) => [p.url, "0.6"]));
 fs.writeFileSync(path.join(DIR, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

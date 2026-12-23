@@ -9,6 +9,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://calc-u.org/1600/3d/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://calc-u.org/1600/help/</loc>
     <priority>0.8</priority>
   </url>
