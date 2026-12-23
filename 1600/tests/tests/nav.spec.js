@@ -26,7 +26,7 @@ test('the home cards and the download box lead where they say', async ({ page })
 test('the gallery has a picture of every model and starts it', async ({ page }) => {
   await page.goto('/1600/');
   const models = ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1360'];
-  const links = page.locator('.model .card-link');
+  const links = page.locator('.model .card-link[href*="/play/"]');
   await expect(links).toHaveCount(models.length);
   for (const [i, model] of models.entries()) {
     await expect(links.nth(i)).toHaveAttribute('href', `/1600/play/?model=${model}`);
@@ -88,4 +88,20 @@ test('no page scrolls sideways on a phone', async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test('the PC-1600 card leads to the 3D page and back', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  const external = [];
+  page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) external.push(r.url()); });
+  await page.goto('/1600/');
+  await page.locator('.model a[href="/1600/3d/"]').click();
+  await expect(page).toHaveURL(/\/1600\/3d\/$/);
+  await expect(page.locator('#wait')).toBeHidden({ timeout: 20000 });
+  await expect(page.locator('#list li')).not.toHaveCount(0);
+  expect(errors).toHaveLength(0);
+  expect(external).toHaveLength(0);
+  await page.locator('header a').click();
+  await expect(page).toHaveURL(/\/1600\/$/);
 });
