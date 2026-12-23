@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -43,7 +43,7 @@
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k gry">7</span><span>Debugger</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/" aria-current="page">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive (PC-1600)</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/" aria-current="page">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
@@ -59,7 +59,8 @@ writes it, with a CE-158 or PC-1600 header), or a cassette WAV
 internal form, and writes the program straight into the program memory. It
 behaves like the real <code>LOAD</code>: it doesn't reset the machine, change the mode,
 or run <code>NEW</code> for you. So prepare the machine the same way you would for
-<code>LOAD</code>:</p>
+<code>LOAD</code> (on the PC-14xx and the PC-1360, see
+<a href="#on-the-pc-14xx-and-the-pc-1360">below</a>):</p>
 <pre class="mermaid">flowchart TD
     A{&quot;Model?&quot;} --&gt;|PC-1600| B[&quot;MODE (to PRO)&lt;br/&gt;then type NEW0&quot;]
     A --&gt;|PC-1500 / 1500A| C[&quot;CL&lt;br/&gt;then type NEW0&quot;]
@@ -105,9 +106,43 @@ listing in the preset itself (<a href="/1600/help/10-reference/preset-sections/"
 <li><strong>No export.</strong> Calc-U-1600 doesn't export programs as files. Use the machine's
 own <code>SAVE</code> to a memory module or a floppy disk. To get a program onto your
 computer, <code>CSAVE</code> it to a <a href="#the-cassette-cload-and-csave">cassette</a>, <code>SAVE</code> it
-to a <a href="/1600/help/09-product-topics/host-drive/">folder mounted as a drive</a> (PC-1600) or over
+to a <a href="/1600/help/09-product-topics/host-drive/">folder mounted as a drive</a> or over
 <code>COM1:</code> (<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>).</li>
 </ul>
+<h3 id="on-the-pc-14xx-and-the-pc-1360">On the PC-14xx and the PC-1360</h3>
+<p><strong>File ▸ Load Program…</strong> writes the program into memory in any mode, in
+place of the one that is there; the variables stay. No <code>NEW</code> is needed. If
+the computer shows <code>MEMORY ALL CLEAR O.K.?</code> or <code>RAM CARD S1 CLEAR O.K. ?</code>,
+answer it first, because the answer empties the memory.</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.bas</code></td>
+<td>a listing. The PC-1401 and PC-1402 have fewer keywords than the PC-1403, and no lower case</td>
+</tr>
+<tr>
+<td><code>.tap</code></td>
+<td>a tape image, as <code>CSAVE</code> writes a tape; one saved with a password brings the password along</td>
+</tr>
+<tr>
+<td><code>.img</code></td>
+<td>the bare program lines</td>
+</tr>
+<tr>
+<td>a disk file</td>
+<td>a program saved with <code>SAVE</code> on a CE-140F, under any name</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tape image of the PC-1360 loads only on the PC-1360, and one of a PC-14xx
+only on a PC-14xx. A program that doesn't fit in front of the variables is
+refused, with the bytes it needs and the bytes there are.</p>
 <h3 id="fast-loading-a-cassette-wav">Fast-loading a cassette WAV</h3>
 <p><strong>File ▸ Load Program…</strong> and a drop also
 open a cassette WAV of a PC-1500 or PC-1500A (CE-150) or PC-1600 (CE-1600P,
@@ -119,17 +154,18 @@ one; a machine-code file goes to the machine-code flow. Recordings may be
 quiet, noisy, a little fast or slow, or at any sample rate; a file is only
 loaded when all of its checksums match, otherwise the message says what is
 damaged and where on the tape.</p>
+<p>A WAV of a CE-126P is not loaded this way: write a cassette definition for
+it (<a href="#the-cassette-cload-and-csave">below</a>) and read it with <code>CLOAD</code>.</p>
 <p>This is not the cassette below: that plays the tape to the emulated
 interface in real time, and the ROM's <code>CLOAD</code> reads it.</p>
 <h2 id="the-cassette-cload-and-csave">The cassette: CLOAD and CSAVE</h2>
-<p>The CE-150 and the CE-1600P (PC-1600) have the jacks of a cassette
-recorder. On a PC-1600 the CE-150's cassette works in MODE 1, with
+<p>The CE-150, the CE-1600P (PC-1600) and the CE-126P (PC-14xx, PC-1360) have
+the jacks of a cassette recorder. On a PC-1600 the CE-150's cassette works in MODE 1, with
 PC-1500 tapes; in MODE 0 the PC-1600 refuses <code>CLOAD</code> and <code>CSAVE</code> through
 it (ERROR 110), as the real one does. A cassette is a medium (<a href="/1600/help/04-media/media/">Media</a>): a
 <strong>cassette definition</strong> (<code>&lt;name&gt;.cassette.yaml</code>: its name, a description,
 and the sound file it uses) with the sound of its tape, a WAV file beside
-it, in the cassette folder (<strong>File ▸ Settings… ▸ Storage ▸ Cassettes</strong>,
-<code>Cassettes</code> in the save folder by default). The cassette controls sit on
+it, in <code>Cassettes</code> in the Calc-U folder (<strong>File ▸ Settings… ▸ Folders</strong>). The cassette controls sit on
 the control bar whenever one of them is plugged in. The
 recorder starts empty, and detaching its interface takes the cassette
 out. You put a cassette in, then type the command as on the real
@@ -182,20 +218,22 @@ its default (0.5 s on the PC-1500, 2.1 s on the PC-1600) is too short.
 The calculator's own <code>CSAVE</code> writes a long lead-in.</li>
 <li><strong>Formats.</strong> The PC-1500 reads and writes PC-1500 tapes. The PC-1600 in
 MODE 0 reads and writes PC-1600 tapes. Not yet supported: the PC-1600
-reading PC-1500 tapes in MODE 1 (<code>CLOAD</code> through the CE-1600P).</li>
+reading PC-1500 tapes in MODE 1 (<code>CLOAD</code> through the CE-1600P). The
+PC-14xx read each other's tapes, and the PC-1360 reads them too. On a tape
+of a PC-1500 or PC-1600, their <code>CLOAD</code> finds no program.</li>
 <li><strong>In a preset</strong> the step <code>cassette:</code> puts a cassette in and <code>eject: cassette</code> takes it
 out (<a href="/1600/help/06-presets/presets/">Presets</a>).</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/models/">← 9 · What differs by model</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/machine-code/">9 · Machine-code programs →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

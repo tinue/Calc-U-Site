@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -43,7 +43,7 @@
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k gry">7</span><span>Debugger</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/" aria-current="page">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive (PC-1600)</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/" aria-current="page">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
@@ -65,15 +65,15 @@ open like a real port:</p>
     L1 --&gt; T[&quot;any terminal program&quot;]
     L2 --&gt; SCR[&quot;e.g. screen … 300&quot;]
 </pre>
-<p>Both files are in the link folder (<strong>File ▸ Settings… ▸ Serial ports ▸ Link
-folder</strong>, <code>[serial] link-folder</code>; the save folder, <code>~/Calc-U-1600</code>, by
-default). Each file is there only while its port is: the RS-232C's while a
+<p>Both files are directly in the Calc-U folder (<strong>File ▸ Settings… ▸
+Folders</strong>, by default <code>~/Calc-U-1600</code>). Each file is there only while its port is: the RS-232C's while a
 PC-1600 runs, the CE-158's while the CE-158 is plugged in. Switching to
 another model or unplugging the CE-158 removes the file, and a serial
 program that has it open loses the connection; it comes back with the port.
-Reset, Cold boot and loading a preset keep it. The settings dialog also
-shows their full paths while the ports are open:</p>
-<p><img src="/1600/help/images/07-settings-serial.png" alt="Settings, Serial ports" width="894" height="262" loading="lazy" decoding="async"></p>
+Reset, Cold boot and loading a preset keep it. <strong>Settings ▸
+Developer</strong> shows their paths while the ports are open; <strong>Copy path</strong> copies
+one for your terminal program:</p>
+<p><img src="/1600/help/images/07-settings-serial.png" alt="Settings, Serial ports" width="1312" height="250" loading="lazy" decoding="async"></p>
 <p>Serial ports work on macOS and Linux; on Windows and in the Web frontend they
 are not available.</p>
 <h2 id="pc-1600-the-built-in-rs-232c-port">PC-1600: the built-in RS-232C port</h2>
@@ -98,13 +98,13 @@ sde put myprogram.bas --device pc1600emul
 sde get myprogram.bas --device pc1600emul
 </code></pre>
 <p>sde finds the serial port file in <code>~/Calc-U-1600</code>. If you chose another
-link folder, tell sde once: <code>sde config set emulator.dir &lt;folder&gt;</code>. With
+Calc-U folder, tell sde once: <code>sde config set emulator.dir &lt;folder&gt;</code>. With
 <code>--device pc1500emul</code> it uses the CE-158's serial port file
 (<a href="#ce-158-serial-and-printer-port">below</a>).</p>
 <h2 id="ce-158-serial-and-printer-port">CE-158: serial and printer port</h2>
 <p>The <strong>CE-158</strong> button on the control bar attaches the CE-158 interface, with
 a power cycle like every peripheral (<a href="/1600/help/05-peripherals-and-paper/peripherals/">Peripherals</a>). It
-works on all three models. The CE-158 and the CE-1600P cannot be used
+works on the PC-1500, PC-1500A and PC-1600. The CE-158 and the CE-1600P cannot be used
 together: attaching one while the other is attached is refused.</p>
 <ul>
 <li><strong>Serial port:</strong> <code>calcu1600-ce158.serial</code> runs at 300 baud by default, for
@@ -133,15 +133,15 @@ a serial port file unless you ask for one:
 built from the source repository
 (<a href="https://github.com/tinue/Calc-U/blob/main/docs/Building.md">Building</a>).</p>
 
-<nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/machine-code/">← 9 · Machine-code programs</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/host-drive/">9 · A folder as a drive (PC-1600) →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/machine-code/">← 9 · Machine-code programs</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/host-drive/">9 · A folder as a drive →</a></nav>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -67,7 +67,7 @@ for addresses and byte values.</li>
 <li>An unknown key is an error, not ignored: a misspelled key must not load
 silently.</li>
 <li>The bundled modules are the bundled templates that come with the
-product (<a href="#7-worked-examples">§7</a> lists them); your own definitions and saved instances lie in the save folder, where
+product (<a href="#7-worked-examples">§7</a> lists them); your own definitions and saved instances lie in <code>Memory modules</code> in the Calc-U folder, where
 the module pickers list them with the bundled ones.</li>
 </ul>
 <hr>
@@ -541,7 +541,7 @@ slot-2: { file: cards/prototype.module.yaml }   # relative to the preset
 </code></pre>
 <ul>
 <li><code>name:</code> finds the definition whose <code>module-name</code> is that name: the
-bundled modules first, then the save folder, so a preset can name a
+bundled modules first, then <code>Memory modules</code> in the Calc-U folder, so a preset can name a
 module you saved (<code>slot-2: { name: CE-1601M - Programs }</code>; the file's
 name is not consulted). A bundled module hides a saved one of the same
 name. No match is an error, and so are two files in one folder that
@@ -570,10 +570,10 @@ the debugger picks up a rebuilt ROM (<a href="/1600/help/07-debugger/debugger/">
 by the file itself, not by where it lies:</p>
 <ul>
 <li><code>template: true</code>: a <strong>template</strong>, never written. Every bundled module is
-one, and a template of your own in the save folder is listed with the
+one, and a template of your own in <code>Memory modules</code> is listed with the
 bundled modules. A battery-backed template (<code>battery: true</code>) offers
 <strong>Name &amp; Save</strong>, which copies it, with the module's memory as
-<code>initial-content:</code>, into an instance in the save folder.</li>
+<code>initial-content:</code>, into an instance in <code>Memory modules</code>.</li>
 <li>No <code>template</code> key: an <strong>instance</strong>. Every write to the module is saved
 back into its file, wherever it was loaded from. A preset's
 <code>saveas: { place: slot-1, as: live, name: … }</code> saves a copy as an
@@ -602,14 +602,14 @@ absent) needs nothing further; the header-bearing classes need an
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/10-reference/preset-sections/">← 10 · Preset sections of Calc-U-1600</a><a class="btn dark" rel="next" href="/1600/help/10-reference/media-files/">10 · Media files →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

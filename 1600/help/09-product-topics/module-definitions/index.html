@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -43,7 +43,7 @@
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k gry">7</span><span>Debugger</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive (PC-1600)</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/" aria-current="page">Module definitions</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/" aria-current="page">Module definitions</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
@@ -66,11 +66,11 @@ which the source repository keeps with the product
 (<a href="/1600/help/10-reference/module-definition-format/#7-worked-examples">Worked examples</a>
 lists them). <code>ce155.module.yaml</code> is a simple one;
 <code>ce1638.module.yaml</code> and <code>ce1601m.module.yaml</code> are banked. The fictional
-<a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/examples/memory/memory-cards/pc1500-maxed-out.module.yaml">pc1500-maxed-out.module.yaml</a>
+<a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/examples/pc1500/memory/memory-cards/pc1500-maxed-out.module.yaml">pc1500-maxed-out.module.yaml</a>
 shows every PC-1500 expansion pin in use, and its preset plugs it in with
 <code>slot-1: { file: pc1500-maxed-out.module.yaml }</code>.</li>
 <li><strong>Make it appear in the slot pickers:</strong> put a file with
-<code>format-version: 1</code> and <code>template: true</code> in the save folder. Like the
+<code>format-version: 1</code> and <code>template: true</code> in <code>Memory modules</code> in the Calc-U folder. Like the
 bundled modules it is a template: it is never written to, and Name &amp; Save
 makes your own instance of it (<a href="/1600/help/04-media/media/">Media</a>).</li>
 <li><strong>Use it once:</strong> a preset's <code>slot-1:</code> (or <code>slot-2:</code> on the PC-1600) with
@@ -81,7 +81,7 @@ makes your own instance of it (<a href="/1600/help/04-media/media/">Media</a>).<
 <h3 id="a-module-with-content-already-on-it">A module with content already on it</h3>
 <ol>
 <li>Prepare it with a preset (see
-<a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600/examples/setup">examples/setup/</a>).</li>
+<a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600/examples/pc1500/setup">examples/pc1500/setup/</a>).</li>
 <li>Click <strong>Module YAML</strong> in the INSPECTOR (<a href="/1600/help/07-debugger/debugger/#the-inspector">Debugger</a>).</li>
 <li>Paste the printed block into the module definition.</li>
 </ol>
@@ -91,7 +91,7 @@ choose it by name.</p>
 <p>The rest of this page is the content model: <em>what</em> a module definition must
 express and <em>why</em>. The YAML spelling of it is in
 <a href="/1600/help/10-reference/module-definition-format/">The module definition format</a>, with worked
-examples among the <a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600/examples/memory/memory-cards">examples</a>.
+examples among the <a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600/examples/pc1500/memory/memory-cards">examples</a>.
 Every field exists because some documented mechanism of the PC-1500/PC-1600
 expansion connector or bank switching needs it to be expressible; §9
 cross-checks that row by row against the Technical Reference Manual and the
@@ -801,14 +801,14 @@ and CE-160's exact 7.8 KB reserved layout are unconfirmed in the research,
 and this model is written so that they are expressible once confirmed.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/keyword-modules/">← 9 · PC-1500 keyword modules</a><a class="btn dark" rel="next" href="/1600/help/10-reference/">10 · Reference →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

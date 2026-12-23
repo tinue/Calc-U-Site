@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debugger on the PC-1500 and PC-1600 — Calc-U-1600 help</title>
+<title>Debugger on the Sharp models — Calc-U-1600 help</title>
 <meta name="description" content="The family's debugger (running and paused, traces) is described in Debugger. The Calc-U-1600 window has no run-control buttons: you pause and step from the…">
 <link rel="canonical" href="https://calc-u.org/1600/help/07-debugger/debugger/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc-U-1600">
 <meta property="og:url" content="https://calc-u.org/1600/help/07-debugger/debugger/">
-<meta property="og:title" content="Debugger on the PC-1500 and PC-1600 — Calc-U-1600 help">
+<meta property="og:title" content="Debugger on the Sharp models — Calc-U-1600 help">
 <meta property="og:description" content="The family's debugger (running and paused, traces) is described in Debugger. The Calc-U-1600 window has no run-control buttons: you pause and step from the…">
 <meta property="og:image" content="https://calc-u.org/1600/assets/icon.png">
 <meta name="twitter:card" content="summary">
@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -41,16 +41,16 @@
 <li class=""><a class="help-chapter" href="/1600/help/04-media/"><span class="k gry">4</span><span>Media</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/05-peripherals-and-paper/"><span class="k gry">5</span><span>Peripherals and paper</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k org">7</span><span>Debugger</span></a><ul class="help-parts"><li><a href="/1600/help/07-debugger/">Debugger</a></li><li><a href="/1600/help/07-debugger/debugger/" aria-current="page">Debugger on the PC-1500 and PC-1600</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k org">7</span><span>Debugger</span></a><ul class="help-parts"><li><a href="/1600/help/07-debugger/">Debugger</a></li><li><a href="/1600/help/07-debugger/debugger/" aria-current="page">Debugger on the Sharp models</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k gry">9</span><span>Product topics</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
 <article class="help-article">
-<p class="help-crumb"><a href="/1600/">Calc-U-1600</a> <span aria-hidden="true">›</span> <a href="/1600/help/">Help</a> <span aria-hidden="true">›</span> <a href="/1600/help/07-debugger/">7 Debugger</a> <span aria-hidden="true">›</span> Debugger on the PC-1500 and PC-1600</p>
+<p class="help-crumb"><a href="/1600/">Calc-U-1600</a> <span aria-hidden="true">›</span> <a href="/1600/help/">Help</a> <span aria-hidden="true">›</span> <a href="/1600/help/07-debugger/">7 Debugger</a> <span aria-hidden="true">›</span> Debugger on the Sharp models</p>
 <p class="eyebrow">Chapter 7 · Debugger</p>
-<h1 id="debugger-on-the-pc-1500-and-pc-1600">Debugger on the PC-1500 and PC-1600</h1>
+<h1 id="debugger-on-the-sharp-models">Debugger on the Sharp models</h1>
 <p>The family's debugger (running and paused, traces) is described in
 <a href="/1600/help/07-debugger/">Debugger</a>. The Calc-U-1600 window
 has no run-control buttons: you pause and step from the debugger in VS
@@ -59,7 +59,8 @@ adds: debugging machine code from VS Code, and the INSPECTOR panel.</p>
 <p>Calc-U-1600 can debug machine code while it runs, from VS Code:</p>
 <ul>
 <li>LH5801 code on the PC-1500 and PC-1500A;</li>
-<li>Z80 (SC7852) and LH5803 code on the PC-1600.</li>
+<li>Z80 (SC7852) and LH5803 code on the PC-1600;</li>
+<li>SC61860 code on the PC-14xx and the PC-1360.</li>
 </ul>
 <p>You get breakpoints (with conditions, hit counts and log messages), data
 breakpoints on memory, stepping by line or by instruction, registers,
@@ -72,8 +73,10 @@ of working:</p>
 <li><a href="#3-developing-a-rom-extension">Developing a ROM extension</a></li>
 <li><a href="#4-firmware-analysis">Firmware analysis</a></li>
 </ol>
-<p>The <a href="#reference">Reference</a> lists the views, breakpoints, expressions and
-every key. The <a href="#the-inspector">INSPECTOR</a> at the end shows what is in the
+<p>The examples are for the PC-1500 and the PC-1600;
+<a href="#the-pc-14xx-and-the-pc-1360">SC61860 models</a> says what is different on
+the PC-14xx and the PC-1360. The <a href="#reference">Reference</a> lists the views,
+breakpoints, expressions and every key. The <a href="#the-inspector">INSPECTOR</a> at the end shows what is in the
 machine right now, without a debugger.</p>
 <pre class="mermaid">flowchart LR
     subgraph IDE[&quot;VS Code&quot;]
@@ -95,8 +98,8 @@ machine right now, without a debugger.</p>
 </pre>
 <hr>
 <h2 id="one-time-installation">One-time installation</h2>
-<p><strong>1. Turn the debug server on.</strong> In <strong>File ▸ Settings… ▸ Debugger</strong>, set
-<strong>Debug server (DAP)</strong> on (<code>[debug] dap-enabled</code>, see
+<p><strong>1. Turn the debug server on.</strong> In <strong>File ▸ Settings… ▸ Developer</strong>, tick
+<strong>Let VS Code connect</strong> (<code>[debug] dap-enabled</code>, see
 <a href="/1600/help/08-settings/settings/">Settings</a>). The <strong>Port</strong> is 32168 by default (1024 to
 65535), and the <strong>Status</strong> line says whether the server is listening and
 whether a debugger is attached. Alternatively, start Calc-U-1600 with
@@ -526,6 +529,56 @@ to the folder's <code>launch.json</code>:</p>
 }
 </code></pre>
 <hr>
+<h2 id="the-pc-14xx-and-the-pc-1360">The PC-14xx and the PC-1360</h2>
+<p>The same debug server on the same port debugs these models, with the same
+configuration type <code>c1600</code>. The steps above apply to them too, with these
+differences:</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th></th>
+<th>PC-14xx and PC-1360</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The source's CPU and model</td>
+<td><code>.cpu sc61860</code>, and <code>.machine pc1403h</code>, <code>pc1403</code>, <code>pc1401</code>, <code>pc1402</code> or <code>pc1360</code></td>
+</tr>
+<tr>
+<td><code>cpu</code> in a <code>debug:</code> block</td>
+<td><code>sc61860</code></td>
+</tr>
+<tr>
+<td>Thread in the Call Stack</td>
+<td><code>SC61860</code></td>
+</tr>
+<tr>
+<td>Bank qualifier <code>bank</code></td>
+<td>PC-1403H and PC-1403: <code>0x08</code> to <code>0x0b</code>; PC-1360: <code>0x00</code> to <code>0x07</code>; both for 4000–7FFF. The PC-1401 and PC-1402 have no banks</td>
+</tr>
+<tr>
+<td><code>me</code>, <code>pu</code>, <code>pv</code>, <code>bus-rom:</code>, <code>slot-1-rom:</code></td>
+<td>not on these models</td>
+</tr>
+<tr>
+<td>Frames of the Call Stack</td>
+<td>the instructions run before a stop are recorded only while a breakpoint, a data breakpoint or a step is active</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small program that debugs on the PC-1403H, at the start of its memory:</p>
+<pre class="lcd"><code class="language-asm">        .cpu     sc61860
+        .machine pc1403h
+        .org     0x8030
+        .entry   START
+START:  lii      0x12
+        rtn
+</code></pre>
+<p>The <a href="https://github.com/tinue/Calc-U-SDK/blob/main/docs/debugger/manual.md">Calc-U Debugger Manual</a>
+has a tutorial on the PC-1403H. The annotated ROMs of these models are in
+Calc-U-SDK too (<code>machines/pc1403/disasm/</code>, <code>machines/pc1360/disasm/</code>).</p>
+<hr>
 <h2 id="reference">Reference</h2>
 <h3 id="what-you-see-in-vs-code">What you see in VS Code</h3>
 <ul>
@@ -681,6 +734,10 @@ decimal.</p>
 <td>a preset for the clean start; default: the model's startup preset from the settings, else a Cold boot</td>
 </tr>
 <tr>
+<td><code>model</code></td>
+<td>without a preset, or with one that has <code>family:</code>, the model to debug on, by its full name (<code>PC-1600</code>, <code>PC-1403H</code>); default: the one that runs</td>
+</tr>
+<tr>
 <td><code>program</code></td>
 <td>the program to load: <code>bin</code>, <code>listing</code> (the <code>.dbg.json</code>), <code>symbols</code>, <code>cpu</code> (<code>lh5801</code> / <code>z80</code> / <code>lh5803</code>), <code>address</code>, <code>entry</code>, <code>after</code> (<code>stopOnEntry</code> / <code>call</code> / <code>none</code>; default <code>none</code>), <code>cleanStart</code> (default <code>true</code>), bank qualifiers</td>
 </tr>
@@ -754,7 +811,7 @@ used as a bank qualifier.</li>
 <li>ME1 can't be written from the debugger; on both machines it is I/O.</li>
 <li>No stepping backwards.</li>
 <li>One debugger at a time: a second session is refused while one is attached.
-<strong>File ▸ Settings… ▸ Debugger ▸ Disconnect</strong> drops the attached one; the
+<strong>File ▸ Settings… ▸ Developer ▸ Disconnect</strong> drops the attached one; the
 calculator runs on.</li>
 <li>The Web frontend has no debug server.</li>
 </ul>
@@ -805,16 +862,22 @@ example &quot;S0: program&quot;, &quot;RAM disk S2:&quot; or &quot;unused&quot;.
 <li><strong>Dump ▾:</strong> hex dumps of the BASIC area, a program module's area (S1, S2),
 a RAM disk (S1:, S2:), and on the PC-1500 the machine-language area
 7C00–7FFF. An entry that doesn't apply right now is greyed out.</li>
+<li><strong>PC-14xx:</strong> Memory has <strong>Inventory</strong>, <strong>SC61860 View</strong> (what the
+processor sees at the moment, with the selected ROM bank) and <strong>BASIC
+Area</strong>; Dump has the BASIC area, the program, the system RAM, the display
+RAM and the processor's internal RAM. The PC-1360 has no views yet: there
+the INSPECTOR shows only what was loaded and the run log.</li>
 <li><strong>Module YAML:</strong> the memory module in each slot, as an <code>initial-content:</code>
 block for a module definition (see
-<a href="/1600/help/09-product-topics/module-definitions/#a-module-with-content-already-on-it">Module definitions</a>).</li>
+<a href="/1600/help/09-product-topics/module-definitions/#a-module-with-content-already-on-it">Module definitions</a>).
+Disabled on the PC-14xx and the PC-1360, which have no memory modules.</li>
 <li><strong>Clear</strong> (bin icon): empties the INSPECTOR.</li>
 </ul>
 <p>Two items of the <strong>Machine</strong> menu belong with it (desktop only):</p>
 <ul>
 <li><strong>Trace:</strong> starts or stops a CPU instruction trace into a file named
 after the model (<code>CALCU1500_TRACE.bin</code>, <code>CALCU1500A_TRACE.bin</code>,
-<code>CALCU1600_TRACE.bin</code>) in the trace folder (<code>[trace] folder</code>); a tick
+<code>CALCU1600_TRACE.bin</code>, <code>CALCU1403H_TRACE.bin</code> and so on) in <code>Traces</code> in the Calc-U folder; a tick
 shows it runs. Each instruction of the PC-1600's Z80 carries the banks
 it ran in (ports 31H, 3DH and 28H), so a trace tells bank 3a from 3b;
 <code>tools/read_trace.py</code> of the source prints each address with its bank
@@ -828,18 +891,20 @@ nothing yet.</li>
 <p>The harness prints the same views without a window:
 <code>calcu --product c1600 inspect &lt;view&gt;</code> with <code>pointers</code>, <code>inventory</code>,
 <code>z80</code>, <code>lh</code>, <code>basic</code>, <code>programs</code>, <code>disks</code>, <code>physical</code>, <code>dump-basic</code>,
-<code>dump-s1</code>, <code>dump-s2</code>, <code>dump-disk-s1</code>, <code>dump-disk-s2</code> or <code>dump-ml</code>;
+<code>dump-s1</code>, <code>dump-s2</code>, <code>dump-disk-s1</code>, <code>dump-disk-s2</code> or <code>dump-ml</code>, on the
+PC-14xx also <code>sc61860</code>, <code>dump-program</code>, <code>dump-system</code>, <code>dump-display</code> and
+<code>dump-iram</code>;
 <code>inspect</code> alone lists the views of the model.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/07-debugger/">← 7 · Debugger</a><a class="btn dark" rel="next" href="/1600/help/08-settings/">8 · Settings →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

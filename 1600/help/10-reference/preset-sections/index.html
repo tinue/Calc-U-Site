@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -72,7 +72,11 @@ in <a href="/1600/help/06-presets/presets/">Presets</a>.</p>
 </tr>
 <tr>
 <td><code>model:</code></td>
-<td><code>PC-1500[:A01|A03|A04]</code> (default A04), <code>PC-1500A</code>, <code>PC-1600[:new|old]</code> (default new); any case (required)</td>
+<td><code>PC-1500[:A01|A03|A04]</code> (default A04), <code>PC-1500A</code>, <code>PC-1600[:new|old]</code> (default new), <code>PC-1403H</code>, <code>PC-1403</code>, <code>PC-1401</code>, <code>PC-1402</code>, <code>PC-1360</code>; any case (required unless <code>family:</code> is given)</td>
+</tr>
+<tr>
+<td><code>family:</code></td>
+<td>in place of <code>model:</code>, for every model with the same ROM, by any of their names without a ROM: <code>PC-1500</code> (also the PC-1500A), <code>PC-1600</code>, <code>PC-1403</code> (also the PC-1403H), <code>PC-1401</code> (also the PC-1402), <code>PC-1360</code></td>
 </tr>
 <tr>
 <td><code>preset-name:</code></td>
@@ -88,27 +92,31 @@ in <a href="/1600/help/06-presets/presets/">Presets</a>.</p>
 </tr>
 <tr>
 <td><code>printer:</code></td>
-<td><code>CE-150</code>, <code>CE-1600P[:new|old]</code> (default new; PC-1600)</td>
+<td><code>CE-150</code>, <code>CE-1600P[:new|old]</code> (default new; PC-1600); <code>CE-126P</code> (PC-14xx, PC-1360)</td>
+</tr>
+<tr>
+<td><code>disk-drive:</code></td>
+<td><code>CE-140F</code> (PC-1403H, PC-1403, PC-1360)</td>
 </tr>
 <tr>
 <td><code>interface:</code></td>
-<td><code>CE-158</code></td>
+<td><code>CE-158</code> (PC-1500, PC-1500A, PC-1600)</td>
 </tr>
 <tr>
 <td><code>slot-1:</code>, <code>slot-2:</code></td>
-<td>a module by <code>{ name: … }</code> (its module name) or <code>{ file: … }</code> (a <code>.module.yaml</code> file); <code>slot-2:</code> on the PC-1600 only</td>
+<td>a module by <code>{ name: … }</code> (its module name) or <code>{ file: … }</code> (a <code>.module.yaml</code> file); <code>slot-2:</code> on the PC-1600 and PC-1360 only. On the PC-1360 a RAM card, by its name (<code>RAM card 32 KB</code>) or a <code>.ramcard.yaml</code> file</td>
 </tr>
 <tr>
 <td><code>slot-1-rom:</code>, <code>slot-2-rom:</code></td>
-<td><code>{ file: … }</code>: a ROM file whose bytes replace the ROM of the module in that slot (<a href="#slot-n-rom">below</a>)</td>
+<td><code>{ file: … }</code>: a ROM file whose bytes replace the ROM of the module in that slot (<a href="#slot-n-rom">below</a>); PC-1500, PC-1500A, PC-1600</td>
 </tr>
 <tr>
 <td><code>host-drive:</code></td>
-<td><code>{ folder: … }</code>: the folder of drive <code>S3:</code> (PC-1600; <a href="/1600/help/09-product-topics/host-drive/">The host drive</a>)</td>
+<td><code>{ folder: … }</code>: the folder of drive <code>S3:</code> (PC-1600), or <code>X:</code> or <code>Y:</code> (PC-1403H, PC-1403, PC-1360; <a href="/1600/help/09-product-topics/host-drive/">The host drive</a>)</td>
 </tr>
 <tr>
 <td><code>bus-rom:</code></td>
-<td>ROM files on the 60-pin connector (<a href="#bus-rom">below</a>)</td>
+<td>ROM files on the 60-pin connector (<a href="#bus-rom">below</a>); PC-1500, PC-1500A, PC-1600</td>
 </tr>
 <tr>
 <td><code>debug:</code></td>
@@ -128,7 +136,7 @@ in <a href="/1600/help/06-presets/presets/">Presets</a>.</p>
 <tbody>
 <tr>
 <td><code>program:</code></td>
-<td><code>file:</code> a BASIC listing (<code>.bas</code>), tokenized BASIC (<code>.bbin</code>), a cassette WAV, machine code with or without a header, or an assembly source (<code>.asm</code>, assembled as Load Program… does, its includes read beside it, in the same folder; with <code>.entry</code> it is started; <code>defines: { NAME: value }</code> gives its <code>NAME ?= …</code> constants their values; <code>machine:</code> and <code>mem:</code>, on the PC-1600 <code>mem1:</code> and <code>mem2:</code>, stand in for its <code>.machine</code> and <code>.mem</code>, <code>.mem1</code>, <code>.mem2</code> lines, <code>none</code> for no module); with <code>address:</code> (needed for headerless machine code) or <code>length:</code>. Or <code>text: |</code> with the listing in the preset, loaded like a <code>.bas</code> file</td>
+<td><code>file:</code> a BASIC listing (<code>.bas</code>), tokenized BASIC (<code>.bbin</code>), a cassette WAV, machine code with or without a header, or an assembly source (<code>.asm</code>, assembled as Load Program… does, its includes read beside it, in the same folder; with <code>.entry</code> it is started; <code>defines: { NAME: value }</code> gives its <code>NAME ?= …</code> constants their values; <code>machine:</code> and <code>mem:</code>, on the PC-1600 <code>mem1:</code> and <code>mem2:</code>, stand in for its <code>.machine</code> and <code>.mem</code>, <code>.mem1</code>, <code>.mem2</code> lines, <code>none</code> for no module); with <code>address:</code> (needed for headerless machine code) or <code>length:</code> (not on the PC-14xx and PC-1360, which also take <code>.tap</code> and <code>.img</code> files). Or <code>text: |</code> with the listing in the preset, loaded like a <code>.bas</code> file</td>
 </tr>
 <tr>
 <td><code>keys:</code></td>
@@ -154,19 +162,19 @@ debugger steps <code>pause:</code>, <code>pause-on-start:</code>, <code>step:</c
 <tbody>
 <tr>
 <td><code>floppy:</code></td>
-<td><code>{ name: … }</code> or <code>{ file: … }</code>, with <code>side: 0|1</code> (default 0); PC-1600 with the CE-1600P</td>
+<td><code>{ name: … }</code> or <code>{ file: … }</code>, with <code>side: 0|1</code> (default 0); PC-1600 with the CE-1600P, or a model with the CE-140F, whose drive Y: is <code>place: floppy-y</code></td>
 </tr>
 <tr>
 <td><code>cassette:</code></td>
-<td><code>{ name: … }</code> or <code>{ file: … }</code> (a <code>.cassette.yaml</code>); with the CE-150 (PC-1500, PC-1500A) or the CE-1600P</td>
+<td><code>{ name: … }</code> or <code>{ file: … }</code> (a <code>.cassette.yaml</code>); with the CE-150 (PC-1500, PC-1500A), the CE-1600P or the CE-126P</td>
 </tr>
 <tr>
 <td><code>eject:</code></td>
-<td><code>floppy</code> or <code>cassette</code></td>
+<td><code>floppy</code>, <code>floppy-y</code> or <code>cassette</code></td>
 </tr>
 <tr>
 <td><code>saveas:</code></td>
-<td><code>place:</code> (<code>slot-1</code>, <code>slot-2</code>, <code>floppy</code>, <code>cassette</code>), <code>as:</code> (<code>live</code> or <code>template</code>), <code>protected: true</code> (CE-161 only), and <code>name:</code> or <code>file:</code></td>
+<td><code>place:</code> (<code>slot-1</code>, <code>slot-2</code>, <code>floppy</code>, <code>floppy-y</code>, <code>cassette</code>), <code>as:</code> (<code>live</code> or <code>template</code>), <code>protected: true</code> (CE-161 only), and <code>name:</code> or <code>file:</code></td>
 </tr>
 <tr>
 <td><code>expect:</code>, <code>not-expect:</code></td>
@@ -174,14 +182,91 @@ debugger steps <code>pause:</code>, <code>pause-on-start:</code>, <code>step:</c
 </tr>
 <tr>
 <td><code>sync-clock:</code></td>
-<td>sets the computer's clock from your computer's</td>
+<td>sets the computer's clock from your computer's (PC-1500, PC-1500A, PC-1600)</td>
+</tr>
+<tr>
+<td><code>switch:</code></td>
+<td><code>power on</code> or <code>power off</code>: the POWER switch of the PC-14xx and the PC-1360</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Key IDs:</strong> a single letter, digit, or <code>+ - * / = ( ) .</code>; <code>enter</code>,
+<p><strong>Key IDs</strong> of the PC-1500, PC-1500A and PC-1600: a single letter, digit, or <code>+ - * / = ( ) .</code>; <code>enter</code>,
 <code>space</code>, <code>cl</code>, <code>mode</code>, <code>shift</code>, <code>def</code>, <code>sml</code>, <code>rcl</code>, <code>rsv</code>, <code>off</code>, <code>up</code>,
 <code>down</code>, <code>left</code>, <code>right</code>, <code>f1</code>–<code>f6</code>, and <code>on</code> (or <code>break</code>); on the PC-1600
 also <code>ctrl</code>, <code>kbii</code> and <code>bs</code>.</p>
+<h3 id="key-ids-of-the-pc-14xx-and-the-pc-1360">Key IDs of the PC-14xx and the PC-1360</h3>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Keys</th>
+<th>PC-14xx</th>
+<th>PC-1360</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Letters and digits</td>
+<td>the character</td>
+<td>the character</td>
+</tr>
+<tr>
+<td><code>+ - * / = . ,</code></td>
+<td><code>plus</code>, <code>minus</code>, <code>mul</code>, <code>div</code>, <code>eq</code>, <code>dot</code>, <code>comma</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>( )</code></td>
+<td><code>lpar</code>, <code>rpar</code></td>
+<td><code>lpar</code>, <code>rpar</code></td>
+</tr>
+<tr>
+<td><code>: ;</code></td>
+<td>—</td>
+<td><code>colon</code>, <code>semicolon</code></td>
+</tr>
+<tr>
+<td>ENTER, SPACE, BRK</td>
+<td><code>enter</code>, <code>spc</code>, <code>brk</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>SHIFT, DEF</td>
+<td><code>shift</code>, <code>def</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>SML</td>
+<td><code>sml</code> (PC-1403H, PC-1403)</td>
+<td><code>sml</code></td>
+</tr>
+<tr>
+<td>Clear</td>
+<td><code>cce</code> (C·CE)</td>
+<td><code>cls</code></td>
+</tr>
+<tr>
+<td>Mode</td>
+<td><code>basic</code>, <code>cal</code></td>
+<td><code>mode</code></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>up</code>, <code>down</code>, <code>left</code>, <code>right</code></td>
+<td>the same</td>
+</tr>
+<tr>
+<td>INS, DEL</td>
+<td>—</td>
+<td><code>ins</code>, <code>del</code></td>
+</tr>
+<tr>
+<td>Calculator</td>
+<td><code>sign</code> (+/−), <code>pow</code>, <code>sqrt</code>, <code>sq</code>, <code>recip</code>, <code>exp</code>, <code>xm</code> (x→M), <code>rm</code>, <code>mplus</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>hyp</code>, <code>ln</code>, <code>log</code>, <code>deg</code>, <code>hex</code>, <code>stat</code>, <code>fse</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>OFF is no key on these models but the POWER switch (<code>switch: power off</code>).</p>
 <h2 id="slot-n-rom">slot-N-rom</h2>
 <p>While a ROM module is being developed, its bytes come from the build:</p>
 <pre class="lcd"><code class="language-yaml">slot-1: { file: module.module.yaml }     # decode, banking, the ROM's size
@@ -233,7 +318,7 @@ debugging, does nothing with the block beyond reading it.</p>
 <tbody>
 <tr>
 <td><code>program</code></td>
-<td>The program to load: <code>bin</code>, <code>listing</code> (cuasm's debug info, <code>.dbg.json</code>), <code>symbols</code>, <code>cpu</code> (<code>lh5801</code>, <code>z80</code> or <code>lh5803</code>), <code>address</code>, <code>entry</code>, <code>after</code> (<code>stopOnEntry</code>, <code>call</code> or <code>none</code>; default <code>none</code>), <code>cleanStart</code> (default <code>true</code>), and the bank qualifiers <code>bank</code>, <code>me</code>, <code>pu</code>, <code>pv</code></td>
+<td>The program to load: <code>bin</code>, <code>listing</code> (cuasm's debug info, <code>.dbg.json</code>), <code>symbols</code>, <code>cpu</code> (<code>lh5801</code>, <code>z80</code>, <code>lh5803</code> or <code>sc61860</code>), <code>address</code>, <code>entry</code>, <code>after</code> (<code>stopOnEntry</code>, <code>call</code> or <code>none</code>; default <code>none</code>), <code>cleanStart</code> (default <code>true</code>), and the bank qualifiers <code>bank</code>, <code>me</code>, <code>pu</code>, <code>pv</code></td>
 </tr>
 <tr>
 <td><code>listings</code></td>
@@ -265,18 +350,21 @@ debugging, does nothing with the block beyond reading it.</p>
 </tr>
 </tbody>
 </table></div>
+<p>On the PC-14xx and the PC-1360, <code>listings</code> and <code>symbols</code> take <code>bank</code> only,
+and <code>program</code> takes no bank qualifier
+(<a href="/1600/help/07-debugger/debugger/#the-pc-14xx-and-the-pc-1360">Debugger</a>).</p>
 <p>Numbers (<code>address</code>, <code>entry</code>, <code>bank</code>, <code>me</code>, <code>pu</code>, <code>pv</code>) follow the number
 rule (<code>&amp;</code>, <code>0x</code> or <code>$</code> for hex); an <code>entry</code> may also be a symbol.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/10-reference/reference/">← 10 · Calc-U-1600 reference</a><a class="btn dark" rel="next" href="/1600/help/10-reference/module-definition-format/">10 · Module definition format →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>
