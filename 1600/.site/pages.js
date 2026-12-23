@@ -32,12 +32,13 @@ const DOWNLOADS = [
 ];
 
 // The two families, each model with what its card says. Its picture is
-// assets/models/<model>.png (.site/pictures/make.js), its link starts it.
+// assets/models/<model>.png (.site/pictures/make.js), its link starts it. A
+// third item is one more link: [address, text].
 const FAMILIES = [
   ["PC-1500 and PC-1600", [
     ["PC-1500", "The first of the family, with one memory slot and the CE-150 plotter."],
     ["PC-1500A", "The PC-1500 with 4 KB more memory built in."],
-    ["PC-1600", "Four display lines, two memory slots, the CE-1600P plotter and floppy disks."],
+    ["PC-1600", "Four display lines, two memory slots, the CE-1600P plotter and floppy disks.", [`${BASE}/3d/`, "Take the PC-1600 apart in 3D"]],
   ]],
   ["PC-14xx and PC-1360", [
     ["PC-1403H", "Scientific calculator and BASIC computer with 32 KB."],
@@ -52,12 +53,13 @@ const MODELS = FAMILIES.flatMap(([, models]) => models.map(([name]) => name));
 // 560 px wide, in each faceplate's own proportion.
 const MODEL_HEIGHT = { "PC-1500": 246, "PC-1500A": 246, "PC-1600": 249, "PC-1403H": 250, "PC-1403": 250, "PC-1401": 250, "PC-1402": 250, "PC-1360": 226 };
 
-function modelCard([name, text]) {
+function modelCard([name, text, more]) {
   return `<div class="panel model">
 <a href="${BASE}/play/?model=${name}"><img src="${BASE}/assets/models/${name}.png" width="560" height="${MODEL_HEIGHT[name]}" loading="lazy" alt="The faceplate of the ${name} in Calc-U-1600"></a>
 <h4 class="h3">${name}</h4>
 <p>${text}</p>
-<a class="card-link" href="${BASE}/play/?model=${name}">Start the ${name} →</a>
+<a class="card-link" href="${BASE}/play/?model=${name}">Start the ${name} →</a>${more ? `
+<br><a class="card-link" href="${more[0]}">${more[1]} →</a>` : ""}
 </div>`;
 }
 

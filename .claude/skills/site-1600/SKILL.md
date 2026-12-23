@@ -38,8 +38,9 @@ committed with it. Push only when the user asks (pushing `main` publishes).
 | `site.css`, `fonts/`, `assets/` | The design (site-1600-design). |
 | `.site/pictures/` | The presets and `make.js` that make `assets/pc1600.png`, `assets/lcd-listing.png` and the home page's gallery `assets/models/` (one per model of `FAMILIES` in `.site/pages.js`) from the pinned frontend; run again when a release changes the faceplate or the display. |
 | `play/play.js` | Mounts `CalcU1600` on `/play/`, sized to its box; `?model=` and `?preset=` are handed on. |
+| `.3d/` | The source of the 3D exploded view `/1600/3d/` (three.js); `npm ci && npm run build` there writes `3d/index.html`. Its `README.md` says where the shapes come from. |
 | `tests/` | Playwright. `__screenshots__/` holds the start screen of each model. |
-| Generated | `index.html`, `play/index.html`, `help/`, `sitemap.xml`. |
+| Generated | `index.html`, `play/index.html`, `3d/index.html`, `help/`, `sitemap.xml`. |
 
 ## What is whose
 

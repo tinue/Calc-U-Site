@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PC-1600 exploded view</title>
+<meta name="claude:search" content="Interactive 3D model of the Sharp PC-1600 pocket computer from 1986. A slider takes the machine apart into about 70 numbered parts and puts it together again, like the exploded drawing in a service manual. Click a part for its name and part number, or press the keys of the assembled machine. Silver and brown machine on a dark petrol ground.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#46666c">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D model of the PC-1600. Drag to turn, scroll or pinch to zoom."></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="tags"></div>
+<p id="wait">Building the PC-1600…</p>
+<header>
+  <h1>PC-1600</h1>
+  <p>Drag to turn it, click a part to name it. While it is in one piece, its keys work: try 12*(3+4) and ENTER.</p>
+  <a href="/1600/">← Back to Calc-U-1600</a>
+</header>
+<nav aria-label="View">
+  <button id="plist" aria-expanded="false" aria-controls="parts">Parts list</button>
+  <button id="nums" aria-pressed="true">Numbers</button>
+  <button id="reset">Front</button>
+  <button id="under">Underside</button>
+</nav>
+<section id="card" aria-live="polite" hidden>
+  <button id="close" aria-label="Close">×</button>
+  <h2><span id="cno"></span><span id="cname"></span></h2>
+  <p id="ccode"></p>
+  <p id="ctext"></p>
+  <p id="cbasis"></p>
+  <button id="iso" aria-pressed="false">Show only this part</button>
+</section>
+<aside id="parts" aria-label="Parts list" hidden>
+  <div><h2>Parts list</h2><button id="pclose" aria-label="Close the parts list">×</button></div>
+  <input id="find" type="search" placeholder="Find a part or number" aria-label="Find a part or number">
+  <ul id="list"></ul>
+  <p id="none" hidden>No part matches.</p>
+  <p id="note">Names, numbers and part codes follow the parts list in Sharp's PC-1600 Service Manual. The case measures 195 × 86 × 25.5 mm; its sides, underside and boards follow photos of real machines. The manual also has a separate memory board, part 24; the machine in the photos carries those chips on part 28. The copper tracks and the smallest components are invented.</p>
+</aside>
+<footer>
+  <button id="go">Explode</button>
+  <input id="slider" type="range" min="0" max="1000" value="0" aria-label="How far apart the parts are">
+</footer>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
