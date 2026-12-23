@@ -1,28 +1,41 @@
-:root { color-scheme: light; --ground: #46666c; --ink: #17211f; --dark: #14252a; --light: #f1eee7; --accent: #e08a34; --plate: #eceae5; --red: #a51f14; }
+:root { color-scheme: light; --ground: #0d1719; --ink: #17211f; --dark: #14252a; --glass: rgb(14 25 28 / .72); --hair: rgb(214 232 234 / .16); --light: #f1eee7; --accent: #e08a34; --plate: #eceae5; --red: #a51f14; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
-body { margin: 0; overflow: hidden; background: radial-gradient(circle at 50% 42%, #5d8087, var(--ground) 52%, #2d474d); color: var(--light); font: 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+body { margin: 0; overflow: hidden; background: var(--ground); color: var(--light); font: 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 [hidden] { display: none !important; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #lines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#lines line { stroke: var(--light); stroke-width: 1; }
-#tags button { position: fixed; left: 0; top: 0; min-width: 20px; height: 18px; padding: 0 3px; border: 0; border-radius: 3px; background: rgb(236 234 229 / .9); color: var(--ink); font: 600 13px/18px "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
-#tags button:hover, #tags button.on { background: var(--red); color: #fff; z-index: 2; }
+#lines polyline { fill: none; stroke: #c9dcdd; stroke-opacity: .38; stroke-width: 1; }
+#lines circle { fill: #e6f0ef; fill-opacity: .8; }
+#lines .on, #lines .sel { stroke: var(--accent); stroke-opacity: 1; stroke-width: 1.5; }
+#lines circle.on { fill: var(--accent); }
+#tags button { position: fixed; left: 0; top: 0; display: flex; align-items: center; gap: 8px; max-width: 206px; height: 20px; padding: 0; border: 0; background: none; color: #dfe9e8; font: 400 12.5px/20px "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; cursor: pointer; }
+#tags button.left { flex-direction: row-reverse; }
+#tags b { flex: none; min-width: 26px; height: 18px; padding: 0 4px; border-radius: 3px; background: rgb(236 234 229 / .92); color: var(--ink); font-weight: 600; line-height: 18px; text-align: center; }
+#tags span { display: none; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #061012; }
+#tags.names span { display: block; }
+#tags button:hover, #tags button.on { color: #fff; z-index: 2; }
+#tags button:hover b { background: var(--accent); }
+#tags button.on b { background: var(--red); color: #fff; }
 #wait { position: fixed; inset: 0; margin: auto; height: 2em; text-align: center; padding: 0 16px; }
-header { position: fixed; left: 24px; top: 18px; max-width: 330px; pointer-events: none; }
+header { position: fixed; left: 28px; top: 20px; max-width: 300px; pointer-events: none; text-shadow: 0 1px 8px rgb(6 14 16 / .7); }
+header, nav, footer { transition: opacity .8s; }
+body:not(.open) :is(header, nav, footer):not(:focus-within) { opacity: 0; }
+.apart header p, .below header p { display: none; }
 h1 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; letter-spacing: -.02em; font-weight: 700; }
-header p { margin: 6px 0 0; }
+header p { margin: 6px 0 0; color: #cfdcdb; }
 header a { display: inline-block; padding: 6px 0; pointer-events: auto; color: var(--light); text-underline-offset: 3px; }
 header a:hover { color: #fff; text-decoration-thickness: 2px; }
 button, input { font: inherit; color: var(--ink); }
 #card, #parts { color: var(--ink); }
 nav { position: fixed; right: 24px; top: 20px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-nav button, #iso, #go { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--plate); cursor: pointer; }
-nav button:hover, #iso:hover { background: #fff; }
-nav button[aria-pressed=true], nav button[aria-expanded=true] { background: var(--dark); color: #fff; }
+nav button, #iso, #go { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; cursor: pointer; }
+nav button { background: var(--glass); color: var(--light); box-shadow: inset 0 0 0 1px var(--hair); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+nav button:hover { background: #2a4147; }
+nav button[aria-pressed=true], nav button[aria-expanded=true] { background: var(--plate); color: var(--ink); }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #card :focus-visible, #parts :focus-visible { outline-color: var(--ink); }
-footer { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; width: min(620px, 100% - 32px); display: flex; gap: 18px; align-items: center; padding: 10px 22px 10px 10px; border-radius: 10px; background: var(--dark); color: #fff; }
+footer { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; width: min(620px, 100% - 32px); display: flex; gap: 18px; align-items: center; padding: 10px 22px 10px 10px; border-radius: 10px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; }
 footer :focus-visible { outline-color: #fff; }
 #go { flex: none; width: 120px; background: var(--accent); color: var(--ink); font-weight: 600; }
 #go:hover { background: #f0a04e; }
@@ -54,7 +67,7 @@ footer :focus-visible { outline-color: #fff; }
 #list :focus-visible { outline-offset: -3px; }
 #none { margin: 0; padding: 12px 18px; flex: 1; }
 #note { margin: 0; padding: 10px 18px 14px; font-size: 13px; border-top: 1px solid #c9c2b6; }
-@media (max-width: 1240px) { #card { bottom: 104px; } }
+@media (max-width: 1380px) { #card, #parts { bottom: 104px; } }
 @media (max-width: 760px) {
   header { left: 16px; top: 12px; right: 16px; max-width: none; }
   header p { font-size: 14px; margin-top: 2px; }
@@ -64,3 +77,4 @@ footer :focus-visible { outline-color: #fff; }
   #card { left: 12px; right: 12px; bottom: 142px; width: auto; }
   #parts { left: 12px; right: 12px; top: 12px; bottom: 12px; width: auto; z-index: 3; }
 }
+@media (prefers-reduced-motion: reduce) { header, nav, footer { transition: none; } }
