@@ -91,6 +91,9 @@ test('no page scrolls sideways on a phone', async ({ page }) => {
 });
 
 test('the PC-1600 card leads to the 3D page and back', async ({ page }) => {
+  // CI has no GPU and draws the model in software: a small window, and time.
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 480, height: 360 });
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   const external = [];
@@ -98,7 +101,7 @@ test('the PC-1600 card leads to the 3D page and back', async ({ page }) => {
   await page.goto('/1600/');
   await page.locator('.model a[href="/1600/3d/"]').click();
   await expect(page).toHaveURL(/\/1600\/3d\/$/);
-  await expect(page.locator('#wait')).toBeHidden({ timeout: 20000 });
+  await expect(page.locator('#wait')).toBeHidden({ timeout: 60000 });
   await expect(page.locator('#list li')).not.toHaveCount(0);
   expect(errors).toHaveLength(0);
   expect(external).toHaveLength(0);
