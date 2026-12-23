@@ -14,6 +14,10 @@
   --accent: #d4683a; --accent-hi: #e0784a; --accent-deep: #9e4a22; --on-accent: #151210;
   --lcd: #a6b19e; --lcd-2: #9ca895; --lcd-ink: #202818; --lcd-frame: #80858a;
   --link: #7a2418; --link-hover: #4f150d; --link-visited: #5a2f6e;
+  /* Shared with the app and Sharp-Data-Exchange: warnings in the PC-1403H's "32KB" badge amber,
+     a problem's fill in the CL key's red (its text in --legend), done in green. */
+  --warn: #ee9820; --warn-tint: #f6e2c0; --warn-ink: #6b4300;
+  --error: #c5353c; --ok: #3d6b2f;
   --font-body: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-keycap: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
