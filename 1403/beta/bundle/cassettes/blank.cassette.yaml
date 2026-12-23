@@ -1,8 +1,0 @@
-# Calc-U cassette
-format: cassette
-format-version: 1
-cassette-name: "Blank"
-description: "A blank cassette"
-template: true
-audio: { file: "blank.wav" }
-position: 0

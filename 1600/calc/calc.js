@@ -2240,7 +2240,9 @@ if (typeof module !== "undefined" && module.exports) {
 //   (traits: `settings` false: no Settings…; `about` false: no About; the
 //   page is mobile when CALCU_SHELL_MOBILE. shellArgs: the product's own
 //   args of its shell, as its Web part reads them.)
-//   s.menus, s.bar, s.panels, s.dialog (the settings rows), s.about (the About
+//   s.menus, s.bar, s.panels, s.dialog (the settings rows), s.settingsWindow
+//   (a product with pages: they, in place of the dialog, open while
+//   s.settingsOpen, s.closeSettings()), s.about (the About
 //   dialog: shell::about with the page's rows and its Display facts, measured
 //   when About opens, and its Copy `text`), s.loading, s.notice,
 //   s.started, s.romsMissing, s.open ("settings" | "about" | "saved-media" |
@@ -2291,11 +2293,36 @@ const CALCU_SHELL_NO_MODELS = {
   bar: [],
   panels: [],
   dialog: [],
+  settingsWindow: null,
   about: null,
   nameAndSave: {}
 };
 function calcuShellNow() {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+// While `open`: a pointer down outside `ref`'s element calls `close`.
+function useShellAway(ref, open, close) {
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const away = e => {
+      if (ref.current && !ref.current.contains(e.target)) close();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+}
+
+// Where a popup of `height` opens at a button (its client rectangle): below
+// it, or above where the window ends; as high as the room there.
+function calcuShellPopupSide(button, height) {
+  const roomBelow = window.innerHeight - button.bottom - 4,
+    roomAbove = button.top - 4;
+  const below = height <= roomBelow || roomBelow >= roomAbove;
+  return {
+    below,
+    maxHeight: Math.max(0, below ? roomBelow : roomAbove)
+  };
 }
 function useCalcuShell(shell, product, traits, shellArgs) {
   const t = Object.assign({}, CALCU_SHELL_WEB_TRAITS, traits || {});
@@ -2323,6 +2350,7 @@ function useCalcuShell(shell, product, traits, shellArgs) {
   const media = useTopic(shell, "media");
   const models = useTopic(shell, "web.shell") || CALCU_SHELL_NO_MODELS;
   const [open, setOpen] = React.useState(null);
+  const [settingsOpen, setSettingsOpen] = React.useState(false); // the Settings window: not modal, beside `open`
   const [naming, setNaming] = React.useState(null);
   const [, setVersion] = React.useState(0);
   const rerender = React.useCallback(() => setVersion(v => v + 1), []);
@@ -2371,6 +2399,7 @@ function useCalcuShell(shell, product, traits, shellArgs) {
     bar,
     panels,
     dialog,
+    settingsWindow,
     about
   } = models;
   const nameAndSavePrompts = models.nameAndSave || {};
@@ -2426,7 +2455,9 @@ function useCalcuShell(shell, product, traits, shellArgs) {
     else if (item.id === a.loadProgram) {
       if (product.loadProgram) product.loadProgram();
     } // a product with a program loader
-    else if (item.id === a.settings) setOpen("settings");else if (item.id === a.about) {
+    else if (item.id === a.settings) {
+      if (settingsWindow) setSettingsOpen(true);else setOpen("settings");
+    } else if (item.id === a.about) {
       setDisplay(calcuShellDisplayFacts(window));
       setOpen("about");
     } else if (item.id === a.savedMedia) setOpen("saved-media");else if (item.id.startsWith(a.nameAndSavePrefix)) nameAndSave(item.args.place);else if (item.id === a.help) calcuWebHostServices().answer("open-url", {
@@ -2457,8 +2488,10 @@ function useCalcuShell(shell, product, traits, shellArgs) {
     bar,
     panels,
     dialog,
+    settingsWindow,
     about,
     open,
+    settingsOpen,
     naming,
     nameAndSavePrompts,
     started: !!controlState,
@@ -2483,7 +2516,8 @@ function useCalcuShell(shell, product, traits, shellArgs) {
       notices.current.push(text);
       rerender();
     },
-    close: () => setOpen(null)
+    close: () => setOpen(null),
+    closeSettings: () => setSettingsOpen(false)
   };
 }
 
@@ -2513,12 +2547,12 @@ function useShellHostRows() {
 // Opened, it takes the focus unless a child took it (autoFocus): the
 // default button (`calcu-shell-default`), else the dialog itself, so that
 // Escape always reaches it. And ShellDialogs, which shows
-// the settings dialog, About, Name & Save (the library's CalcuNameAndSaveDialog
+// the settings dialog or window, About, Name & Save (the library's CalcuNameAndSaveDialog
 // with the product's prompt for the place, data-calcu="name-and-save"), the
 // notice and "Loading…" of useCalcuShell.
 //
 //   <ShellModal name="settings-dialog" title="Settings" onClose={fn} buttons={…}>…</ShellModal>
-//   <ShellDialogs shell={s} savedMedia={Component?} />
+//   <ShellDialogs shell={s} savedMedia={Component?} room={ShellSettingsWindow's?} />
 //
 // savedMedia: the library's saved media dialog (CalcuSavedMediaDialog), shown for
 // File ▸ Saved Media… with {shell: s.shell, onClose}.
@@ -2581,11 +2615,15 @@ function ShellNameAndSave({
 }
 function ShellDialogs({
   shell,
-  savedMedia
+  savedMedia,
+  room
 }) {
   const s = shell;
   const Saved = savedMedia;
-  return /*#__PURE__*/React.createElement(React.Fragment, null, s.loading && /*#__PURE__*/React.createElement(ShellLoading, null), s.open === "settings" && /*#__PURE__*/React.createElement(ShellSettings, {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, s.loading && /*#__PURE__*/React.createElement(ShellLoading, null), s.settingsOpen && s.settingsWindow && /*#__PURE__*/React.createElement(ShellSettingsWindow, {
+    shell: s,
+    room: room
+  }), s.open === "settings" && /*#__PURE__*/React.createElement(ShellSettings, {
     shell: s
   }), s.open === "about" && /*#__PURE__*/React.createElement(ShellAbout, {
     shell: s
@@ -2599,6 +2637,7 @@ function ShellDialogs({
   }));
 }
 /* === ShellMenuBar.jsx === */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ShellMenuBar -- the menu bar of the React set: the menus of useCalcuShell's model, a menu
 // opened by a click, submenus beside their item. A Web frontend binds no
 // shortcut and has no Quit. A disabled item carries the
@@ -2613,6 +2652,10 @@ function ShellDialogs({
 // pushes the items after it down, so it opens and closes by a click or a
 // tap only: opened by hovering, the items would move under the pointer.
 // The menu bar's submenus fly out beside their item and open on hover.
+// A submenu with a check mark of its own starts something itself (More ▸
+// Model: a group's default model, as in ShellModelPicker): a click does
+// that, its "▸" (<name>-more) opens and closes it, and so does a click
+// where the default cannot start.
 // `sizer`: every submenu open, no names, no handlers; the More popup
 // measures its width with it.
 function ShellMenuItems({
@@ -2653,15 +2696,25 @@ function ShellMenuItems({
     const disabled = item.enabled === false;
     const isSub = item.kind === "submenu";
     const open = isSub && (sizer || sub === item.id);
+    const starts = isSub && !!item.checkable;
+    const toggle = () => setSub(inline && sub === item.id ? null : item.id);
+    const more = starts && !sizer ? {
+      "data-calcu": `${prefix}${item.id}-more`,
+      "aria-label": `All models with ${item.label}`,
+      onClick: e => {
+        e.stopPropagation();
+        toggle();
+      }
+    } : {};
     const row = /*#__PURE__*/React.createElement("div", {
       className: "calcu-shell-row"
     }, /*#__PURE__*/React.createElement("span", {
       className: "calcu-shell-check"
     }, item.checkable && item.checked ? "✓" : ""), /*#__PURE__*/React.createElement("span", {
-      className: "calcu-shell-label"
-    }, item.label), isSub && /*#__PURE__*/React.createElement("span", {
-      className: "calcu-shell-arrow"
-    }, inline && open ? "▾" : "▸"));
+      className: "calcu-shell-label" + (starts && disabled ? " calcu-shell-disabled" : "")
+    }, item.label), isSub && /*#__PURE__*/React.createElement("span", _extends({
+      className: "calcu-shell-arrow" + (starts ? " calcu-shell-arrow-button" : "")
+    }, more), inline && open ? "▾" : "▸"));
     if (sizer) return /*#__PURE__*/React.createElement("li", {
       key: item.id,
       className: "calcu-shell-item"
@@ -2673,7 +2726,7 @@ function ShellMenuItems({
     }));
     return /*#__PURE__*/React.createElement("li", {
       key: item.id,
-      className: "calcu-shell-item" + (disabled ? " calcu-shell-disabled" : "") + (open ? " calcu-shell-sub-open" : ""),
+      className: "calcu-shell-item" + (disabled && !starts ? " calcu-shell-disabled" : "") + (open ? " calcu-shell-sub-open" : ""),
       role: "menuitem",
       "data-calcu": `${prefix}${item.id}`,
       "aria-disabled": disabled ? "true" : undefined,
@@ -2684,10 +2737,10 @@ function ShellMenuItems({
       onMouseEnter: inline ? undefined : () => setSub(isSub ? item.id : null),
       onClick: e => {
         e.stopPropagation();
-        if (disabled) return;
+        if (disabled && !starts) return;
         // Inline a click opens or closes it; beside, it opens it (a hover may have already).
-        if (isSub) {
-          setSub(inline && sub === item.id ? null : item.id);
+        if (isSub && (disabled || !starts)) {
+          toggle();
           return;
         }
         onDone();
@@ -2709,14 +2762,7 @@ function ShellMenuBar({
   const s = shell;
   const [open, setOpen] = React.useState(null);
   const ref = React.useRef(null);
-  React.useEffect(() => {
-    if (!open) return undefined;
-    const away = e => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(null);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
+  useShellAway(ref, open, () => setOpen(null));
   return /*#__PURE__*/React.createElement("nav", {
     className: "calcu-shell-menubar",
     "data-calcu": "menu-bar",
@@ -2745,7 +2791,8 @@ function ShellMenuBar({
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ShellControlBar -- the control bar of the React set: the groups of useCalcuShell's bar
 // model left to right; pickers with the empty place named ("No printer"); a button for
-// a place one peripheral fits; the library's module picker and the media owners'
+// a place one peripheral fits; the two-level model picker of a product with
+// model groups (ShellModelPicker); the library's module picker and the media owners'
 // controls as the product hands them in; the product's own controls in the
 // group it names (it reads its own product entries). A group
 // without a control takes no room. Names: control-bar,
@@ -2758,7 +2805,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 //
 // slotPicker and mediaControls get {shell: s, entry} (the place or media place
 // entry); slotPicker also `short` (the bar model's shortShown), mediaControls
-// `label` (the media place's, "Disk:"). The library's media kinds have their
+// `label` (the media place's, "X:"). The library's media kinds have their
 // controls here (SHELL_MEDIA_CONTROLS: the floppy drive, the cassette); a
 // product's mediaControls add its own kinds. A group the
 // model pushes (a spread bar) takes up the room before it. `dropped`: how
@@ -2858,6 +2905,11 @@ function ShellControlBar({
   const renderControl = c => {
     switch (c.kind) {
       case "model":
+        if (c.twoLevels) return /*#__PURE__*/React.createElement(ShellModelPicker, {
+          key: "model",
+          shell: s,
+          control: c
+        });
         return /*#__PURE__*/React.createElement(ShellPicker, {
           key: "model",
           name: "bar-model",
@@ -3012,6 +3064,31 @@ function useShellBarFit(ref, faceplate, room) {
 
 // No setting has it as its value: a file path or bundle path never starts with NUL.
 const CALCU_CHOOSE_VALUE = "\u0000choose";
+
+// A choice, the startup model, a startup preset with its "Choose…".
+function ShellSettingPicker({
+  s,
+  row
+}) {
+  const r = row.row;
+  return /*#__PURE__*/React.createElement("select", {
+    "data-calcu": `setting-${r.section}-${r.key}`,
+    "aria-label": row.name || undefined,
+    value: row.value,
+    disabled: !row.enabled,
+    title: (row.enabled ? row.tip : row.reason) || undefined,
+    className: row.problem ? "calcu-settings-missing" : undefined,
+    onChange: e => {
+      if (row.choose && e.target.value === CALCU_CHOOSE_VALUE) s.chooseStartupPreset(r.key);else s.setSetting(r.section, r.key, e.target.value);
+    }
+  }, row.choices.map(([v, l]) => /*#__PURE__*/React.createElement("option", {
+    key: v,
+    value: v
+  }, l)), row.choose && /*#__PURE__*/React.createElement("option", {
+    key: CALCU_CHOOSE_VALUE,
+    value: CALCU_CHOOSE_VALUE
+  }, row.choose));
+}
 function ShellSettingRow({
   s,
   row
@@ -3021,21 +3098,10 @@ function ShellSettingRow({
   const set = v => s.setSetting(r.section, r.key, v);
   let control = null;
   if (r.widget === "startup-model" || r.widget === "choice" || r.widget === "startup-preset") {
-    const chooses = r.widget === "startup-preset" && !!row.choose;
-    const changed = v => {
-      if (chooses && v === CALCU_CHOOSE_VALUE) s.chooseStartupPreset(r.key);else set(v);
-    };
-    control = /*#__PURE__*/React.createElement("select", {
-      "data-calcu": name,
-      value: row.value,
-      onChange: e => changed(e.target.value)
-    }, row.choices.map(([v, l]) => /*#__PURE__*/React.createElement("option", {
-      key: v,
-      value: v
-    }, l)), chooses && /*#__PURE__*/React.createElement("option", {
-      key: CALCU_CHOOSE_VALUE,
-      value: CALCU_CHOOSE_VALUE
-    }, row.choose));
+    control = /*#__PURE__*/React.createElement(ShellSettingPicker, {
+      s: s,
+      row: row
+    });
   } else if (r.widget === "folder") {
     control = /*#__PURE__*/React.createElement("span", {
       "data-calcu": name,
@@ -3120,6 +3186,401 @@ function ShellSettings({
     s: s,
     row: row
   })))));
+}
+/* === ShellSettingsWindow.jsx === */
+// ShellSettingsWindow -- the Settings of a product with pages
+// (`web.shell`'s settingsWindow, shell::settingsWindow): not modal, so the
+// calculator stays usable beside it; the list of pages, the page, the message
+// line and Close. A change is sent as `set-setting` at once, a number on Enter
+// or when its field is left. A setting that differs from its default has a
+// reset button, whose place is always free. The window lies inside the client
+// and moves by its title bar; in a client narrower than
+// CALCU_SETTINGS_NARROW it fills it, first the list, then the page.
+//
+//   <ShellSettingsWindow shell={s} room={{ width, height, top }} />
+//     room: the client's size and the height of its menu bar.
+//
+// Names: settings-dialog, settings-pages, settings-page-<id> (its entry in
+// the list), settings-box-<id>, settings-back, settings-message,
+// settings-close, setting-<section>-<key> with …-reset, …-shown and …-hint;
+// the table of models settings-models, its rows (narrow: boxes)
+// settings-group-<model>.
+
+const CALCU_SETTINGS_NARROW = 700;
+const CALCU_SETTINGS_LOW = 500; // a phone in landscape: a slimmer list
+
+// A number, applied on Enter or when the field is left, within its range.
+function ShellNumberField({
+  name,
+  row,
+  set
+}) {
+  const [text, setText] = React.useState(row.value);
+  React.useEffect(() => setText(row.value), [row.value]);
+  const apply = () => {
+    let n = text.trim() === "" ? NaN : Math.round(Number(text));
+    if (Number.isNaN(n)) {
+      setText(row.value);
+      return;
+    }
+    if (row.min !== null) n = Math.max(row.min, n);
+    if (row.max !== null) n = Math.min(row.max, n);
+    setText(String(n));
+    if (String(n) !== row.value) set(n);
+  };
+  return /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    "data-calcu": name,
+    "aria-label": row.name,
+    value: text,
+    min: row.min === null ? undefined : row.min,
+    max: row.max === null ? undefined : row.max,
+    onChange: e => setText(e.target.value),
+    onBlur: apply,
+    onKeyDown: e => {
+      if (e.key === "Enter") apply();
+    }
+  });
+}
+
+// Back to the default; the focus goes to the setting's control.
+function ShellSettingReset({
+  s,
+  row
+}) {
+  const r = row.row;
+  const name = `setting-${r.section}-${r.key}`;
+  const reset = e => {
+    const page = e.currentTarget.closest(".calcu-settings-page");
+    s.setSetting(r.section, r.key, null);
+    const el = page && page.querySelector(`[data-calcu="${name}"]`);
+    if (el) el.focus();
+  };
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-settings-reset",
+    "data-calcu": `${name}-reset`,
+    title: row.resetTip,
+    "aria-label": `${row.resetTip}: ${row.name}`,
+    style: row.resettable ? undefined : {
+      visibility: "hidden"
+    },
+    onClick: reset
+  }, "\u21BA");
+}
+
+// The models, a row per group; the header stays in view.
+function ShellModelsTable({
+  s,
+  columns,
+  groups
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-table"
+  }, /*#__PURE__*/React.createElement("table", {
+    "data-calcu": "settings-models"
+  }, /*#__PURE__*/React.createElement("colgroup", null, columns.map(c => /*#__PURE__*/React.createElement("col", {
+    key: c.title,
+    style: {
+      width: `${c.percent}%`
+    }
+  }))), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, columns.map(c => /*#__PURE__*/React.createElement("th", {
+    key: c.title,
+    scope: "col"
+  }, c.title)))), /*#__PURE__*/React.createElement("tbody", null, groups.map(g => /*#__PURE__*/React.createElement("tr", {
+    key: g.id,
+    "data-calcu": `settings-group-${g.id}`
+  }, /*#__PURE__*/React.createElement("th", {
+    scope: "row"
+  }, g.label), g.cells.map((c, i) => /*#__PURE__*/React.createElement("td", {
+    key: i
+  }, c.row ? /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-cell"
+  }, /*#__PURE__*/React.createElement(ShellSettingPicker, {
+    s: s,
+    row: c.row
+  }), /*#__PURE__*/React.createElement(ShellSettingReset, {
+    s: s,
+    row: c.row
+  })) : /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-fixed"
+  }, c.text))))))));
+}
+
+// The same in a narrow window: a box per group, without what is no choice.
+function ShellModelBoxes({
+  s,
+  columns,
+  groups
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-groups"
+  }, groups.map(g => /*#__PURE__*/React.createElement("fieldset", {
+    key: g.id,
+    className: "calcu-settings-box",
+    "data-calcu": `settings-group-${g.id}`
+  }, /*#__PURE__*/React.createElement("legend", null, g.label), g.cells.map((c, i) => c.row && /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "calcu-settings-row"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-label"
+  }, columns[i + 1].short), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-control"
+  }, /*#__PURE__*/React.createElement(ShellSettingPicker, {
+    s: s,
+    row: c.row
+  })), /*#__PURE__*/React.createElement(ShellSettingReset, {
+    s: s,
+    row: c.row
+  }))))));
+}
+function ShellPageRow({
+  s,
+  row
+}) {
+  const r = row.row;
+  const name = `setting-${r.section}-${r.key}`;
+  const set = v => s.setSetting(r.section, r.key, v);
+  if (r.widget === "note") return /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-hint",
+    "data-calcu": name
+  }, r.label);
+  let control = null;
+  if (r.widget === "startup-model" || r.widget === "choice" || r.widget === "startup-preset") {
+    control = /*#__PURE__*/React.createElement(ShellSettingPicker, {
+      s: s,
+      row: row
+    });
+  } else if (r.widget === "integer") {
+    control = /*#__PURE__*/React.createElement(ShellNumberField, {
+      name: name,
+      row: row,
+      set: set
+    });
+  } else if (r.widget === "slider") {
+    control = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+      type: "range",
+      "data-calcu": name,
+      "aria-label": row.name,
+      min: row.min,
+      max: row.max,
+      value: Number(row.value),
+      onChange: e => set(Number(e.target.value))
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "calcu-settings-number",
+      "data-calcu": `${name}-shown`
+    }, row.value));
+  } else if (r.widget === "checkbox") {
+    control = /*#__PURE__*/React.createElement("label", {
+      className: "calcu-settings-check"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      "data-calcu": name,
+      "aria-label": row.name,
+      checked: row.value === "true",
+      onChange: e => set(e.target.checked)
+    }), row.beside);
+  } else if (r.widget === "text") {
+    control = /*#__PURE__*/React.createElement("input", {
+      type: "text",
+      "data-calcu": name,
+      "aria-label": row.name,
+      defaultValue: row.value,
+      key: row.value,
+      onBlur: e => set(e.target.value)
+    });
+  } else {
+    return null; // folders and a host's states: a page has neither
+  }
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-row"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-label"
+  }, r.label), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-control"
+  }, control, r.widget === "integer" && row.beside && /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-hint"
+  }, row.beside)), /*#__PURE__*/React.createElement(ShellSettingReset, {
+    s: s,
+    row: row
+  })), row.hint && /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-hint calcu-settings-below",
+    "data-calcu": `${name}-hint`
+  }, row.hint));
+}
+function ShellSettingsWindow({
+  shell,
+  room
+}) {
+  const s = shell;
+  const w = s.settingsWindow;
+  const width = room && room.width || window.innerWidth,
+    height = room && room.height || window.innerHeight;
+  const top = room && room.top || 0;
+  const narrow = width < CALCU_SETTINGS_NARROW;
+  const boxes = narrow || height < CALCU_SETTINGS_LOW; // no room for the table of models: a phone
+  const [pageId, setPageId] = React.useState(w.page);
+  const [atPage, setAtPage] = React.useState(false); // narrow: the page, else the list
+  const [moved, setMoved] = React.useState({
+    x: 0,
+    y: 0
+  });
+  const panel = React.useRef(null);
+  const drag = React.useRef(null);
+  const page = w.pages.find(p => p.id === pageId) || w.pages[0];
+  React.useEffect(() => {
+    const el = panel.current;
+    if (el) (el.querySelector("[aria-current]") || el).focus({
+      preventScroll: true
+    });
+  }, []);
+  React.useEffect(() => setMoved({
+    x: 0,
+    y: 0
+  }), [width, height]); // never left outside the client
+
+  const choose = id => {
+    setAtPage(true);
+    if (id === page.id) return;
+    setPageId(id);
+    s.shell.send("remember-window", {
+      values: {
+        "settings-section": id
+      }
+    });
+  };
+  const back = () => {
+    setAtPage(false);
+    if (panel.current) panel.current.focus({
+      preventScroll: true
+    });
+  };
+  // The title bar moves the window, all of it inside the client.
+  const down = e => {
+    if (narrow || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = {
+      x: e.clientX - moved.x,
+      y: e.clientY - moved.y
+    };
+  };
+  const move = e => {
+    if (!drag.current) return;
+    const freeX = Math.max(0, (width - panel.current.offsetWidth) / 2);
+    const freeY = Math.max(0, (height - top - panel.current.offsetHeight) / 2);
+    setMoved({
+      x: Math.min(freeX, Math.max(-freeX, e.clientX - drag.current.x)),
+      y: Math.min(freeY, Math.max(-freeY, e.clientY - drag.current.y))
+    });
+  };
+  const up = () => {
+    drag.current = null;
+  };
+  const stop = e => e.stopPropagation(); // the calculator's: keys, paste, the focus after a click
+
+  const looks = ["calcu-settings", narrow ? "calcu-settings-narrow" : "", !narrow && height < CALCU_SETTINGS_LOW ? "calcu-settings-low" : ""];
+  return /*#__PURE__*/React.createElement("div", {
+    className: `calcu-settings-room${narrow ? " calcu-settings-over" : ""}`,
+    style: {
+      top: narrow ? 0 : top
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: looks.filter(Boolean).join(" "),
+    role: "dialog",
+    "aria-label": "Settings",
+    "data-calcu": "settings-dialog",
+    "data-at": atPage ? "page" : "list",
+    ref: panel,
+    tabIndex: -1,
+    style: narrow ? undefined : {
+      transform: `translate(${moved.x}px, ${moved.y}px)`
+    },
+    onKeyDown: e => {
+      stop(e);
+      if (e.key === "Escape") s.closeSettings();
+    },
+    onKeyUp: stop,
+    onPaste: stop,
+    onPointerUp: stop,
+    onChange: stop
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-title",
+    onPointerDown: down,
+    onPointerMove: move,
+    onPointerUp: up,
+    onPointerCancel: up
+  }, "Settings"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-settings-back",
+    "data-calcu": "settings-back",
+    onClick: back
+  }, "\u2039 Settings"), /*#__PURE__*/React.createElement("nav", {
+    className: "calcu-settings-list",
+    "data-calcu": "settings-pages",
+    "aria-label": "Sections"
+  }, w.pages.map(p => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: p.id,
+    className: "calcu-settings-entry",
+    "data-calcu": `settings-page-${p.id}`,
+    "aria-current": p.id === page.id ? "page" : undefined,
+    onClick: () => choose(p.id)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-initial",
+    "aria-hidden": "true"
+  }, p.title.slice(0, 1)), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-entry-text"
+  }, /*#__PURE__*/React.createElement("span", null, p.title), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-summary"
+  }, p.summary)))), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-legend"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-reset",
+    "aria-hidden": "true"
+  }, "\u21BA"), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-hint"
+  }, w.legend))), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-page"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-page-title"
+  }, /*#__PURE__*/React.createElement("h2", null, page.title), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-settings-hint"
+  }, page.hint)), page.intro && !boxes && /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-hint calcu-settings-intro"
+  }, page.intro), /*#__PURE__*/React.createElement("div", {
+    className: page.groups.length && !boxes ? "calcu-settings-content calcu-settings-tabled" : "calcu-settings-content",
+    key: page.id
+  }, page.introNarrow && boxes && /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-hint"
+  }, page.introNarrow), page.groups.length > 0 && (boxes ? /*#__PURE__*/React.createElement(ShellModelBoxes, {
+    s: s,
+    columns: w.columns,
+    groups: page.groups
+  }) : /*#__PURE__*/React.createElement(ShellModelsTable, {
+    s: s,
+    columns: w.columns,
+    groups: page.groups
+  })), page.sections.map(b => /*#__PURE__*/React.createElement("fieldset", {
+    key: b.id,
+    className: "calcu-settings-box",
+    "data-calcu": `settings-box-${b.id}`
+  }, /*#__PURE__*/React.createElement("legend", null, b.title), b.rows.map(row => /*#__PURE__*/React.createElement(ShellPageRow, {
+    key: `${row.row.section}.${row.row.key}`,
+    s: s,
+    row: row
+  })))))), /*#__PURE__*/React.createElement("div", {
+    className: "calcu-settings-foot"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: w.problem ? "calcu-settings-message calcu-settings-problem" : "calcu-settings-message",
+    role: "status",
+    "data-calcu": "settings-message",
+    title: w.problem || undefined
+  }, w.message)), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-settings-close",
+    "data-calcu": "settings-close",
+    onClick: s.closeSettings
+  }, "Close")));
 }
 /* === ShellAbout.jsx === */
 // ShellAbout -- the About dialog of the React set, as the worker serves it (useCalcuShell's
@@ -3879,14 +4340,7 @@ function ShellMoreMenu({
   const [asking, setAsking] = React.useState(null);
   const [place, setPlace] = React.useState(null);
   const ref = React.useRef(null);
-  React.useEffect(() => {
-    if (!open) return undefined;
-    const away = e => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
+  useShellAway(ref, open, () => setOpen(false));
   // The popup opens below (or above) the button, its right edge at the button's, and
   // stays inside the client (the narrowest portrait is 280 px). Fixed to the viewport, so that neither it nor the question's
   // modal is held by the bar's box.
@@ -3911,10 +4365,10 @@ function ShellMoreMenu({
     // Below the button, or above it when the window has no room below (the
     // bar sits at the bottom of the calculator); as high as that room, the
     // rest scrolls (a phone in landscape is low).
-    const roomBelow = window.innerHeight - b.bottom - 4,
-      roomAbove = b.top - 4;
-    const below = p.height <= roomBelow || roomBelow >= roomAbove;
-    const maxHeight = Math.max(0, below ? roomBelow : roomAbove);
+    const {
+      below,
+      maxHeight
+    } = calcuShellPopupSide(b, p.height);
     const top = below ? b.bottom : Math.max(4, b.top - Math.min(p.height, maxHeight));
     setPlace({
       left,
@@ -3996,6 +4450,256 @@ function ShellMoreMenu({
   }, /*#__PURE__*/React.createElement("p", {
     className: "calcu-shell-notice-text"
   }, asking.confirm)));
+}
+/* === ShellModelPicker.jsx === */
+// ShellModelPicker -- the model picker of a product with model groups
+// (the bar model's `twoLevels`): a button that shows the running model, as
+// wide as the longest name, and a list with one entry per group. A click on
+// an entry starts the group's default model. Its second level, all models of
+// the group, opens beside it once the pointer has rested on the entry for half
+// a second, at once by the "›", or by the right arrow key. Without hover (a
+// touch screen) it is a second page of the same list with a way back.
+// Names: bar-model, bar-model-menu, bar-<id> an entry, bar-<id>-more its "›",
+// bar-<id>-menu its second level, bar-model-back.
+//
+//   <ShellModelPicker shell={s} control={c} />
+
+const SHELL_MODEL_REST_MS = 500; // the pointer's rest before a second level opens
+const SHELL_MODEL_CROSS_MS = 300; // an open one stays this long while the pointer crosses other entries
+
+function ShellModelPicker({
+  shell,
+  control
+}) {
+  const s = shell,
+    choices = control.choices;
+  const [open, setOpen] = React.useState(false);
+  const [touch, setTouch] = React.useState(false);
+  const [sub, setSub] = React.useState(null); // the entry whose second level is open
+  const [lit, setLit] = React.useState(null); // the entry under the pointer or the keys
+  const [place, setPlace] = React.useState(null);
+  const [beside, setBeside] = React.useState(null);
+  const ref = React.useRef(null),
+    list = React.useRef(null),
+    second = React.useRef(null);
+  const timer = React.useRef(0),
+    lastX = React.useRef(0);
+  const names = choices.flatMap(c => (c.children.length ? c.children : [c]).map(m => m.label));
+  const opened = choices.find(c => c.id === sub);
+  const stop = () => {
+    clearTimeout(timer.current);
+    timer.current = 0;
+  };
+  const close = () => {
+    stop();
+    setOpen(false);
+    setSub(null);
+    setLit(null);
+  };
+  const openSub = c => {
+    stop();
+    setSub(c.id);
+  };
+  const start = item => {
+    if (item.enabled === false) return;
+    close();
+    if (item.command) s.choose(item); // the running model has none
+  };
+  const chooseEntry = c => {
+    // an entry whose default cannot start still opens its second level
+    if (c.children.length && c.enabled === false) openSub(c);else start(c);
+  };
+  React.useEffect(() => stop, []);
+  useShellAway(ref, open, close);
+
+  // While the list is open the keys are its own, none reaches the machine.
+  const onKey = React.useRef(null);
+  onKey.current = e => {
+    if (e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const inSub = opened && opened.children.some(m => m.id === lit);
+    const row = inSub ? opened.children : choices;
+    const at = row.findIndex(c => c.id === lit);
+    const item = row[at];
+    if (e.key === "Escape") close();else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      stop();
+      if (!inSub) setSub(null);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const next = at < 0 ? step > 0 ? 0 : row.length - 1 : (at + step + row.length) % row.length;
+      setLit(row[next].id);
+    } else if (e.key === "ArrowRight" && item && !inSub && item.children.length) {
+      openSub(item);
+      setLit(item.children[0].id);
+    } else if (e.key === "ArrowLeft" && opened) {
+      stop();
+      setSub(null);
+      setLit(opened.id);
+    } else if (e.key === "Enter" && item) {
+      if (inSub) start(item);else chooseEntry(item);
+    }
+  };
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const down = e => onKey.current(e);
+    window.addEventListener("keydown", down, true);
+    return () => window.removeEventListener("keydown", down, true);
+  }, [open]);
+
+  // Below the button, or above it where the window ends; as high as the room.
+  React.useLayoutEffect(() => {
+    if (!open || !ref.current || !list.current) {
+      setPlace(null);
+      return;
+    }
+    const b = ref.current.getBoundingClientRect(),
+      p = list.current.getBoundingClientRect();
+    const {
+      below,
+      maxHeight
+    } = calcuShellPopupSide(b, p.height);
+    const width = Math.max(p.width, b.width);
+    const left = Math.max(4, Math.min(b.left, window.innerWidth - width - 4));
+    setPlace(below ? {
+      left,
+      width,
+      top: b.bottom,
+      maxHeight
+    } : {
+      left,
+      width,
+      bottom: window.innerHeight - b.top,
+      maxHeight
+    });
+  }, [open]);
+  // The second level beside its entry: right, or left where the window ends.
+  React.useLayoutEffect(() => {
+    if (!open || touch || !sub || !second.current || !list.current) {
+      setBeside(null);
+      return;
+    }
+    const entry = list.current.querySelector(".calcu-shell-sub-open");
+    if (!entry) return;
+    const e = entry.getBoundingClientRect(),
+      l = list.current.getBoundingClientRect(),
+      p = second.current.getBoundingClientRect();
+    const left = l.right + p.width <= window.innerWidth - 4 ? l.right - 1 : Math.max(4, l.left - p.width + 1);
+    setBeside({
+      left,
+      top: Math.max(4, Math.min(e.top - 5, window.innerHeight - p.height - 4))
+    });
+  }, [open, touch, sub, place]);
+
+  // The pointer rests on `c`: its second level opens; another one that is open closes
+  // first, later as long as the pointer moves on towards it.
+  const rest = c => {
+    stop();
+    if (sub === c.id) return;
+    const wait = c.children.length ? () => {
+      timer.current = setTimeout(() => openSub(c), SHELL_MODEL_REST_MS);
+    } : () => {};
+    if (sub) timer.current = setTimeout(() => {
+      setSub(null);
+      wait();
+    }, SHELL_MODEL_CROSS_MS);else wait();
+  };
+  const entry = (c, inSub) => {
+    const more = !inSub && c.children.length > 0;
+    const disabled = c.enabled === false;
+    const isOpen = more && sub === c.id && !touch;
+    return /*#__PURE__*/React.createElement("li", {
+      key: c.id,
+      role: "menuitem",
+      "data-calcu": `bar-${c.id}`,
+      className: "calcu-shell-item" + (isOpen ? " calcu-shell-sub-open" : "") + (!touch && (lit === c.id && (!disabled || more) || isOpen) ? " calcu-model-lit" : ""),
+      "aria-disabled": disabled ? "true" : undefined,
+      "aria-checked": String(!!c.checked),
+      "aria-haspopup": more ? "true" : undefined,
+      "aria-expanded": more ? sub === c.id : undefined,
+      title: disabled && c.reason ? c.reason : undefined,
+      onPointerEnter: touch ? undefined : e => {
+        lastX.current = e.clientX;
+        setLit(c.id);
+        if (inSub) stop();else rest(c);
+      },
+      onPointerMove: touch || inSub ? undefined : e => {
+        if (sub && sub !== c.id && e.clientX > lastX.current) rest(c);
+        lastX.current = e.clientX;
+      },
+      onPointerLeave: touch || inSub ? undefined : stop,
+      onClick: () => inSub ? start(c) : chooseEntry(c)
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "calcu-shell-row"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "calcu-shell-check"
+    }, c.checked ? "✓" : ""), /*#__PURE__*/React.createElement("span", {
+      className: "calcu-shell-label" + (disabled ? " calcu-shell-disabled" : "")
+    }, c.label), /*#__PURE__*/React.createElement("span", {
+      className: "calcu-model-more",
+      "data-calcu": more ? `bar-${c.id}-more` : undefined,
+      "aria-label": more ? `All models with ${c.label}` : undefined,
+      onPointerEnter: more && !touch ? () => {
+        if (!sub) openSub(c);
+      } : undefined,
+      onClick: more ? e => {
+        e.stopPropagation();
+        openSub(c);
+      } : undefined
+    }, more ? "›" : "")));
+  };
+  const listClass = "calcu-shell-menu-items calcu-model-list" + (touch ? " calcu-model-touch" : "");
+  return /*#__PURE__*/React.createElement("span", {
+    className: "calcu-shell-more",
+    ref: ref
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "calcu-shell-picker calcu-model-button",
+    "data-calcu": "bar-model",
+    "aria-haspopup": "true",
+    "aria-expanded": open,
+    title: "Model",
+    onClick: () => {
+      if (open) {
+        close();
+        return;
+      }
+      setTouch(!window.matchMedia("(hover: hover)").matches);
+      setOpen(true);
+    }
+  }, /*#__PURE__*/React.createElement("span", null, control.shown), names.map(n => /*#__PURE__*/React.createElement("span", {
+    key: n,
+    className: "calcu-model-width",
+    "data-name": n,
+    "aria-hidden": "true"
+  }))), open && /*#__PURE__*/React.createElement("ul", {
+    className: listClass,
+    role: "menu",
+    "data-calcu": "bar-model-menu",
+    ref: list,
+    style: place || {
+      visibility: "hidden"
+    }
+  }, touch && opened ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("li", {
+    className: "calcu-shell-item calcu-model-back",
+    role: "menuitem",
+    "data-calcu": "bar-model-back",
+    "aria-label": "Back to all models",
+    onClick: () => setSub(null)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "calcu-shell-row"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "calcu-shell-check"
+  }, "\u2039"), /*#__PURE__*/React.createElement("span", {
+    className: "calcu-shell-label"
+  }, "Models"))), opened.children.map(m => entry(m, true))) : choices.map(c => entry(c, false))), open && !touch && opened && /*#__PURE__*/React.createElement("ul", {
+    className: listClass,
+    role: "menu",
+    "data-calcu": `bar-${opened.id}-menu`,
+    ref: second,
+    style: beside || {
+      visibility: "hidden"
+    }
+  }, opened.children.map(m => entry(m, true))));
 }
 /* === ShellStorageBanner.jsx === */
 // ShellStorageBanner -- the storage sentence of the React set: the Web
@@ -4434,13 +5138,13 @@ function ShellInspector({
     if (own.length) taken.current.sent = own[own.length - 1];
     if (log.length) taken.current.logged = log[log.length - 1];
     if (!own.length && !log.length) return;
-    const fresh = own.concat(log.map(l => ({
+    const fresh = own.map(t => ({
+      ...t,
+      at: shell.arrival(t)
+    })).concat(log.map(l => ({
       lines: [l.text],
       at: shell.arrival(l)
-    }))).map(t => ({
-      ...t,
-      at: t.at || shell.arrival(t)
-    })).sort((a, b) => a.at - b.at);
+    }))).sort((a, b) => a.at - b.at);
     // A clear (a preset built a new machine) drops what came before it.
     const last = fresh.map(t => !!t.clear).lastIndexOf(true);
     const chunks = fresh.slice(Math.max(last, 0)).map(t => (t.lines || []).join("\n")).filter(t => t);
@@ -5363,7 +6067,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 //       defaultModel  the model drawn before the control state names one
 //       faceArt, faceAspect  each model's art and its width / height
 //       fallbackSize  {w, h}: the room before it was measured
-//       browserKeys   the keys that stay the browser's (function keys)
+//       browserKeys   (key, model) → whether the key stays the browser's
+//                     (function keys the model has no use for)
 //       modalOpen     a dialog of the product's own is open
 //       copyScreen, acts  useShellProduct's
 //       (File ▸ Load Program… and the program flows are the library's,
@@ -5490,10 +6195,10 @@ function useShellClient(props, o) {
     const el = rootRef.current;
     if (!keyboard || !ready || modalOpen || !el) return;
     const active = document.activeElement;
-    if (!active || active === document.body) el.focus({
+    if (!active || active === document.body) (el.querySelector(".calcu-settings") || el).focus({
       preventScroll: true
     });
-  }, [keyboard, ready, modalOpen]);
+  }, [keyboard, ready, modalOpen, s.settingsOpen]);
 
   // After a tap or click anywhere but a text field or picker, the keyboard
   // goes back to the calculator. A control-bar button that kept it would be
@@ -5506,6 +6211,7 @@ function useShellClient(props, o) {
       if (el.querySelector(".calcu-shell-modal")) return;
       const active = document.activeElement;
       if (active && active !== document.body && !el.contains(active)) return;
+      if (active && active.closest(".calcu-settings")) return; // opened by this very click
       if (active && active !== el && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
       el.focus({
         preventScroll: true
@@ -5534,7 +6240,7 @@ function useShellClient(props, o) {
     }
     shiftTap.current = null;
     if (e.key === "Dead" || e.isComposing) return;
-    if (o.browserKeys.test(e.key)) return;
+    if (o.browserKeys(e.key, model)) return;
     e.preventDefault();
     const down = hostKeys.current.down(e); // through the keyboard map; none while held
     if (down) send("host-key-down", down);
@@ -5571,9 +6277,14 @@ function useShellClient(props, o) {
       if (hostKeys.current.focusLost() && shell) send("focus-lost"); // every held key comes up
       shiftTap.current = null;
     },
-    onPointerDown: () => {
+    onPointerDown: e => {
       shiftTap.current = null;
       if (shell) shell.unlockAudio();
+      // Beside the Settings window: the keys are the calculator's again.
+      const active = document.activeElement;
+      if (keyboard && active && active.closest(".calcu-settings") && !e.target.closest(".calcu-settings")) rootRef.current.focus({
+        preventScroll: true
+      });
     },
     onPointerUp: reclaimFocus,
     // A button in the client never keeps the focus: every key, Tab included,
@@ -5581,7 +6292,7 @@ function useShellClient(props, o) {
     // button after the tap, a menu title on its first letter typed on a
     // hardware keyboard).
     onFocusCapture: e => {
-      if (e.target.tagName === "BUTTON" && !e.target.closest(".calcu-shell-modal")) reclaimFocus();
+      if (e.target.tagName === "BUTTON" && !e.target.closest(".calcu-shell-modal, .calcu-settings")) reclaimFocus();
     },
     onChange: e => {
       if (e.target.tagName === "SELECT" && !e.target.closest(".calcu-shell-modal")) {
@@ -5674,6 +6385,7 @@ function useShellClient(props, o) {
     mobile,
     W,
     H,
+    menuHeight,
     view,
     faceWidth,
     faceArt: o.faceArt[model] || o.faceArt[o.defaultModel],
@@ -5748,7 +6460,12 @@ function ShellClient({
     dropped: c.barFit.dropped
   }, barProps))), children, /*#__PURE__*/React.createElement(ShellDialogs, {
     shell: s,
-    savedMedia: savedMedia
+    savedMedia: savedMedia,
+    room: {
+      width: c.W,
+      height: c.H,
+      top: c.menuHeight
+    }
   }), c.programDialogs, after);
 }
 /* === bytes.js === */
@@ -5768,10 +6485,13 @@ function canvasPng(canvas) {
 // ShellPaperDock.
 
 // The INSPECTOR: the library's ShellInspector over the machine's views,
-// with the product's Module YAML (`c1600.module-yaml`) before Clear.
+// with the product's Module YAML (`c1600.module-yaml`) before Clear, disabled
+// with the reason of the product entry of that name on a model without modules.
 function Inspector({
-  shell
+  shell,
+  moduleYaml
 }) {
+  const off = moduleYaml && !moduleYaml.enabled ? moduleYaml.reason : null;
   const ask = () => (shell ? shell.request("c1600.module-yaml", null) : Promise.resolve({
     value: null
   })).then(r => r.value);
@@ -5780,7 +6500,8 @@ function Inspector({
     buttons: add => /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "calcu-pill",
-      title: "The module in each slot, as initial-content: YAML for a module definition",
+      disabled: !!off,
+      title: off || "The module in each slot, as initial-content: YAML for a module definition",
       onClick: async () => add((await ask()) || [])
     }, "Module YAML")
   });
@@ -5834,7 +6555,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 // menu bar, the faceplate scaled to the width with the shell's pointer
 // (ShellFaceplate), the
 // shell's control bar with the library's disk control (ShellDiskControl,
-// the CE-1600F's) and cassette control (ShellTapeControl), and the
+// the CE-1600F's and the CE-140F's) and cassette control (ShellTapeControl), and the
 // shell's area for panels with the paper panel, the INSPECTOR and the
 // CE-158's printer panel; the shell's settings, About, notices and
 // "Loading…". The session is the React set's (useShell); everything sent is a
@@ -5844,19 +6565,31 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 // product's program suffixes).
 
 // The art of each model and its width / height, known before the session
-// is (layout and prerender need it): app/KeyLayout's imageWidth /
-// imageHeight. The faceplate map of `c1600.faceplate-map` has app/KeyLayout's
-// key and LCD rectangles in art pixels, 24 px around a key, app/LcdLayout's LCD.
+// is (layout and prerender need it): app/Families' faceplate layouts and
+// art. The faceplate map of `c1600.faceplate-map` has the key and LCD
+// rectangles in art pixels.
 const FACE_ART = {
   "PC-1500": "pc1500.png",
   "PC-1500A": "pc1500A.png",
-  "PC-1600": "pc1600.png"
+  "PC-1600": "pc1600.png",
+  "PC-1403H": "pc1403h.png",
+  "PC-1403": "pc1403.png",
+  "PC-1401": "pc1401.png",
+  "PC-1402": "pc1402.png",
+  "PC-1360": "pc1360.png"
 };
 const FACE_ASPECT = {
   "PC-1500": 4000 / 1760,
   "PC-1500A": 4000 / 1760,
-  "PC-1600": 4000 / 1777
+  "PC-1600": 4000 / 1777,
+  "PC-1403H": 2576 / 1150,
+  "PC-1403": 2576 / 1150,
+  "PC-1401": 2576 / 1150,
+  "PC-1402": 2576 / 1150,
+  "PC-1360": 2592 / 1048
 };
+// The models with the function keys F1 to F6.
+const FUNCTION_KEY_MODELS = ["PC-1500", "PC-1500A", "PC-1600"];
 
 // A grey image (Copy Screen) as a PNG Blob.
 function grayPng(image) {
@@ -5899,8 +6632,7 @@ const C1600_NO_PRODUCT = {
   variantLabels: {},
   barModelLabels: {},
   moduleSlotPinOuts: [],
-  placesWithoutControl: [],
-  placesOnPaper: []
+  placesWithoutControl: []
 };
 
 // The props: the shared ones of embedProps
@@ -5923,8 +6655,9 @@ function CalcU1600(props) {
       w: 900,
       h: 600
     },
-    // Function keys past F6 and the like stay the browser's.
-    browserKeys: /^F([7-9]|1\d)$/,
+    // The function keys the model does not have stay the browser's.
+    browserKeys: (key, model) => (FUNCTION_KEY_MODELS.includes(model) ? /^F([7-9]|1\d)$/ : /^F\d+$/).test(key),
+    panelsToShow: cs => !!(cs && Array.isArray(cs.panels) && cs.panels.length > 0),
     copyScreen: () => copyScreen()
   });
   const {
@@ -5955,13 +6688,14 @@ function CalcU1600(props) {
   };
 
   // The library's panel row (shell::panelRow): the paper beside the
-  // INSPECTOR where the debugger fits, narrower the paper while a plotter
+  // INSPECTOR where the debugger fits, narrower the paper while a printer
   // owns it, else the INSPECTOR; the CE-158's output while it is listed.
   // A phone upright (mobile, the faceplate too narrow to use) shows the
   // panels alone: the paper, the CE-158's output. The keys are too small
   // to use there, so the calculator is used turned; the bar goes with the
   // faceplate.
   const printerEntry = cs && cs.product ? cs.product["c1600.ce158-printer-panel"] : null;
+  const moduleYaml = cs && cs.product ? cs.product["c1600.module-yaml"] : null;
   const {
     row,
     faceHidden,
@@ -5985,13 +6719,14 @@ function CalcU1600(props) {
     shell: s,
     panels: C1600_PANELS
   }, row.inspector && /*#__PURE__*/React.createElement(Inspector, {
-    shell: shell
+    shell: shell,
+    moduleYaml: moduleYaml
   }), row.paper && dock(), row.other && /*#__PURE__*/React.createElement(Ce158Printer, {
     shell: shell
   }))));
 }
-CalcU1600.version = "1.0.0";
-CalcU1600.build = "1cefd2d"; // tools/build-id.cmake
-CalcU1600.buildTime = "2026-12-14T13:29:49Z";
+CalcU1600.version = "1.1.0";
+CalcU1600.build = "8426e10"; // tools/build-id.cmake
+CalcU1600.buildTime = "2026-12-23T13:44:57Z";
 if (typeof window !== "undefined") window.CalcU1600 = CalcU1600;
 })();

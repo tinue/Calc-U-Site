@@ -83,7 +83,7 @@ for (const [p, html] of built) {
     ok(u.startsWith("/"), `${p}: ${u} is not root-relative`);
     if (!u.startsWith("/")) continue;
     ok(u.startsWith(`${BASE}/`) || u === "/" || u.startsWith("/59/"), `${p}: ${u} is outside /1600/ (and not the root or /59/)`);
-    const [where, anchor] = u.split("#");
+    const [where, anchor] = u.replace(/\?[^#]*/, "").split("#");   // ?model= is the page's own
     const file = fileOf(where);
     ok(fs.existsSync(file), `${p}: ${u} leads nowhere`);
     if (anchor && fs.existsSync(file) && file.endsWith(".html")) {

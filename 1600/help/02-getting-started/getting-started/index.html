@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class="open"><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k org">2</span><span>Getting started</span></a><ul class="help-parts"><li><a href="/1600/help/02-getting-started/">Getting started</a></li><li><a href="/1600/help/02-getting-started/getting-started/" aria-current="page">Getting started with Calc-U-1600</a></li></ul></li>
@@ -56,32 +56,88 @@ family's; the <a href="/1600/help/02-getting-started/">shared part of this chapt
 describes them (<a href="/1600/help/02-getting-started/#the-window">the window</a>,
 <a href="/1600/help/02-getting-started/#the-menus">the menus</a>,
 <a href="/1600/help/02-getting-started/#desktop-and-mobile">desktop and mobile</a>,
-<a href="/1600/help/02-getting-started/#the-control-bar">the control bar</a>). This part shows what they hold on the PC-1500, the
-PC-1500A and the PC-1600, and how the keyboard and the faceplate work on
-these models.</p>
+<a href="/1600/help/02-getting-started/#the-control-bar">the control bar</a>). This part shows what they hold on the models of
+Calc-U-1600, and how the keyboard and the faceplate work on them.</p>
 <p>Calc-U-1600 starts straight into BASIC on the model you used last (the
 PC-1500A the first time), with its startup preset if you set one
 (<a href="/1600/help/06-presets/presets/#startup-presets">Presets</a>). There is no separate power-on
 step.</p>
+<h2 id="the-first-steps-on-a-pc-14xx-or-pc-1360">The first steps on a PC-14xx or PC-1360</h2>
+<p>The PC-1403H, PC-1403 and PC-1360 ask a question after a Cold boot, and
+the bundled startup presets answer it for you. The PC-14xx then start as a
+calculator, in CAL mode. To run a line of BASIC on a PC-1403H:</p>
+<ol>
+<li>Choose <strong>PC-1403H</strong> in the model picker. The display shows <code>0.</code> and the
+sign <code>CAL</code>.</li>
+<li>Press <strong>BASIC</strong> on the faceplate, or <strong>Tab</strong> on your keyboard. <code>CAL</code>
+goes out and <code>RUN</code> lights.</li>
+<li>Type <code>6*7</code> and press Enter. The display shows <code>42.</code></li>
+</ol>
+<p><strong>BASIC</strong> switches between RUN and PRO, the mode for entering a program;
+<strong>CAL</strong> goes back to the calculator. The PC-1360 has no calculator mode:
+it starts in RUN, and its <strong>MODE</strong> key switches between RUN and PRO.</p>
+<p>If you removed the startup preset, you see the question itself:</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Model</th>
+<th>It asks</th>
+<th>Your answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1403H, PC-1403</td>
+<td><code>MEMORY ALL CLEAR O.K.?</code></td>
+<td>Enter or Y</td>
+</tr>
+<tr>
+<td>PC-1360</td>
+<td><code>RAM CARD S1 CLEAR O.K. ?</code></td>
+<td>Y</td>
+</tr>
+</tbody>
+</table></div>
+<p>A PC-1360 without a RAM card shows only <code>*</code>: it has no memory of its own
+for programs. Put a card into slot 1 (<a href="/1600/help/04-media/media/#ram-cards-pc-1360">RAM cards</a>).</p>
 <h2 id="the-control-bar-and-the-machine-menu">The control bar and the Machine menu</h2>
-<p><img src="/1600/help/images/02-model-picker.png" alt="The model picker in the control bar" width="1790" height="140" loading="lazy" decoding="async"></p>
-<p>The control bar starts with the model, by its short name (1500, 1500A,
-1600; the menus name it in full). Then come the memory slots (one on the
-PC-1500 and PC-1500A, two on the PC-1600), and the peripherals:</p>
+<p><img src="/1600/help/images/02-model-picker.png" alt="The open model picker, with the models of the PC-1403H's group" width="1788" height="354" loading="lazy" decoding="async"></p>
+<p>The control bar starts with the model picker, which shows the running
+model. Models with the same ROM form a group and share one entry in its
+list, named after the group's default model:</p>
+<ul>
+<li><strong>Click the entry</strong> to start the default model.</li>
+<li><strong>Rest the pointer on it</strong> for half a second, or point at its <strong>›</strong>, to
+see all models of the group; click one to start it. On a touch screen, tap
+the <strong>›</strong>.</li>
+<li>With the list open, <strong>↑</strong> and <strong>↓</strong> move, <strong>Enter</strong> starts the default
+model, <strong>→</strong> opens the group, <strong>←</strong> closes it and <strong>Esc</strong> closes the list.</li>
+</ul>
+<p>Which model is the default is a setting
+(<a href="/1600/help/08-settings/settings/#default-models">Default models</a>).
+<strong>More ▸ Model ▸</strong> is the same list; in the web app and on a touch screen,
+the <strong>▸</strong> opens and closes a group there. <strong>Machine ▸ Model ▸</strong> in the menu bar
+has the same groups as submenus, and a click on a group only opens it.</p>
+<p>After the model picker come the memory slots (one on the PC-1500 and PC-1500A, two on the PC-1600 and
+the PC-1360, none on the PC-14xx), and the peripherals:</p>
 <ul>
 <li><strong>PC-1500 and PC-1500A:</strong> the buttons <strong>CE-150</strong> and <strong>CE-158</strong>.</li>
 <li><strong>PC-1600:</strong> a printer picker (No printer, CE-150, CE-1600P) and the
 button <strong>CE-158</strong>.</li>
+<li><strong>PC-1403H, PC-1403 and PC-1360:</strong> the button <strong>CE-140F</strong>.</li>
 </ul>
-<p>While a plotter with a cassette recorder is plugged in, the bar has the
-cassette controls (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>); while the
-CE-1600P is plugged in, the disk controls follow them
-(<a href="/1600/help/04-media/media/#the-floppy-disk-pc-1600">Media</a>). The <strong>More</strong> button (⋯)
+<p>The button of the CE-126P on the PC-14xx and the PC-1360 is not in the bar
+but at the left of the paper panel's header (<a href="/1600/help/05-peripherals-and-paper/peripherals/#the-ce-126p">The CE-126P</a>).</p>
+<p>While a printer or plotter with a cassette recorder is plugged in, the bar
+has the cassette controls (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>). While
+the CE-1600P or the CE-140F is plugged in, it has the disk controls
+(<a href="/1600/help/04-media/media/#the-floppy-disk-pc-1600">Media</a>): <strong>X:</strong>, and with the
+CE-140F also <strong>Y:</strong>. The <strong>More</strong> button (⋯)
 is at the right edge.</p>
 <p>Where the window is too narrow for the whole bar, the bar first leaves
-out its labels (&quot;Cassette:&quot;, &quot;Disk:&quot;, &quot;More&quot;), then the controls the
-menus also have: the CE-158 button, then the CE-150 button or the printer
-picker, then the model picker. They are still in <strong>Machine ▸ Peripherals
+out its labels (&quot;Cassette:&quot;, &quot;X:&quot;, &quot;More&quot;), then the controls the
+menus also have: the peripherals' buttons and the printer picker, from the
+right, then the model picker. They are still in <strong>Machine ▸ Peripherals
 ▸</strong> and <strong>Machine ▸ Model ▸</strong>, and come back as the window grows
 (<a href="/1600/help/02-getting-started/#the-control-bar">the control bar</a>).</p>
 <p>On mobile (the browser version installed on a phone or tablet, a browser that
@@ -89,7 +145,10 @@ asks for the mobile site) the bar keeps the model, the memory slots and
 the disk controls. The peripherals are in <strong>More ▸ Peripherals ▸</strong>, and
 the cassette in <strong>More ▸ Cassette ▸</strong>: its cassettes to choose, then
 <strong>Name &amp; Save…</strong>.</p>
-<p><img src="/1600/help/images/02-control-bar-pc1600.png" alt="The PC-1600 control bar: model, two slots, printer and disk" width="2830" height="92" loading="lazy" decoding="async"></p>
+<p>The bar of a PC-1600 with the CE-1600P, a module in slot 1 and a disk:</p>
+<p><img src="/1600/help/images/02-control-bar-pc1600.png" alt="The PC-1600 control bar: model, two slots, printer, cassette and disk" width="3488" height="92" loading="lazy" decoding="async"></p>
+<p>And of a PC-1403H with the CE-140F, a disk in X: and none in Y::</p>
+<p><img src="/1600/help/images/02-control-bar-pc1403h.png" alt="The PC-1403H control bar: model, CE-140F and its drives X: and Y:" width="2832" height="92" loading="lazy" decoding="async"></p>
 <p>The <strong>Machine</strong> menu holds the ROM choices of the running model and of the
 plugged-in peripherals:</p>
 <ul>
@@ -106,6 +165,7 @@ PC-1500A always runs its one ROM.</p>
 Old (<a href="/1600/help/05-peripherals-and-paper/peripherals/#the-plotters">The plotters</a>).</p>
 </li>
 </ul>
+<p>The PC-14xx and the PC-1360 have one ROM each and no choice here.</p>
 <p><img src="/1600/help/images/02-machine-menu.png" alt="The Machine menu" width="672" height="654" loading="lazy" decoding="async"></p>
 <p>Reset, Cold boot and the model switch are the family's
 (<a href="/1600/help/03-models-and-machine-control/#reset-and-cold-boot">Models and machine control</a>);
@@ -115,10 +175,14 @@ what each keeps on these models is in <a href="/1600/help/09-product-topics/mode
 <ul>
 <li><strong>Letters, digits, <code>+ - * / ( ) . =</code></strong>, <strong>Space</strong>, <strong>Enter/Return</strong>
 (ENTER) and the <strong>arrow keys</strong> type as you'd expect.</li>
-<li><strong>Backspace</strong> is BS on the PC-1600 and ← on the PC-1500 and PC-1500A.</li>
-<li><strong>F1–F6</strong> are the six function keys.</li>
-<li><strong>Tab</strong> is MODE (RUN/PRO).</li>
-<li><strong>Delete</strong> is CL; <strong>Shift+Delete</strong> is SHIFT CL.</li>
+<li><strong>Backspace</strong> is BS on the PC-1600 and ← on every other model.</li>
+<li><strong>F1–F6</strong> are the six function keys of the PC-1500, PC-1500A and
+PC-1600. The other models have none, and there the keys stay your
+computer's.</li>
+<li><strong>Tab</strong> is MODE (RUN/PRO), on the PC-14xx the BASIC key.</li>
+<li><strong>Delete</strong> is CL, on the PC-14xx C·CE; <strong>Shift+Delete</strong> is SHIFT and
+that key. On the PC-1360, Delete is DEL, and <strong>Home</strong> is CLS.</li>
+<li><strong>Esc</strong> is BRK on the PC-14xx and the PC-1360.</li>
 <li>A punctuation character that the faceplate has as a second legend
 (<code>!</code>, <code>#</code>, <code>@</code>, …) types directly; you don't press SHIFT first.</li>
 <li><strong>Shift tapped on its own</strong> taps the faceplate's SHIFT, for the next
@@ -142,10 +206,15 @@ hold it and lights up; a click in the gap next to a key, within 24
 pixels, presses that key. Below, SHIFT is held and the LCD shows the SHIFT
 symbol:</p>
 <p><img src="/1600/help/images/02-faceplate-shift.png" alt="The PC-1500A faceplate with SHIFT held" width="1776" height="780" loading="lazy" decoding="async"></p>
+<p>The <strong>POWER switch</strong> of the PC-14xx and the PC-1360 is on the faceplate:
+click it to switch the computer off, and again to switch it on. The memory
+is kept.</p>
 <h2 id="copy-screen-and-paste-text">Copy Screen and Paste Text</h2>
 <p>Calc-U-1600 has the <strong>Edit</strong> menu, after File: <strong>Copy Screen</strong> and
 <strong>Paste Text</strong>.</p>
-<p><strong>Edit ▸ Copy Screen</strong> puts the LCD's dots on the clipboard as a picture
+<p><strong>Edit ▸ Copy Screen</strong> works on the PC-1500, PC-1500A and PC-1600. On the
+PC-14xx and the PC-1360 it is disabled, because the real size of their
+displays is not known. It puts the LCD's dots on the clipboard as a picture
 at the real display's size. Here is a PC-1600 LCD, as it gets pasted:</p>
 <p><img src="/1600/help/images/02-copy-screen.png" alt="The picture Copy Screen puts on the clipboard" width="2102" height="425" loading="lazy" decoding="async"></p>
 <p>It also puts the screen on the clipboard as <strong>text</strong>, so a text editor
@@ -190,9 +259,9 @@ faceplate, and leaves out what does not fit
 (<a href="#the-control-bar-and-the-machine-menu">above</a>). The browser can install
 it as an app, which then runs offline. A new release takes over at the next start,
 or at once with <strong>Reload</strong> in the banner &quot;A new version is ready.&quot;.</p>
-<p>A link can choose the model by its name (<code>model=PC-1500</code>, <code>PC-1500A</code> or
-<code>PC-1600</code>) and a bundled preset to start with:
-<code>https://calc-u.org/1600/play/?model=PC-1600&amp;preset=plotter/lissajou-1600.pc1600</code>.</p>
+<p>A link can choose the model by its name (<code>model=PC-1500</code>, <code>PC-1403H</code> and
+so on) and a bundled preset to start with:
+<code>https://calc-u.org/1600/play/?model=PC-1600&amp;preset=pc1600/plotter/lissajou-1600.pc1600</code>.</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
@@ -203,7 +272,7 @@ or at once with <strong>Reload</strong> in the banner &quot;A new version is rea
 </thead>
 <tbody>
 <tr>
-<td>Models, modules, plotters, the CE-1600F</td>
+<td>Models, modules, RAM cards, printers, plotters, floppy drives</td>
 <td>yes</td>
 <td>yes</td>
 </tr>
@@ -214,7 +283,7 @@ or at once with <strong>Reload</strong> in the banner &quot;A new version is rea
 </tr>
 <tr>
 <td>Saved modules, disks and cassettes</td>
-<td>files in the save folder</td>
+<td>files in the Calc-U folder</td>
 <td>kept in the browser; <strong>Import Media…</strong> brings files in, <strong>Saved Media…</strong> downloads or deletes them; only one tab saves, a second tab says so</td>
 </tr>
 <tr>
@@ -233,7 +302,7 @@ or at once with <strong>Reload</strong> in the banner &quot;A new version is rea
 <td>no</td>
 </tr>
 <tr>
-<td>The host drive <code>S3:</code> (<strong>File ▸ Host Drive…</strong>)</td>
+<td>The host drive (<strong>File ▸ Host Drive…</strong>)</td>
 <td>yes</td>
 <td>no</td>
 </tr>
@@ -256,14 +325,14 @@ manager, is opened as what it is; the family's rules are in
 Calc-U-1600 opens are in <a href="/1600/help/04-media/media/#opening-a-file">this product's media part</a>.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/02-getting-started/">← 2 · Getting started</a><a class="btn dark" rel="next" href="/1600/help/03-models-and-machine-control/">3 · Models and machine control →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

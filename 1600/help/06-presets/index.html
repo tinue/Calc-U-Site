@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -64,7 +64,8 @@ listed in <a href="/1600/help/10-reference/#the-preset-format">the reference</a>
 <li><strong>File ▸ Load Preset…</strong> opens a preset file (Ctrl+O, ⌘O on macOS, in
 the desktop frontends).</li>
 <li><strong>File ▸ Examples ▸</strong> lists the examples the product bundles, one
-submenu per group. In some frontends Examples is a menu of its own.</li>
+submenu per group; a product whose models differ in their firmware lists
+those for the running model. In some frontends Examples is a menu of its own.</li>
 <li>Dropping a preset file on the window, or opening it with the product
 from the computer's file manager, loads it too
 (<a href="/1600/help/04-media/">Media</a> describes how a file is opened as what it is).</li>
@@ -122,6 +123,9 @@ keys:
 <li><code>format-version: 2</code> and <code>model:</code> are required. The model may carry a
 variant after a colon (<code>&lt;model&gt;:&lt;variant&gt;</code>); without it the model's
 default variant is built.</li>
+<li><code>family: &lt;model&gt;</code> in place of <code>model:</code> makes a preset for every model
+with the same firmware (<a href="#a-preset-for-several-models">A preset for several
+models</a>).</li>
 <li><code>preset-name:</code> is the name shown in menus (at most 18 characters);
 without it, the file name without its extension is shown.</li>
 <li><code>description:</code> is one line for lists and tooltips.</li>
@@ -131,7 +135,19 @@ places a model has is in the product's part.</li>
 <li><code>keys:</code> is a section: a list of <strong>steps</strong>, carried out one after the
 other.</li>
 </ul>
-<p>The file extension does not choose the model; <code>model:</code> does.</p>
+<p>The file extension does not choose the model; <code>model:</code> or <code>family:</code> does.</p>
+<h2 id="a-preset-for-several-models">A preset for several models</h2>
+<p>Models with the same firmware can share a preset. Write <code>family:</code> with any
+one of them, without a variant, in place of <code>model:</code>:</p>
+<ul>
+<li>Loaded by hand, the preset builds the model that runs again, in the
+variant it runs with. If the running model is of another family, the
+preset is refused; switch the model first.</li>
+<li>As a startup preset, it builds the model you start or switch to.</li>
+</ul>
+<p>With both keys, <code>model:</code> decides which model is built, and <code>family:</code> has
+to match it. Which models belong together is in
+<a href="/1600/help/10-reference/reference/">the reference of this product</a>.</p>
 <h2 id="steps">Steps</h2>
 <p>A step is one line <code>- verb: value</code> in a <code>keys:</code> section; a step without
 a value is written <code>- verb:</code>. The most used ones:</p>
@@ -246,7 +262,8 @@ compared (a line of text, a number) is the product's: see its part.</p>
 <h2 id="startup-presets">Startup presets</h2>
 <p>A <strong>startup preset</strong> is the preset a model is built from when the
 product starts with that model, or when you switch to that model. Set
-one per model in <strong>Settings ▸ Startup presets</strong>: &quot;None&quot;, the startup
+it in the Settings, per model or per group of models with the same
+firmware: &quot;None&quot;, the startup
 presets the product bundles for that model, or any preset file of your
 own with &quot;Choose…&quot;. It is kept in the settings file under <code>[preset]</code>
 (<a href="/1600/help/08-settings/">Settings</a>).</p>
@@ -277,15 +294,15 @@ Examples ▸</strong>, in groups. They are presets like any other: open one to
 see how it is written, copy it, and change it. The product's part lists
 them.</p>
 
-<nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/05-peripherals-and-paper/peripherals/">← 5 · Plotters and the CE-158</a><a class="btn dark" rel="next" href="/1600/help/06-presets/presets/">6 · Presets for Calc-U-1600 →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/05-peripherals-and-paper/peripherals/">← 5 · Printers, plotters, drives and the CE-158</a><a class="btn dark" rel="next" href="/1600/help/06-presets/presets/">6 · Presets for Calc-U-1600 →</a></nav>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

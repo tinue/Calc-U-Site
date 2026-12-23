@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -105,7 +105,11 @@ file wherever they stand, and each appears at most once.</p>
 </tr>
 <tr>
 <td><code>model</code></td>
-<td>Required. A model of the product, optionally followed by <code>:</code> and one of its variants: <code>&lt;model&gt;:&lt;variant&gt;</code>. Without a variant, the model's default one</td>
+<td>Required unless <code>family</code> is given. A model of the product, optionally followed by <code>:</code> and one of its variants: <code>&lt;model&gt;:&lt;variant&gt;</code>. Without a variant, the model's default one</td>
+</tr>
+<tr>
+<td><code>family</code></td>
+<td>Any one of the models with the same firmware, without a variant, in place of <code>model</code>: the preset is for all of them (<a href="/1600/help/06-presets/#a-preset-for-several-models">A preset for several models</a>)</td>
 </tr>
 <tr>
 <td><code>preset-name</code></td>
@@ -229,7 +233,7 @@ has finished, unless a <code>skip-wait:</code> stands between them.</p>
 <tr>
 <td><code>screenshot</code></td>
 <td>a file name, without <code>/</code> or <code>\</code></td>
-<td>saves a picture of the display into the save folder; on the Web, as a download</td>
+<td>saves a picture of the display into the folder for screenshots; on the Web, as a download</td>
 </tr>
 <tr>
 <td><code>trace</code></td>
@@ -479,14 +483,14 @@ max-file-size-mb = 50
 </table></div>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/module-definitions/">← 9 · Module definitions</a><a class="btn dark" rel="next" href="/1600/help/10-reference/reference/">10 · Calc-U-1600 reference →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

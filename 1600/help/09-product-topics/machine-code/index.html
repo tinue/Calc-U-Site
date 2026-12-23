@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -43,7 +43,7 @@
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k gry">7</span><span>Debugger</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/" aria-current="page">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive (PC-1600)</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/" aria-current="page">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
@@ -55,7 +55,8 @@
 below), or a machine-code file on
 a cassette WAV (see <a href="/1600/help/09-product-topics/basic-programs/#fast-loading-a-cassette-wav">BASIC programs</a>),
 and writes it into the calculator's memory. It runs the code only where
-the file's header names where to start. On a
+the file's header names where to start. The PC-14xx and the PC-1360 have
+<a href="#on-the-pc-14xx-and-the-pc-1360">their own section</a>. On a
 PC-1600 the calculator's MODE and the program area <code>TITLE</code> selects decide
 where it goes and which CPU it is for; Calc-U-1600 never changes them. What
 happens next depends on the file:</p>
@@ -127,21 +128,97 @@ program that must not start on its own.</p>
 <p>To load code into a program module, select it first (<code>TITLE&quot;S1:&quot;</code>); to load
 several files in one go, use a preset: its <code>program:</code> section takes
 machine code and assembly sources too (<a href="/1600/help/10-reference/preset-sections/">Preset sections</a>).</p>
-<p><strong>Debugging.</strong> With the debug server on (<strong>File ▸ Settings… ▸ Debugger</strong>),
+<p><strong>Debugging.</strong> With the debug server on (<strong>File ▸ Settings… ▸ Developer</strong>),
 VS Code can attach to Calc-U-1600 and debug the program. It can build, load
 and start the program; stop at breakpoints in your <code>.asm</code> source; step
 through it; and show registers and memory. It also works for ROM code. See
 <a href="/1600/help/07-debugger/debugger/">Debugger</a>.</p>
+<h2 id="on-the-pc-14xx-and-the-pc-1360">On the PC-14xx and the PC-1360</h2>
+<p><strong>File ▸ Load Program…</strong> takes these files with SC61860 code:</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>File</th>
+<th>Load address</th>
+<th>Start address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a CE-140F disk file (<code>SAVE M</code>, or <code>sde convert</code>'s <code>.ce140f.bin</code>), under any name</td>
+<td>in the file</td>
+<td>in the file, if it was saved with one</td>
+</tr>
+<tr>
+<td>a tape image of <code>CSAVE M</code> (<code>.tap</code>)</td>
+<td>in the file</td>
+<td>none</td>
+</tr>
+<tr>
+<td>an assembly source (<code>.asm</code>) with <code>.cpu sc61860</code> and a <code>.machine</code></td>
+<td>its <code>.org</code></td>
+<td>its <code>.entry</code></td>
+</tr>
+<tr>
+<td>code without a header (<code>.bin</code>)</td>
+<td>you give it</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p>The code must lie in the model's memory, or nothing is written:</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Model</th>
+<th>Memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1403H</td>
+<td>&amp;8000–&amp;FFFF</td>
+</tr>
+<tr>
+<td>PC-1403</td>
+<td>&amp;E000–&amp;FFFF</td>
+</tr>
+<tr>
+<td>PC-1401</td>
+<td>&amp;3800–&amp;47FF</td>
+</tr>
+<tr>
+<td>PC-1402</td>
+<td>&amp;2000–&amp;47FF</td>
+</tr>
+<tr>
+<td>PC-1360</td>
+<td>the RAM cards, up to &amp;FFFF</td>
+</tr>
+</tbody>
+</table></div>
+<p>After loading, the INSPECTOR says how to keep BASIC off the code and how to
+start it. For three bytes at &amp;8030 on a PC-1403H:</p>
+<ol>
+<li>In RUN mode, type <code>POKE &amp;FF01,&amp;33,&amp;80</code>. BASIC then starts at &amp;8033,
+right after the code.</li>
+<li>In PRO mode, type <code>NEW</code>. This erases the BASIC program.</li>
+<li>In RUN mode, type <code>CALL &amp;8030</code>.</li>
+</ol>
+<p>On the PC-1401 and PC-1402 the <code>POKE</code> goes to &amp;46E1. Type the two
+statements one by one: joined with <code>:</code> they are ERROR 1.</p>
+<p>Code with a start address is started for you with its <code>CALL</code>. That needs
+RUN mode, so press <strong>BASIC</strong> first on a PC-14xx in CAL mode.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/basic-programs/">← 9 · BASIC programs and the cassette</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/com-ports/">9 · COM ports →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

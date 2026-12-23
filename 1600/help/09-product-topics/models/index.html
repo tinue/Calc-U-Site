@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -43,7 +43,7 @@
 <li class=""><a class="help-chapter" href="/1600/help/06-presets/"><span class="k gry">6</span><span>Presets</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/07-debugger/"><span class="k gry">7</span><span>Debugger</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/08-settings/"><span class="k gry">8</span><span>Settings</span></a></li>
-<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/" aria-current="page">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive (PC-1600)</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
+<li class="open"><a class="help-chapter" href="/1600/help/09-product-topics/"><span class="k org">9</span><span>Product topics</span></a><ul class="help-parts"><li><a href="/1600/help/09-product-topics/">Product topics</a></li><li><a href="/1600/help/09-product-topics/models/" aria-current="page">What differs by model</a></li><li><a href="/1600/help/09-product-topics/basic-programs/">BASIC programs and the cassette</a></li><li><a href="/1600/help/09-product-topics/machine-code/">Machine-code programs</a></li><li><a href="/1600/help/09-product-topics/com-ports/">COM ports</a></li><li><a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a></li><li><a href="/1600/help/09-product-topics/keyword-modules/">PC-1500 keyword modules</a></li><li><a href="/1600/help/09-product-topics/module-definitions/">Module definitions</a></li></ul></li>
 <li class=""><a class="help-chapter" href="/1600/help/10-reference/"><span class="k gry">10</span><span>Reference</span></a></li>
 </ol>
 </nav>
@@ -53,8 +53,64 @@
 <h1 id="what-differs-by-model">What differs by model</h1>
 <p><a href="/1600/help/03-models-and-machine-control/">Models and machine control</a>
 describes the model, the variant, Reset, Cold boot and the power cycle for
-every product. This page says what they mean on the PC-1500, the PC-1500A
-and the PC-1600.</p>
+every product. This page says what they mean on the models of Calc-U-1600.</p>
+<h2 id="the-models">The models</h2>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Model</th>
+<th>Processor</th>
+<th>Memory</th>
+<th>Display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1500, PC-1500A</td>
+<td>LH5801</td>
+<td>built in, and a module</td>
+<td>156 × 7 dots</td>
+</tr>
+<tr>
+<td>PC-1600</td>
+<td>SC7852 (Z80) and LH5803</td>
+<td>built in, and two modules</td>
+<td>156 × 32 dots</td>
+</tr>
+<tr>
+<td>PC-1403H</td>
+<td>SC61860</td>
+<td>32 KB</td>
+<td>24 characters</td>
+</tr>
+<tr>
+<td>PC-1403</td>
+<td>SC61860</td>
+<td>8 KB</td>
+<td>24 characters</td>
+</tr>
+<tr>
+<td>PC-1401</td>
+<td>SC61860</td>
+<td>4 KB</td>
+<td>16 characters</td>
+</tr>
+<tr>
+<td>PC-1402</td>
+<td>SC61860</td>
+<td>10 KB</td>
+<td>16 characters</td>
+</tr>
+<tr>
+<td>PC-1360</td>
+<td>SC61860</td>
+<td>one or two RAM cards</td>
+<td>4 lines of 24 characters</td>
+</tr>
+</tbody>
+</table></div>
+<p>A model whose ROM files are missing or damaged can't be chosen; the others
+run.</p>
 <h2 id="rom-variants">ROM variants</h2>
 <div class="tbl-box"><table class="tbl">
 <thead>
@@ -80,8 +136,15 @@ and the PC-1600.</p>
 <td>ROM New (the default) or Old</td>
 <td><strong>ROM Version</strong></td>
 </tr>
+<tr>
+<td>PC-14xx, PC-1360</td>
+<td>one ROM, no choice</td>
+<td>—</td>
+</tr>
 </tbody>
 </table></div>
+<p>Which ROM a model starts with is a setting
+(<a href="/1600/help/08-settings/settings/#default-models">Default models</a>).</p>
 <p>The CE-1600P has its own ROM, New (the default) or Old: <strong>Machine ▸
 CE-1600P ROM</strong> while the CE-1600P is plugged in
 (<a href="/1600/help/05-peripherals-and-paper/peripherals/#the-plotters">The plotters</a>).</p>
@@ -113,12 +176,39 @@ CE-1600P ROM</strong> while the CE-1600P is plugged in
 </tr>
 </tbody>
 </table></div>
+<p>On the PC-14xx and the PC-1360:</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th></th>
+<th>PC-14xx</th>
+<th>PC-1360</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reset</strong></td>
+<td>the memory is kept; the computer is in CAL mode again</td>
+<td>the RAM cards are kept; the computer is in RUN mode</td>
+</tr>
+<tr>
+<td><strong>Power cycle</strong></td>
+<td>the same</td>
+<td>the same</td>
+</tr>
+<tr>
+<td><strong>Cold boot</strong></td>
+<td>the memory is emptied; the PC-1403H and PC-1403 ask <code>MEMORY ALL CLEAR O.K.?</code></td>
+<td>asks <code>RAM CARD S1 CLEAR O.K. ?</code>; Y empties the card</td>
+</tr>
+</tbody>
+</table></div>
 <p><strong>Memory modules.</strong> A Reset and a power cycle keep what is in a module. A
 Cold boot also empties a RAM module that has no battery of its own (CE-151,
 CE-155), as the real device would; a battery-backed module (CE-161,
 CE-1638, CE-163F, CE-1600M, CE-1601M, 256K custom, superRAM r4, and your own with
 <code>battery: true</code>) keeps its content.</p>
-<p><strong>The clock.</strong> After a Reset or a Cold boot the calculator's clock is set
+<p><strong>The clock.</strong> The PC-1500, PC-1500A and PC-1600 have one. After a Reset or a Cold boot the calculator's clock is set
 from your computer. A Reset of the PC-1500 or PC-1500A first puts it back
 to 1 January 2000; a Reset of the PC-1600 leaves it.</p>
 <h2 id="what-causes-a-power-cycle">What causes a power cycle</h2>
@@ -126,33 +216,34 @@ to 1 January 2000; a Reset of the PC-1600 leaves it.</p>
 peripheral, because its ROM looks for them at power-on. It happens when:</p>
 <ul>
 <li>you choose a module in a slot picker (also the empty slot);</li>
-<li>you attach or detach a peripheral (CE-150, CE-158, CE-1600P);</li>
+<li>you attach or detach a peripheral (CE-150, CE-158, CE-1600P); the
+CE-126P and the CE-140F need none;</li>
 <li>you mount or unmount a folder as a drive (PC-1600,
 <a href="/1600/help/09-product-topics/host-drive/">A folder as a drive</a>);</li>
 <li>you Name &amp; Save a CE-161 with its write-protect switch set: the module
 then reads as a program module.</li>
 </ul>
-<p>The memory is kept. When the layout of the memory changed, the ROM finds
-it and asks you to set BASIC up again: the calculator shows
+<p>The memory is kept. When the layout of the memory changed on a PC-1500,
+PC-1500A or PC-1600, the ROM finds it and asks you to set BASIC up again: the calculator shows
 <code>NEW0? :CHECK</code>, and you type <code>NEW 0</code>, as on the real device. On a PC-1500,
 plugging a program module in or out moves BASIC's program area
 (<a href="/1600/help/04-media/media/">Media</a>).</p>
 <h2 id="a-model-switch">A model switch</h2>
 <p>A model switch gives you a fresh machine with no modules and no
-peripherals, cold booted. A startup preset for that model
+peripherals, cold booted. The startup preset of its group
 (<a href="/1600/help/08-settings/settings/#startup-presets">Settings</a>) is applied straight after the
 switch. Reset, Cold boot and a model switch stop whatever runs (a preset, a
 load).</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/">← 9 · Product topics</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/basic-programs/">9 · BASIC programs and the cassette →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.0.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -56,82 +56,152 @@ has are described in <a href="/1600/help/08-settings/">Settings</a>. This
 page lists what Calc-U-1600 adds: its file's name, the names it gives the
 family's keys, and its own keys.</p>
 <p>Calc-U-1600's settings file is <code>Calc-U-1600.ini</code>. <strong>File ▸ Settings…</strong>
-opens the settings dialog; a change applies at once.</p>
-<p><img src="/1600/help/images/09-settings.png" alt="The Settings dialog" width="974" height="2296" loading="lazy" decoding="async"></p>
-<h2 id="the-dialog">The dialog</h2>
+opens the Settings window; a change applies at once.</p>
+<p><img src="/1600/help/images/09-settings.png" alt="The Settings window" width="1760" height="1184" loading="lazy" decoding="async"></p>
+<h2 id="the-settings-window">The Settings window</h2>
+<p>The window has a list of pages at the left. It opens on the page you used
+last, and the calculator stays usable while it is open. <strong>Close</strong> or Esc
+closes it.</p>
+<p>A setting you changed has a <strong>↺</strong> button at its right. Click it to go back
+to the default; its tooltip says what that is. A number applies on Enter or
+when you leave its field. The line at the foot says so if your changes can't
+be saved.</p>
+<p><strong>General</strong></p>
 <ul>
-<li><strong>General ▸ Startup model:</strong> the model to start with: the one used last,
-PC-1500, PC-1500A or PC-1600 (<code>[startup] model</code>).</li>
-<li><strong>Sound ▸ Volume:</strong> how loud the buzzer plays, 0 (off) to 100; you hear a
-change at once (<code>[sound] volume</code>, default 50).</li>
-<li><strong>Startup presets:</strong> one per model, see
-<a href="#startup-presets">Startup presets</a> below.</li>
-<li><strong>Storage ▸ Save folder</strong> and <strong>Cassettes:</strong> where your saved modules, disks
-and cassettes go (<a href="/1600/help/04-media/media/">Media</a>).</li>
-<li><strong>Folders:</strong> where the file dialogs start, see <a href="#folders">Folders</a>.</li>
-<li><strong>Tracing:</strong> the trace folder and the size limit of a trace (the
-family's keys).</li>
-<li><strong>Serial ports ▸ Link folder:</strong> where the serial port files go, with
-their current paths while the ports are open
-(<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>). Not on Windows.</li>
-<li><strong>Debugger:</strong> the debug server for VS Code, its port, its status, and
-<strong>Disconnect</strong> (<a href="/1600/help/07-debugger/debugger/">Debugger</a>).</li>
-<li><strong>App log ▸ App log level:</strong> how much the app log keeps
+<li><strong>Startup model:</strong> the model used last, or always the default model of one
+group (<code>[startup] model</code>). The line below says which model that is now.</li>
+<li><strong>Volume:</strong> how loud the buzzer plays, 0 (off) to 100; you hear a change at
+once (<code>[sound] volume</code>, default 50).</li>
+</ul>
+<p><strong>Models</strong></p>
+<p>Models with the same ROM share a row. Where there is nothing to choose, the
+row shows text; on a phone it leaves it out.</p>
+<p><img src="/1600/help/images/08-settings-models.png" alt="The Models page of the Settings window" width="1760" height="1184" loading="lazy" decoding="async"></p>
+<ul>
+<li><strong>Default model:</strong> the model that stands for its row: the one the model
+picker starts with a click, and the startup model of its group
+(<a href="#default-models">Default models</a>).</li>
+<li><strong>ROM:</strong> the ROM the default model starts with (<a href="#roms">ROMs</a>). It is
+disabled while the default model has only one, as the PC-1500A; the
+PC-1500's comes back with the PC-1500.</li>
+<li><strong>Startup preset:</strong> what the models of the row start with
+(<a href="#startup-presets">Startup presets</a>). <strong>Missing: &lt;file&gt;</strong> marks one whose
+file is gone; the line at the foot says so on every page, and the model
+starts without a preset.</li>
+</ul>
+<p><strong>Folders</strong> (desktop)</p>
+<ul>
+<li><strong>Calc-U folder:</strong> where everything the app writes for you goes
+(<code>[storage] save-folder</code>, by default <code>~/Calc-U-1600</code>). <strong>Change…</strong> chooses
+another folder; the files in the old one stay there. <strong>Open in Finder</strong>
+(Windows: <strong>Open in Explorer</strong>, Linux: <strong>Open folder</strong>) shows it. If the app
+cannot write to the folder, the line below the path says so, and nothing is
+saved until you connect the disk or choose another folder.</li>
+<li>The app makes one folder in it for each kind of file: <code>Memory modules</code>,
+<code>RAM cards</code>, <code>Floppies</code>, <code>Cassettes</code> (<a href="/1600/help/04-media/media/">Media</a>), <code>Screenshots</code>
+and <code>Traces</code>. The serial port files (<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>) lie
+directly in the Calc-U folder.</li>
+<li><strong>Where file dialogs start:</strong> see <a href="#folders">Folders</a>.</li>
+</ul>
+<p><strong>Developer</strong> (desktop)</p>
+<ul>
+<li><strong>Serial ports:</strong> the path of each open port, with <strong>Copy path</strong>, or why it
+is closed (<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>). Not on Windows.</li>
+<li><strong>Debug server for VS Code:</strong> <strong>Let VS Code connect</strong>, the port, the
+status, and <strong>Disconnect</strong> (<a href="/1600/help/07-debugger/debugger/">Debugger</a>).</li>
+<li><strong>Largest trace file:</strong> in MB (<code>[trace] max-file-size-mb</code>).</li>
+<li><strong>App log keeps:</strong> how much the app log keeps
 (<a href="/1600/help/08-settings/#the-app-log">The app log</a>).</li>
 </ul>
-<p>The Web frontend shows the startup model, the startup presets, the
-volume, the app log level and, under Storage, a note that it keeps your modules, disks and cassettes in the
-browser's storage for the page.</p>
+<p>In the browser the window has the pages General and Models. General also has
+the app log level and a note that your modules, disks and cassettes are kept
+in the browser's storage for the page. On a phone held upright you see the
+list first, then the page; <strong>‹ Settings</strong> goes back.</p>
 <h2 id="startup-presets">Startup presets</h2>
-<p><code>[preset] &lt;model&gt;</code> of the family has one key per model here:</p>
+<p><code>[preset] &lt;model&gt;</code> of the family has one key per group of models here, named
+after its first model:</p>
 <ul>
-<li><code>[preset] PC-1500</code>: the startup preset of the PC-1500; empty: none.</li>
-<li><code>[preset] PC-1500A</code>: the startup preset of the PC-1500A; empty: none.</li>
-<li><code>[preset] PC-1600</code>: the startup preset of the PC-1600; empty: none.</li>
+<li><code>[preset] PC-1360</code>: for the PC-1360; empty: none.</li>
+<li><code>[preset] PC-1401</code>: for the PC-1401 and PC-1402; empty: none.</li>
+<li><code>[preset] PC-1403</code>: for the PC-1403 and PC-1403H; empty: none.</li>
+<li><code>[preset] PC-1500</code>: for the PC-1500 and PC-1500A; empty: none.</li>
+<li><code>[preset] PC-1600</code>: for the PC-1600; empty: none.</li>
 </ul>
-<p>The first start sets each to the model's bundled startup preset: the
-CE-150 and a CE-163F on the PC-1500 and PC-1500A, the CE-1600P with its
-floppy and a CE-1600M and a CE-1601M (a RAM disk) on the PC-1600.</p>
-<p>A startup preset is applied at each start and each switch to its model
-(<a href="/1600/help/06-presets/presets/">Presets</a>).</p>
+<p>The first start sets each to its bundled startup preset: the CE-150 and a
+CE-163F on the PC-1500 and PC-1500A, the CE-1600P with its floppy and a
+CE-1600M and a CE-1601M (a RAM disk) on the PC-1600, a 32 KB RAM card on the
+PC-1360. The PC-1403 and PC-1403H start with their memory cleared; the
+PC-1401 and PC-1402 have none.</p>
+<p>A startup preset is applied at each start and each switch to one of its
+models (<a href="/1600/help/06-presets/presets/">Presets</a>). One with <code>family:</code> works for every model of
+its row. One with <code>model:</code> works only for that model: <strong>Choose…</strong> takes it
+when it names the default model, and a switch to the other model builds that
+model bare, with a notice.</p>
+<p>Calc-U-1600 1.0.0 had one startup preset for the PC-1500 and one for the
+PC-1500A. The first start of this release keeps the one of the model you
+started with, else the PC-1500A's. If they were different files of your own,
+the app log names the one that was dropped.</p>
+<h2 id="default-models">Default models</h2>
+<p><code>[default-model]</code> says which model stands for its group; empty is the last
+one below. In the window: <strong>Models ▸ Default model</strong>.</p>
+<ul>
+<li><code>[default-model] PC-1401</code>: <code>PC-1401</code> or <code>PC-1402</code>; empty: the PC-1402.</li>
+<li><code>[default-model] PC-1403</code>: <code>PC-1403</code> or <code>PC-1403H</code>; empty: the PC-1403H.</li>
+<li><code>[default-model] PC-1500</code>: <code>PC-1500</code> or <code>PC-1500A</code>; empty: the PC-1500A.</li>
+</ul>
+<p><code>[startup] model</code> names a group by its first model, as <code>PC-1500</code> for the
+PC-1500 and PC-1500A; the default model of that group starts.</p>
+<h2 id="roms">ROMs</h2>
+<p><code>[rom]</code> says with which ROM a model starts, at each start and each switch to
+it. In the window: <strong>Models ▸ ROM</strong>.</p>
+<ul>
+<li><code>[rom] PC-1500</code>: <code>A01</code>, <code>A03</code> or <code>A04</code>; empty: A04.</li>
+<li><code>[rom] PC-1600</code>: <code>New</code> or <code>Old</code>; empty: New.</li>
+</ul>
+<p>A startup preset that names a ROM (<code>model: PC-1500:A03</code>) keeps its own. A
+preset you load yourself doesn't follow the setting: with <code>model:</code> and no ROM
+it runs with A04 or New, with <code>family:</code> it keeps the ROM that runs. If the
+files of the ROM you set are missing, the model starts with its default ROM
+and a notice says why.</p>
 <h2 id="folders">Folders</h2>
 <p><code>[folders] &lt;kind&gt;</code> of the family has three kinds here. Each is where a file
 dialog starts: the folder last used (written by the app), or a fixed folder
-given as <code>fixed:&lt;folder&gt;</code>.</p>
+given as <code>fixed:&lt;folder&gt;</code>. On the page the first reads <strong>Last used</strong>, the
+second, set with <strong>Choose…</strong>, <strong>Fixed</strong>; ↺ goes back to the folder last used.</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
 <th>Key</th>
-<th>Dialog label</th>
+<th>On the Folders page</th>
 <th>Where it applies</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>[folders] presets</code></td>
-<td>Presets folder</td>
+<td>Presets</td>
 <td><strong>File ▸ Load Preset…</strong></td>
 </tr>
 <tr>
 <td><code>[folders] programs</code></td>
-<td>Programs folder</td>
+<td>Programs</td>
 <td><strong>File ▸ Load Program…</strong></td>
 </tr>
 <tr>
 <td><code>[folders] host-drive</code></td>
-<td>Host drive folder</td>
-<td><strong>File ▸ Host Drive…</strong> (the folder last mounted by default)</td>
+<td>Host drive</td>
+<td><strong>File ▸ Host Drive…</strong> (the folder last mounted by default); one key for every model</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="debug-server">Debug server</h2>
 <ul>
 <li><code>[debug] dap-enabled</code>: the debug server for VS Code (DAP, on 127.0.0.1
-only): <code>true</code> or <code>false</code>; <code>false</code> by default. In the dialog: <strong>Debugger ▸
-Debug server (DAP)</strong>.</li>
+only): <code>true</code> or <code>false</code>; <code>false</code> by default. In the window: <strong>Developer ▸
+Let VS Code connect</strong>.</li>
 <li><code>[debug] dap-port</code>: the port of the debug server, 1024 to 65535; any other
-value counts as missing, and the port is 32168. In the dialog:
-<strong>Debugger ▸ Port</strong>.</li>
+value counts as missing, and the port is 32168. In the window:
+<strong>Developer ▸ Port</strong>, which can't be changed while VS Code is connected.</li>
 </ul>
 <p>Starting Calc-U-1600 with <code>--dap &lt;port&gt;</code> turns the server on for that run only
 and leaves both keys as they are (<a href="/1600/help/07-debugger/debugger/#one-time-installation">Debugger</a>).</p>
@@ -142,19 +212,20 @@ app:</p>
 <li><code>[window] x</code>, <code>[window] y</code>: the window's left and top edge.</li>
 <li><code>[window] width</code>, <code>[window] height</code>: the window's size; 900 by 700
 by default.</li>
+<li><code>[window] settings-section</code>: the page the Settings window opens on.</li>
 </ul>
 <p>The windows come back at their last normal size and place, never
 maximised or full screen.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/08-settings/">← 8 · Settings</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/">9 · Product topics →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.0.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Calc-U-1600 1.0.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.0.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.0.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>
