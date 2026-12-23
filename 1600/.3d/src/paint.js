@@ -13,6 +13,13 @@ export function text(g, s, x, z, size, { col = "#eef0e4", under = false, rot = 0
   g.save(); g.translate(x, z); if (under) g.scale(-1, 1); g.rotate(rot); g.scale(0.1, 0.1);
   g.font = `${weight} ${size * 10}px "Helvetica Neue", Arial, sans-serif`; g.textAlign = align; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(s, 0, 0); g.restore();
 }
+// Which pixels of the artwork are bare metal: metalness in blue, roughness in green. f(r, g, b, x, y) -> [roughness, metalness], 0 to 1
+export function surface(img, f, max = 1400) {
+  const k = Math.min(1, max / img.width), c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) }), g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(img, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0, n = 0; i < p.length; i += 4, n++) { const [r, m] = f(p[i], p[i + 1], p[i + 2], n % c.width, n / c.width | 0); p[i] = 255; p[i + 1] = r * 255; p[i + 2] = m * 255; p[i + 3] = 255; }
+  g.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
+}
 const DIR = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 export function route(g, [x0, z0, x1, z1], { seed, pitch = 0.85, col, via, n = 160, keep = [], inside = () => true, pour }) {
   const R = rng(seed), W = Math.floor((x1 - x0) / pitch), H = Math.floor((z1 - z0) / pitch), occ = new Uint8Array(W * H);

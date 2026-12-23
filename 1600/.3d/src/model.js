@@ -3,7 +3,7 @@
 // Manual, printed pages 39-54; the three functions below turn drawing pixels into case coordinates.
 import * as T from "three";
 import { rrect, poly, disc, plate, plateGeo, mesh, box, boxes, boxGeo, cylGeo, group, shell, planarUv, screw, coil, mergeGeometries } from "./geo.js";
-import { sheet, text, route, tex, rng } from "./paint.js";
+import { sheet, text, route, tex, rng, surface } from "./paint.js";
 import { KEYS, SOFT, FACE } from "./keys.js";
 
 const S = 195 / FACE.W, SZ = 86 / FACE.H;                              // faceplate units -> mm
@@ -24,8 +24,8 @@ export function build(images, lcd) {
     black: std("#1b1918", 0.62), band: std("#4c3625", 0.42), bronze: std("#87725a", 0.72), rim: std("#987d5d", 0.42), bronzeIn: std("#78664f", 0.7),
     rubber: std("#3a3a3c", 0.88), grey: std("#8d9091", 0.7), chip: std("#201f20", 0.5), tin: std("#cfd2d2", 0.3, 0.9), board: std("#5f7a3c", 0.7),
     flex: std("#8f430c", 0.4, 0.1), foil: std("#d5d8d8", 0.28, 0.9), clearSheet: std("#e9e4c8", 0.4, 0, { transparent: true, opacity: 0.62 }),
-    fish: std("#3f4744", 0.75), white: std("#ecebe5", 0.7), glass: new T.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.04, transparent: true, opacity: 0.07, side: T.DoubleSide, clearcoat: 1 }),
-    polar: std("#6d7768", 0.2, 0, { transparent: true, opacity: 0.5 }), cap: std("#b98a3e", 0.4, 0.1), wire: std("#d8d4cb", 0.6), red: std("#a5312a", 0.6),
+    fish: std("#3f4744", 0.75), white: std("#ecebe5", 0.7), glass: new T.MeshPhysicalMaterial({ color: "#000000", roughness: 0.05, ior: 1.49, userData: { env: 0.6 }, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+    polar: std("#6d7768", 0.2, 0, { transparent: true, opacity: 0.5, userData: { env: 2 } }), cap: std("#b98a3e", 0.4, 0.1), wire: std("#d8d4cb", 0.6), red: std("#a5312a", 0.6),
   };
   { // the leather-like grain of the lower case
     const c = Object.assign(document.createElement("canvas"), { width: 256, height: 256 }), g = c.getContext("2d"), q = rng(7); g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
@@ -41,10 +41,14 @@ export function build(images, lcd) {
   /* ---------------------------------------------------------------- top cabinet (12) */
   const holes = () => [rrect(...R(FACE.bezel, -0.15), 0.8), ...KEYS.map(k => rrect(...R(k), 0.7)), ...SOFT.map(k => rrect(...R(k), 0.6))];
   // heights and openings from photos of a PC-1600: aluminium 20.4-24.6, brown band 8.2-20.4, tan rim 5-8.2, grained base 0-5
-  const faceMat = new T.MeshStandardMaterial({ map: plateTex, roughness: 0.42, metalness: 0.35, side: T.DoubleSide });
+  // bare brushed aluminium where the artwork is a neutral light grey, printed ink elsewhere; the brush lines run along x
+  const streak = (() => { const q = rng(11), rows = Array.from({ length: 1400 }, () => q()), slow = Array.from({ length: 64 }, () => q()); return (x, y) => rows[y] * 0.6 + slow[(y * 7 + (x / 90 | 0)) & 63] * 0.4; })();
+  const metal = (r, g, b, x, y) => { const hi = Math.max(r, g, b), sat = hi - Math.min(r, g, b), k = Math.min(1, Math.max(0, (hi - 118) / 40)) * Math.min(1, Math.max(0, (46 - sat) / 16)); return [0.5 - 0.17 * k + (streak(x, y) - 0.5) * 0.13, 0.3 + 0.6 * k]; };
+  const alloy = (map, img, more) => { const s = surface(img, metal); return new T.MeshPhysicalMaterial({ map, roughness: 1, metalness: 1, roughnessMap: s, metalnessMap: s, anisotropy: 0.62, anisotropyRotation: Math.PI / 2, ...more }); };
+  const faceMat = alloy(plateTex, images.plate, { side: T.DoubleSide });
   const skin = plate(rrect(-96.9, -42.4, 96.9, 39.85, 1.6), 24, 0.6, [faceMat, M.black, M.alu], { holes: holes(), uv: CASE });
   const inner = plate(rrect(-95.6, -41.2, 95.6, 39.2, 1.6), 22.6, 1.4, M.black, { holes: holes() });
-  const edge = shell(195, 86, 2.6, [[22.2, 0, 0], [23.95, 0, 2.3], [24.6, 0.6, 2.6]], 0.7, [], faceMat); planarUv(edge.geometry, CASE);
+  const edge = shell(195, 86, 2.6, [[22.2, 0, 0], [23.95, 0, 2.3], [24.6, 0.6, 2.6]], 0.7, [], Object.assign(faceMat.clone(), { anisotropy: 0 })); planarUv(edge.geometry, CASE);
   const lip = shell(195, 86, 2.6, [[20.4, 0], [22.2, 0]], 1.2, [], M.brushed);
   const [G0, G1] = [13.5, 15.6], sideGaps = [
     { side: "L", a: -25.2, b: 33.4, y0: 8.2, y1: 20.4 }, { side: "R", a: -40.4, b: -15.3, y0: 8.2, y1: 20.4 }, { side: "R", a: -1, b: 18.2, y0: G0, y1: 20.4 }, { side: "B", a: 65.9, b: 75, y0: 8.2, y1: 20.4 },
@@ -85,14 +89,14 @@ export function build(images, lcd) {
 
   /* ---------------------------------------------------------------- display stack (1-9, 44) */
   const LX = -128, bz = R(FACE.bezel), wd = R(FACE.window);
-  const frameMat = new T.MeshStandardMaterial({ map: faceTex, roughness: 0.4, metalness: 0.35 });
+  const frameMat = alloy(faceTex, images.face);
   add(1, group(plate(rrect(...bz, 0.7), 23.7, 1.15, [frameMat, M.black, M.black], { holes: [rrect(...wd, 0.4)], uv: CASE, bevel: 0.1 }), plate(rrect(...wd, 0.4), 23.9, 0.6, M.glass)), [LX, 122, 6], L.lcd, { at: [bz[0], 24, bz[1]] });
   add(2, plate(rrect(-90.5, -34.2, 21.5, -6.6, 1), 23.45, 0.12, std("#e6dfb4", 0.5, 0, { transparent: true, opacity: 0.85 }), { holes: [rrect(-87, -33.4, 18.5, -7.4, 0.6)] }), [LX, 109, 6], L.lcd, { at: [-90, 23, -20] });
   add(3, plate(rrect(-89.5, -34, 20.5, -6.8, 0.6), 23.25, 0.12, M.black, { holes: [rrect(wd[0] - .1, wd[1] - .1, wd[2] + .1, wd[3] + .1, 0.3)] }), [LX, 98, 6], L.lcd, { at: [-89, 23, -8] });
   add(4, plate(rrect(-88.5, -33.8, 19.5, -7, 0.4), 23.05, 0.15, M.polar), [LX, 87, 6], L.lcd, { at: [19, 23, -8] });
   const lcdTex = tex(lcd.canvas), lx = R(FACE.lcd);
   const bent = [-80, -45, -10, 14].flatMap(x => [[x - 1, 18.2, -36.6, x + 1, 19.8, -35.8], [x - 1, 18.2, -5.2, x + 1, 19.8, -4.4]]);
-  add(7, group(plate(rrect(-90.5, -36.8, 21.5, -4.2, 0.6), 19.7, 3.3, M.black, { holes: [rrect(-87.5, -34, 18.6, -6.7, 0.4)], bevel: 0.2 }), plate(rrect(-87.4, -33.9, 18.5, -6.8), 20.6, 2.35, [new T.MeshStandardMaterial({ map: lcdTex, roughness: 0.35, metalness: 0, envMapIntensity: 0.35 }), M.fish, M.fish], { uv: lx }), boxes(bent, M.black)), [LX, 54, 6], L.lcd, { at: [21, 22, -36], lcd: true });
+  add(7, group(plate(rrect(-90.5, -36.8, 21.5, -4.2, 0.6), 19.7, 3.3, M.black, { holes: [rrect(-87.5, -34, 18.6, -6.7, 0.4)], bevel: 0.2 }), plate(rrect(-87.4, -33.9, 18.5, -6.8), 20.6, 2.35, [new T.MeshStandardMaterial({ map: lcdTex, roughness: 0.35, metalness: 0, userData: { env: 3 } }), M.fish, M.fish], { uv: lx }), boxes(bent, M.black)), [LX, 54, 6], L.lcd, { at: [21, 22, -36], lcd: true });
   const zebra = z => boxes(Array.from({ length: 54 }, (_, i) => [-88 + i * 2, 19.55, z, -87 + i * 2, 21.4, z + 1.4]), M.rubber);
   const zeb = z => group(box(-88.4, 19.55, z + 0.1, 20.6, 21.3, z + 1.3, std("#d8d3c6", 0.8)), zebra(z));
   add(8, zeb(-33.6), [LX, 40, 2], L.lcd, { at: [-88, 20, -33] }); add(8, zeb(-9), [LX, 40, 10], L.lcd, { quiet: true });
@@ -140,7 +144,9 @@ export function build(images, lcd) {
     [["IC4", 83.5, -29], ["IC1", -7.8, -32.6], ["IC3", -40.1, -32.6], ["IC2", -67, -32.6], ["VR", 80, 16]].forEach(([s, x, z]) => text(g, s, x, z, 1.8, { under: true }));
     text(g, "KEY PWB  N1010EC", 45, -36, 1.8, { under: true });
   });
-  const pcb = (t, r = 0.5) => new T.MeshStandardMaterial({ map: t, roughness: r, metalness: 0.12 });
+  // gold and tin pads shine, copper glows through the film, solder mask is satin, the white print is matt
+  const board = (r, g, b) => r > 185 && g > 150 && r - b > 62 ? [0.26, 0.95] : r > 170 && r - b > 110 ? [0.34, 0.5] : r > 188 && r < 214 && r - b < 14 ? [0.3, 0.9] : r > 222 ? [0.7, 0] : [0.4, 0.06];
+  const pcb = t => { const s = surface(t.image, board); return new T.MeshStandardMaterial({ map: t, roughness: 1, metalness: 1, roughnessMap: s, metalnessMap: s, bumpMap: t, bumpScale: 0.35 }); };
   // flat chip, leads on four sides, standing on y = 0
   const chip = (name, [x, z, w, d], y, dir, [nx, nz], sub = "SHARP", rot = 0) => {
     const h = 1.75, leads = [], pin = (a, b, c, e) => leads.push(boxGeo(a, 0, b, c, 0.18, e));
@@ -187,7 +193,7 @@ export function build(images, lcd) {
   const crystal = group(mesh(new T.CylinderGeometry(1.45, 1.45, 8.6, 20).rotateZ(Math.PI / 2).translate(-81, 16.5, 11.2), M.tin), ...[-0.6, 0.6].map(q => lead([[-76.8, 16.5, 11.2 + q], [-74.6, 16.8, 11.2 + q * 2], [-73, 17.9, 11.2 + q * 2.6]], 0.2, M.tin)));
   const trap = group(box(-36.8, 15.7, 12.4, -31.2, 17.6, 18.6, M.sky), ...[-1.4, 1.4].map(q => lead([[-34 + q, 16.8, 12.6], [-34 + q, 17, 10.8], [-34 + q, 17.9, 9.6]], 0.25, M.tin)));
   const patch = group(lead([[75.9, 17.7, 18.4], [70, 15.7, 19.4], [40, 15.6, 20.6], [2.7, 15.6, 20.2], [-35, 15.2, 16.8], [-62, 15.5, 11], [-79, 17.7, 5.5]], 0.38, M.wireB), lead([[-36, 17.7, -2.1], [-42, 15.6, 2.5], [-54, 15.4, 8], [-66, 15.5, 9.8], [-78, 17.7, 7.8]], 0.38, M.sky));
-  add(16, group(plate(poly(fp), 18.1, 0.22, [pcb(flexArt(5)), pcb(flexArt(9, true), 0.42), M.flex], { holes: [[-71, 17.8], [-28, 17.8], [25, 17.8], [45, 2.5]].map(([x, z]) => disc(x, z, 2)), uv: F }),
+  add(16, group(plate(poly(fp), 18.1, 0.22, [pcb(flexArt(5)), pcb(flexArt(9, true)), M.flex], { holes: [[-71, 17.8], [-28, 17.8], [25, 17.8], [45, 2.5]].map(([x, z]) => disc(x, z, 2)), uv: F }),
     chip("SC7852", FI.cpu, 18.1, -1, [20, 30]), chip("LH5803", FI.lh, 18.1, -1, [19, 20]), chip("LR38041", FI.ga, 18.1, -1, [19, 13]), chip("LU57813A", FI.sub, 18.1, -1, [19, 13]),
     smd(flexR, 18.1, -1), smd(flexC, 18.1, -1, M.smdC), soic, crystal, trap, patch, resonator(58.2, -25.6, 18.1, -1, 0), resonator(12.6, -29.4, 18.1, 1, 0),
     drop(56.6, -31.8, 18.1, -1), drop(50.9, -31.8, 18.1, -1), drop(44.5, -31.8, 18.1, -1), drop(76, -8.7, 18.1, -1)), [0, 20, 0], [0.34, 0.78], { at: [92, 18, 30] });

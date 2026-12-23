@@ -19,6 +19,16 @@ nothing from elsewhere. Commit it together with the source: CI rebuilds it and f
 
 No scan from the manual is in the page. The sides, the underside, the boards and the colours follow photos of real machines (the inside from one with 1988/89 date codes, which has no separate memory board, part 24); the photos are not in the page either, and the serial number is made up.
 
+## How the picture is made
+
+Light and surface response only; shapes, artwork and base colours come from `model.js`. While something moves, each frame
+is one render with one key lamp and three sky lamps, placed so that it looks as close as possible to the picture at rest.
+At rest, 24 renders with moved lamps, lens and pixel grid are averaged (up to four per screen refresh) and faded in: soft
+shadows, contact shading, depth of field and clean edges. Then drawing stops. Slow machines get a lower resolution and
+fewer renders. While only the camera moves, the shadow maps are kept.
+Bare metal on the faceplate and on the boards is told from ink and solder mask by the colour of the artwork (`surface()`).
+With "reduce motion" switched on, the opening shot is left out.
+
 ## Change it
 
     npm ci               # once
@@ -28,7 +38,8 @@ No scan from the manual is in the page. The sides, the underside, the boards and
 |---|---|
 | `src/model.js` | all parts, in millimetres, with their exploded offsets and timing |
 | `src/catalog.js` | part list texts |
-| `src/main.js` | camera, animation, selection, callouts |
+| `src/main.js` | camera, opening shot, animation, selection, callouts |
+| `src/studio.js` | light, backdrop, mirror floor, and the exposure that refines a still picture |
 | `src/geo.js`, `src/paint.js` | geometry helpers, board and label textures |
 | `src/lcd.js`, `src/keys.js` | the working display (arithmetic only), key positions |
 
