@@ -33,7 +33,7 @@ ratios); keep new colours to the tokens.
 
 ## Writing for it
 
-- Reuse the classes of `site.css` (`panel`, `lcd`, `tbl-box`, `grid-2`,
+- Reuse the classes of `site.css` (`panel`, `model`, `lcd`, `tbl-box`, `grid-2`,
   `grid-3`, `eyebrow`, `title`, `lede`, `h2`, `h3`) over new ones.
 - Diagrams are the help's Mermaid blocks, coloured in `.site/build.js`
   (`diagrams`): panel boxes, the band for decisions, grey lines.

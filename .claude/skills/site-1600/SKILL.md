@@ -6,8 +6,8 @@ user-invocable: true
 
 # Calc-U-1600 website (`1600/`)
 
-The website of Calc-U-1600, the Sharp PC-1500 / PC-1500A / PC-1600
-emulator. Its source, developer documentation and **help** are written in
+The website of Calc-U-1600, the emulator of the Sharp PC-1500, PC-1500A,
+PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360. Its source, developer documentation and **help** are written in
 the source repository tinue/Calc-U (`../Calc-U`, `products/calc-u-1600/`,
 the shared help parts in `library/help/`); this folder publishes them.
 Visual work: `site-1600-design`. The renderer shared with `/59/`:
@@ -36,7 +36,7 @@ committed with it. Push only when the user asks (pushing `main` publishes).
 | `.site/pages.js` | The home and play pages, `HELP` (the help pages they link to), the download list. |
 | `.site/build.js`, `.site/check.js` | The build and its check. |
 | `site.css`, `fonts/`, `assets/` | The design (site-1600-design). |
-| `.site/pictures/` | The presets and `make.js` that make `assets/pc1600.png` and `assets/lcd-listing.png` from the pinned frontend; run again when a release changes the faceplate or the display. |
+| `.site/pictures/` | The presets and `make.js` that make `assets/pc1600.png`, `assets/lcd-listing.png` and the home page's gallery `assets/models/` (one per model of `FAMILIES` in `.site/pages.js`) from the pinned frontend; run again when a release changes the faceplate or the display. |
 | `play/play.js` | Mounts `CalcU1600` on `/play/`, sized to its box; `?model=` and `?preset=` are handed on. |
 | `tests/` | Playwright. `__screenshots__/` holds the start screen of each model. |
 | Generated | `index.html`, `play/index.html`, `help/`, `sitemap.xml`. |
@@ -60,6 +60,7 @@ On the branch `1600/<version>` (root `CLAUDE.md`, "Branches"):
    version in the release box, the download file names (the release's
    assets, `gh release view <tag> -R tinue/Calc-U`).
 3. Build. A help file that moved breaks a `HELP` link: `check.js` names it.
+   When a model's faceplate or start screen changed: `node .site/pictures/make.js`.
 4. Run the tests. When a release changes what a model shows after a
    start, the start test fails: look at the new picture in
    `tests/test-results/`, then `npx playwright test --update-snapshots`

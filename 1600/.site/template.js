@@ -6,7 +6,7 @@
 const { esc, ORIGIN } = require("../../.help/render.js");
 
 const BASE = "/1600";
-const RELEASE_TAG = "calc-u-1600-v1.0.0";
+const RELEASE_TAG = "calc-u-1600-v1.1.0";
 const RELEASE = `https://github.com/tinue/Calc-U/releases/tag/${RELEASE_TAG}`;
 const SOURCE = "https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600";
 
@@ -58,7 +58,7 @@ function footer(where) {
 <div class="ftr-in">
 <a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="${BASE}/help/">Help</a><a href="${BASE}/calc/app/">Install the web app</a><a href="${RELEASE}">Release notes</a><a href="${SOURCE}">GitHub</a>
 <span class="where">${esc(where)}</span>
-<p class="disc">Sharp, PC-1500, PC-1500A and PC-1600 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>`;
 }
@@ -120,7 +120,7 @@ function helpIndex(ctx) {
 <ul>${ch.parts.map((p) => `<li><a href="${p.url}">${esc(p.title)}</a></li>`).join("")}</ul></li>`).join("\n");
   return `${head({
     title: "Calc-U-1600 help — every chapter",
-    description: "The Calc-U-1600 help: the window and the menus, the models, memory modules and disks, plotters, presets, the debugger, the settings, BASIC and machine code.",
+    description: "The Calc-U-1600 help: the window and the menus, the models, memory modules, RAM cards and disks, printers and plotters, presets, the debugger, BASIC and machine code.",
     path: ctx.helpBase,
   })}
 <body>
@@ -130,7 +130,7 @@ ${sidebar(ctx, null)}
 <article class="help-article">
 <p class="eyebrow">Help · ${esc(ctx.version)}</p>
 <h1>Calc-U-1600 help</h1>
-<p class="lede">How to use Calc-U-1600 on macOS, Linux and Windows, and in the browser. Ten chapters: most begin with what every Calc-U emulator does alike and go on with what belongs to the PC-1500, PC-1500A and PC-1600.</p>
+<p class="lede">How to use Calc-U-1600 on macOS, Linux and Windows, and in the browser. Ten chapters: most begin with what every Calc-U emulator does alike and go on with what belongs to the Sharp models.</p>
 <ol class="help-index">
 ${list}
 </ol>

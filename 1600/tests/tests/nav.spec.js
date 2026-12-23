@@ -23,6 +23,19 @@ test('the home cards and the download box lead where they say', async ({ page })
   await expect(page.locator('#download .downloads a')).toHaveCount(5);
 });
 
+test('the gallery has a picture of every model and starts it', async ({ page }) => {
+  await page.goto('/1600/');
+  const models = ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1360'];
+  const links = page.locator('.model .card-link');
+  await expect(links).toHaveCount(models.length);
+  for (const [i, model] of models.entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', `/1600/play/?model=${model}`);
+    const picture = page.locator('.model img').nth(i);
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((img) => img.naturalWidth), { message: model }).toBe(560);
+  }
+});
+
 test('the sidebar opens a chapter and its parts', async ({ page }) => {
   await page.goto('/1600/help/01-introduction/');
   await page.click(".help-nav a[href='/1600/help/09-product-topics/']");

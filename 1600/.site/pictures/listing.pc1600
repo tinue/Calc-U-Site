@@ -1,5 +1,5 @@
 # The home page's display (assets/lcd-listing.png): the bundled Towers of
-# Hanoi (presets/basic/hanoi.bas), listed in PRO mode from its title lines.
+# Hanoi (presets/pc1600/basic/hanoi.bas), listed in PRO mode from its title lines.
 
 format-version: 2
 preset-name: Listing

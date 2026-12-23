@@ -114,6 +114,10 @@ code { font-family: var(--font-mono); font-size: .9em; background: rgba(166,177,
 .home-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .home-shot { max-width: 1180px; margin: 0 auto; padding: 0 24px 8px; }
 .card-link { font-weight: 600; }
+.model { padding: 14px 16px 16px; }
+.model img { display: block; width: 100%; height: auto; border-radius: 6px; margin-bottom: 12px; }
+.model .h3 { margin: 0 0 4px; }
+.model p { margin: 0 0 8px; font-size: 15px; color: var(--fg-2); }
 .release { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: center; margin-top: 48px; }
 .release img { width: 72px; height: 72px; border-radius: 16px; flex: 0 0 auto; }
 .release > div { flex: 1 1 420px; min-width: 0; }
