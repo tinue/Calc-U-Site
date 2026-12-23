@@ -83,6 +83,7 @@ function SiteFooter() {
         <a href="/59/help/">Help</a>
         <a href="/59/play/">Online emulator</a>
         <a href="/59/software/">TI-59 Software Collection</a>
+        <a href="/1600/">Calc-U-1600</a>
         {/* /app/ is the calculator alone, installable to a phone's home
             screen — deliberately not a route (see routes.js) or a nav item,
             so this is its only link from inside the site. Kept out of

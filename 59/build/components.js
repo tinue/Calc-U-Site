@@ -116,6 +116,8 @@ function SiteFooter() {
   }, "Online emulator"), /*#__PURE__*/React.createElement("a", {
     href: "/59/software/"
   }, "TI-59 Software Collection"), /*#__PURE__*/React.createElement("a", {
+    href: "/1600/"
+  }, "Calc-U-1600"), /*#__PURE__*/React.createElement("a", {
     href: "/59/calc/app/"
   }, "Install the web app"), /*#__PURE__*/React.createElement("a", {
     href: "https://github.com/tinue/Calc-U"
