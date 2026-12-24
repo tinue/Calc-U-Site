@@ -10,14 +10,16 @@ nothing from elsewhere. Commit it together with the source: CI rebuilds it and f
 ## Where the shapes come from
 
 - Faceplate, key caps, LCD layout, font: the Calc-U-1600 faceplate generator (`make-assets.sh`).
-- Part numbers, names, codes and the order of the parts: PC-1600 Service Manual, section 12, printed pages 57 and 58.
+- Part numbers, names, codes and the order of the parts: PC-1600 Service Manual, 2nd edition (July 1986),
+  section 12, printed pages 57 and 58. The 1st edition (June 1986) shows an older machine, with RAM and ROMs on a separate
+  memory board (part 24), and numbers two sheets differently (61, 68).
 - Case size, 195 × 86 × 25.5 mm: Service Manual, section 2.
 - Board outlines, chips, connectors, battery cut-out: measured on the board drawings, printed pages 39 to 54.
 - Module covers: `memory-slot-cover.scad` in Calc-U-1600.
 - Invented: the copper tracks, most small components, the exact sizes of sheets, springs and brackets, and all heights
   inside the case. Every part's card on the page says how its shape was made (`src/catalog.js`).
 
-No scan from the manual is in the page. The sides, the underside, the boards and the colours follow photos of real machines (the inside from one with 1988/89 date codes, which has no separate memory board, part 24); the photos are not in the page either, and the serial number is made up.
+No scan from the manual is in the page. The sides, the underside, the boards and the colours follow photos of real machines (the inside from one with 1988/89 date codes, whose connector board is the one of the 2nd edition); the photos are not in the page either, and the serial number is made up.
 
 ## How the picture is made
 
