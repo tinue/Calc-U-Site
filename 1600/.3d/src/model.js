@@ -1,6 +1,6 @@
 // The parts of the PC-1600 in their assembled place. Units: millimetres (see geo.js). Every part goes through add().
 // Millimetre positions of chips, connectors, cut-outs and board outlines are read off the board drawings in the Service
-// Manual, printed pages 39-54; the three functions below turn drawing pixels into case coordinates.
+// Manual, 2nd edition, printed pages 39-54; the three functions below turn drawing pixels into case coordinates.
 import * as T from "three";
 import { rrect, poly, disc, plate, plateGeo, mesh, box, boxes, boxGeo, cylGeo, group, shell, planarUv, screw, coil, mergeGeometries } from "./geo.js";
 import { sheet, text, route, tex, rng, surface } from "./paint.js";
@@ -212,14 +212,15 @@ export function build(images, lcd) {
   const toRear = (o, at) => { o.rotation.x = Math.PI / 2; o.position.z = at; return o; };
   // photo of the open machine: pixel to millimetre
   const px = a => 95 - (a - 113) / 6.9, pz = b => 41 - (b - 345) / 6.9;
-  const MEM = [["TC5565AFL", "TOSHIBA", 1050, 535], ["TC5565AFL", "TOSHIBA", 1185, 535], ["SC53257F", "SHARP 5223", 910, 697], ["SC53257F", "SHARP 5222", 1047, 697], ["LH5357", "SHARP", 1184, 697]].map(([n, m, a, b]) => [n, m, px(a), pz(b)]);
-  const FOOT = [px(838), pz(526)];
+  // IC5, IC4 (RAM), IC8, IC7, IC6 (ROM 3, 2, 1), with the lines printed on them
+  const MEM = [["TOSHIBA", "TC5565AFL-15L", "JAPAN 8908HCK", 1050, 535], ["TOSHIBA", "TC5565AFL-15L", "JAPAN 8908HCK", 1185, 535], ["SHARP", "SC53257F 5223", "7247-5223 8844EBI", 910, 697], ["SHARP", "SC53257F 5222", "7247-5222 8839EBI", 1047, 697], ["LH5357T1", "SHARP", "JAPAN 8903 D", 1184, 697]].map(([a, b, c, x, z]) => [[a, b, c], px(x), pz(z)]);
+  const FOOT = [px(838), pz(526)];                                       // IC2, the kanji ROM of the PC-1600K: not fitted
   const conArt = (seed, under) => sheet(C, 11, g => {
     g.fillStyle = DEEP; g.fillRect(-100, -50, 200, 100);
-    route(g, C, { seed, col: under ? "#35a05a" : DEEP2, via: under ? "#6bb683" : "#d9c070", pitch: 0.72, n: 620, inside: inPoly(cShape), keep: [[-82, 34, 9, 41], ...(under ? [] : MEM).map(([, , x, z]) => [x - 7.4, z - 9.8, x + 7.4, z + 9.8]), ...(under ? [[-74, -32, 10, -23], [-91, -19, -79, 28]] : [[FOOT[0] - 11, FOOT[1] - 11, FOOT[0] + 11, FOOT[1] + 11]])], pour: "#0d5829" });
+    route(g, C, { seed, col: under ? "#35a05a" : DEEP2, via: under ? "#6bb683" : "#d9c070", pitch: 0.72, n: 620, inside: inPoly(cShape), keep: [[-82, 34, 9, 41], ...(under ? [] : MEM).map(([, x, z]) => [x - 7.4, z - 9.8, x + 7.4, z + 9.8]), ...(under ? [[-74, -32, 10, -23], [-91, -19, -79, 28]] : [[FOOT[0] - 11, FOOT[1] - 11, FOOT[0] + 11, FOOT[1] + 11]])], pour: "#0d5829" });
     if (!under) {
       pads(g, GOLD, -80, 37, 65, 1.32, 0.75, 4.6);
-      MEM.forEach(([, , x, z]) => { for (const q of [-5.7, 5.7]) { g.fillStyle = "#8d7a2e"; g.fillRect(x + q - 1.5, z - 9.2, 3, 18.4); } });
+      MEM.forEach(([, x, z]) => { for (const q of [-5.7, 5.7]) { g.fillStyle = "#8d7a2e"; g.fillRect(x + q - 1.5, z - 9.2, 3, 18.4); } });
       const [fx0, fz0] = FOOT; g.fillStyle = GOLD; for (let i = -4.5; i <= 4.5; i++) { g.fillRect(fx0 + i * 0.95 - 0.33, fz0 - 9.4, 0.66, 2.2); g.fillRect(fx0 + i * 0.95 - 0.33, fz0 + 7.2, 0.66, 2.2); g.fillRect(fx0 - 9.8, fz0 + i * 0.95 - 0.33, 2.4, 0.66); g.fillRect(fx0 + 7.4, fz0 + i * 0.95 - 0.33, 2.4, 0.66); }
       g.fillStyle = "#c9cac4"; for (const [x, z] of [[89.6, 36.4], [-90, 36.4], [-88, -36.4]]) g.fillRect(x - 3.2, z - 3.2, 6.4, 6.4);
     }
@@ -233,17 +234,17 @@ export function build(images, lcd) {
   });
   const CS = [[-90, 36.4], [89.6, 36.4], [-88, -36.4], [81.3, -36.4]], CH = [[5.9, -21.8], [-25.4, -21.8], [-35.9, -21.8], [-68, -21.8], [-30.4, -34.5], [89.3, -14.4], [60.2, -34.8], ...CS], cy = 10.2, ct = 11.4;
   // 28-pin memory chip, soldered straight onto the board
-  const sop = (name, maker, x, z, y) => {
-    const lab = sheet([-4, -9.2, 4, 9.2], 24, g => { g.fillStyle = "#242223"; g.fillRect(-10, -10, 20, 20); g.fillStyle = "#0f0e0e"; g.beginPath(); g.arc(0, -9.2, 1, 0, 7); g.fill(); text(g, maker, 1.9, 0, 1.7, { rot: Math.PI / 2, col: "#dcd9d0", weight: 700 }); text(g, name, -0.2, 0, 2.1, { rot: Math.PI / 2, col: "#dcd9d0", weight: 500 }); text(g, "JAPAN", -2.2, 0, 1.3, { rot: Math.PI / 2, col: "#b5b2a9" }); });
+  const sop = (lines, x, z, y) => {
+    const lab = sheet([-4, -9.2, 4, 9.2], 24, g => { g.fillStyle = "#242223"; g.fillRect(-10, -10, 20, 20); g.fillStyle = "#0f0e0e"; g.beginPath(); g.arc(0, -9.2, 1, 0, 7); g.fill(); lines.forEach((t, i) => text(g, t, [1.9, -0.2, -2.2][i], 0, i < 2 ? 1.7 : 1.3, { rot: Math.PI / 2, col: i < 2 ? "#dcd9d0" : "#b5b2a9", weight: t === "SHARP" || t === "TOSHIBA" ? 700 : 500 })); });
     const l = []; for (let i = 0; i < 14; i++) for (const e of [-1, 1]) { const c = -8.25 + i * 1.27, a = [e * 3.9, e * 5.2], f = [e * 5, e * 6.9]; l.push([Math.min(...a), 1, c - .24, Math.max(...a), 1.25, c + .24], [Math.min(...f), 0, c - .24, Math.max(...f), 0.3, c + .24], [Math.min(e * 5, e * 5.25), 0, c - .24, Math.max(e * 5, e * 5.25), 1.25, c + .24]); }
     const o = group(plate(rrect(-4, -9.2, 4, 9.2, 0.2), 0.2, 2.2, [new T.MeshStandardMaterial({ map: lab, roughness: 0.5 }), M.chip, M.chip], { bevel: 0.2 }), boxes(l, M.tin)); o.position.set(x, y, z); return o;
   };
   const topLabel = ([x0, z0, x1, z1], y, draw, more) => { const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: sheet([x0, z0, x1, z1], 20, draw), transparent: true, roughness: 0.5, ...more })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); return m; };
   const axial = (x0, x1, z, y, r, mat) => group(mesh(new T.CylinderGeometry(r, r, (x1 - x0) * 0.5, 16).rotateZ(Math.PI / 2).translate((x0 + x1) / 2, y + r, z), mat), lead([[x0, y, z], [x0 + 0.8, y + r, z], [x1 - 0.8, y + r, z], [x1, y, z]], 0.28, M.tin));
-  // the power supply: a small yellow-green board on its own row of pins
+  // the power supply 50347C (IC3): a small yellow-green board on its own row of pins
   const supply = (() => {
     const [a, b, c, d] = [px(701), pz(855), px(373), pz(782)], y = ct + 1.8, X = (q, w) => [px(q), pz(w)];
-    const art = sheet([a, b, c, d], 16, g => { g.fillStyle = "#c3cb86"; g.fillRect(a, b, c - a, d - b); route(g, [a + 0.6, b + 0.6, c - 0.6, d - 0.6], { seed: 7, pitch: 0.9, col: "#a3ab5c", via: "#9aa257", n: 90, pour: "#adb566" }); text(g, "96D1", ...X(600, 808), 1.9, { rot: 0, col: "#26261c", weight: 500 }); });
+    const art = sheet([a, b, c, d], 16, g => { g.fillStyle = "#c3cb86"; g.fillRect(a, b, c - a, d - b); route(g, [a + 0.6, b + 0.6, c - 0.6, d - 0.6], { seed: 7, pitch: 0.9, col: "#a3ab5c", via: "#9aa257", n: 90, pour: "#adb566" }); text(g, "96D1", ...X(600, 808), 1.9, { rot: 0, col: "#26261c", weight: 500 }); text(g, "50347C", ...X(660, 848), 1.3, { rot: 0, col: "#26261c", weight: 500 }); });
     const ic = [[455, 840, 1.8, 1.4], [485, 820, 0.9, 1.2], [497, 845, 1, 1], [532, 830, 0.9, 1.2]].map(([q, w, e, f]) => { const [x, z] = X(q, w); return [x - e, y + .8, z - f, x + e, y + 2, z + f]; });
     const pin = Array.from({ length: 13 }, (_, i) => px(430 + i * 17.8)).flatMap(x => [[x - .35, y + .8, d - 1.6, x + .35, y + 1, d + 0.4], [x - .35, ct, d + .2, x + .35, y + 1, d + .45]]);
     const di = (q, w, col) => { const [x, z] = X(q, w), o = axial(x - 3.4, x + 3.4, z, y + 0.8, 0.85, std(col, 0.3)); return o; };
@@ -286,8 +287,8 @@ export function build(images, lcd) {
   add(28, group(plate(poly(cShape), cy, 1.2, [pcb(conArt(28)), pcb(conArt(82, true)), M.board], { holes: [...CH.slice(0, -1).map(([x, z]) => disc(x, z, 1.3)), rrect(77.4, -38.4, 85.2, -33.6, 2.3)], uv: C }),
     box(-95, ct, -19.6, -84.5, 17.8, 27.4, std("#2c2c2d", 0.5)), box(-94, ct, -22, -84, 15.6, 30, M.black), boxes(pins, M.gold), busHoles,
     slot(-11.15), slot(-54.45), underside(),
-    boxes(wave, M.tin), box(77.3, ct, -10.6, 80, ct + 2, 20.4, M.white), box(80, ct, -10, 95, ct + 2, 20, M.black),                 // RS-232C unit under the black sheet
-    ...MEM.map(([n, m, x, z]) => sop(n, m, x, z, ct)), supply, axial(px(690), px(590), pz(885), ct, 1.3, M.wireK), axial(px(335), px(258), pz(785), ct, 1.1, M.wireK), axial(px(335), px(258), pz(807), ct, 1.1, M.wireK),
+    boxes(wave, M.tin), box(77.3, ct, -10.6, 80, ct + 2, 20.4, M.white), box(80, ct, -10, 95, ct + 2, 20, M.black),                 // RS-232C unit BX7269W (IC1) under the black sheet
+    ...MEM.map(([t, x, z]) => sop(t, x, z, ct)), supply, axial(px(690), px(590), pz(885), ct, 1.3, M.wireK), axial(px(335), px(258), pz(785), ct, 1.1, M.wireK), axial(px(335), px(258), pz(807), ct, 1.1, M.wireK),
     lead([[px(262), ct + .3, pz(728)], [px(275), ct + 2.6, pz(765)], [px(345), ct + 3.4, pz(832)], [px(420), ct + 3.4, pz(860)], [px(560), ct + 3.4, pz(866)], [px(690), ct + .4, pz(880)]], 0.6, M.wireR),
     lead([[px(240), ct + .3, pz(372)], [px(272), ct + 1.4, pz(395)], [px(268), ct + 1.4, pz(560)], [px(262), ct + 1.4, pz(735)], [px(242), ct + 1.4, pz(752)], [px(242), ct + 1.4, pz(700)], [px(264), ct + 2, pz(520)], [px(268), ct + 2, pz(420)], [px(244), ct + .4, pz(385)]], 0.55, M.wireK),
     boxes([755, 1040].flatMap(q => Array.from({ length: 10 }, (_, i) => [0, 1].map(e => { const x = px(q + 4 + i * 18 + e * 7), z = pz(823 + e * 15); return [x - .45, ct, z - .55, x + .45, ct + 1.3, z + .55]; })).flat()), M.tin),
@@ -320,7 +321,7 @@ export function build(images, lcd) {
   [[-82, -38], [-35, 9]].forEach(([a, b], i) => add(19, group(box(a, 13.7, 34.5, b, 14.3, 41, M.steel), box(a, 9.2, 40.5, b, 14.3, 41, M.steel), box(a, 9.2, 37, b, 9.7, 41, M.steel)), [-6, -58, 26], [0.2, 0.56], { quiet: i > 0, at: [a, 11, 41] }));
   const tail = { x0: flexX(1235), x1: flexX(873), f0: -82, f1: 8.6, yTop: 18.2, zTop: flexZ(605), yBot: 11.7, zBot: 39, top: parts.find(p => p.no === "16"), bot: parts.find(p => p.no === "18") };
 
-  /* system bus parts (30, 31, 61, 67, 68), RS-232C cover (32) */
+  /* system bus parts (30, 31, 61, 67), RS-232C cover (32) */
   const chrome = std("#4b4644", 0.16, 0.85);
   const ring = group(boxes([[-97.3, 8.2, -25.2, -93.6, 9.6, 33.4], [-97.3, 19.1, -25.2, -93.6, 20.4, 33.4], [-97.3, 9.6, -25.2, -93.6, 19.1, -23], [-97.3, 9.6, 31.2, -93.6, 19.1, 33.4]], chrome), boxes([[-94.8, 11.5, 32, -89, 12.7, 34.6], [-94.8, 11.5, -27, -89, 12.7, -24.6]], M.grey));
   add(30, ring, [-34, -58, 0], [0.18, 0.56], { at: [-97, 18, 29] });
@@ -329,7 +330,6 @@ export function build(images, lcd) {
   add(32, group(box(96.4, 2.8, -7.8, 98, 9.2, 24.4, M.band), boxes([[93.8, 4, -6, 96.6, 5, -3], [93.8, 4, 19.4, 96.6, 5, 22.4]], M.band)), [40, -112, 0], [0.02, 0.3], { at: [97, 9, 20] });
   add(61, box(-95, 17.88, -19.4, -91.4, 17.98, 7, std("#d79a12", 0.25, 0, { transparent: true, opacity: 0.8 })), [-8, -44, 0], [0.24, 0.62], { at: [-93, 18, -18] });
   add(67, boxes([[-84.8, 15.5, -24, -83, 17.4, -22], [-84.8, 15.5, 26, -83, 17.4, 28]], M.rubber), [-8, -47, 0], [0.24, 0.62], { at: [-84, 17, -24] });
-  add(68, plate(poly([[-95, -22], [-83, -22], [-83, -2], [-78, -2], [-78, 5], [-83, 5], [-83, 24], [-95, 24]]), 18.05, 0.08, M.clearSheet), [-22, -36, 0], [0.24, 0.62], { at: [-95, 18, -22] });
 
   /* ---------------------------------------------------------------- shields and sheets (33, 63-66, 62) */
   add(33, group(plate(poly([[-92, -40], [92, -40], [92, -24], [80, -24], [76, -32], [56, -32], [52, -35], [-20, -35], [-24, -33], [-34, -33], [-38, -35], [-78, -35], [-78, 30], [-56, 30], [-56, 38], [-92, 38]]), 9.3, 0.5, M.foil, { holes: [disc(-86, 33.5, 1.4), disc(-86, -36.5, 1.4), disc(88, -36.5, 1.4)] }), boxes([[-92.3, 5, -30, -91.8, 9.8, 36], [-60, 5.6, -40.2, 50, 9.8, -39.8]], M.foil)), [0, -84, 0], [0.18, 0.54], { at: [92, 9, -40] });

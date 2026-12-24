@@ -1,4 +1,4 @@
-// The numbered parts of the PC-1600 Service Manual, section 12 "Parts list & guide" (printed pages 57 and 58).
+// The numbered parts of the PC-1600 Service Manual, 2nd edition (July 1986), section 12 "Parts list & guide" (printed pages 57 and 58).
 // [number, name as in the manual, part code, what it is, how the shape was made]
 // Shape basis:  M = measured (board drawing, faceplate or the stated case size)
 //               P = after photos of a real machine
@@ -29,8 +29,8 @@ const raw = [
   [23, "Jumper wire", "QCNW-1001ECZZ", "Two clear flat cables across the battery bay, from one side of the connector board to the other.", "P"],
   [25, "Protect cap", "PCAPH1001ECZZ", "Closes the SIO socket.", "P"],
   [26, "Connector cabinet", "GCABC1008ECZZ", "The small panel around the SIO and ANALOG IN sockets.", "P"],
-  [27, "Insulator sheet A", "PZETL1015ECZZ", "Black sheet over the RS-232C circuit.", "P"],
-  [28, "Connector PWB unit", "DUNTK1071ECZZ", "The big board around the batteries: system bus, both module slots, RS-232C, SIO, analog input and a small yellow board that is probably the power supply. Underneath: the coils, the RS-232C connector and the connectors of both slots. Its five chips are two 8 KB RAMs and three 32 KB ROMs. The manual still shows them on a separate memory board, part 24, which this machine does not have.", "P"],
+  [27, "Insulator sheet A", "PZETL1015ECZZ", "Black sheet over the RS-232C circuit BX7269W.", "P"],
+  [28, "Connector PWB unit", "DUNTK1071ECZA (USA, Germany), DUNTK1071ECZZ (other countries)", "The big board around the batteries: system bus, both module slots, RS-232C, SIO, analog input and the power supply 50347C, a small yellow board. Its five chips are two 8 KB RAMs and three 32 KB ROMs. The empty place next to them is for the kanji ROM of the Japanese PC-1600K. Underneath: the coils, the RS-232C connector and the connectors of both slots.", "P"],
   [29, "Screw (2 × 5)", "XUBSD20P05000", "Holds the connector board and the connector frame.", "D"],
   [30, "Connector frame", "GWAKP1041CCZZ", "Frame around the 60-pin system bus connector.", "P"],
   [31, "Connector cover", "GFTAA1267CCZZ", "Closes the system bus on the left side.", "P"],
@@ -47,15 +47,15 @@ const raw = [
   [42, "Battery cover", "GFTAB1004ECZZ", "Slides off to the front.", "P"],
   [43, "Insulator sheet B", "PZETL1016ECZZ", "Between key board and flexible board.", "D"],
   [44, "Tape", "PTPEH1013ECZZ", "Fixes the contact end of the soft key strip.", "D"],
-  [45, "Analog in cap", "PCAPH1003ECZZ", "Closes the ANALOG IN jack.", "P"],
+  [45, "ANALOG in cap", "PCAPH1003ECZZ", "Closes the ANALOG IN jack.", "P"],
   [46, "Key top (ON key)", "JKNBZ1493CCZA", "Sold in sets of 30.", "M"],
   [47, "Key top (OFF key)", "JKNBZ1493CCZB", "Sold in sets of 30.", "M"],
   [48, "Key top (SHIFT key)", "JKNBZ1493CCSA", "The second SHIFT key, next to BS. Sold in sets of 30.", "M"],
   [49, "Key top (BS key)", "JKNBZ1493CCSB", "Sold in sets of 30.", "M"],
   [50, "Key top (CL key)", "JKNBZ1603CCSA", "Sold in sets of 20.", "M"],
-  [51, "Key top (Numeric and Arithmetic operation keys)", "JKNBZ1603CCSB", "The number block, with MODE and the cursor keys.", "M"],
+  [51, "Key top (Numeric and Arithmetic operation)", "JKNBZ1603CCSB", "The number block, with MODE and the cursor keys.", "M"],
   [52, "Key top (ENTER key)", "JKNBZ1732CCZA", "Sold in sets of 10.", "M"],
-  [53, "Key top (↓ ↑ key)", "JKNBZ1492CCZE", "Sold in sets of 20.", "M"],
+  [53, "Key top (↑ ↓ key)", "JKNBZ1492CCZE", "Sold in sets of 20.", "M"],
   [54, "Key top (SPACE key)", "JKNBZ1732CCSA", "Sold in sets of 10.", "M"],
   [55, "Key top (RCL key)", "JKNBZ1492CCZA", "Sold in sets of 20.", "M"],
   [56, "Key top (reserve key)", "JKNBZ1492CCZD", "The double arrow that switches the reserve group. Sold in sets of 20.", "M"],
@@ -63,14 +63,13 @@ const raw = [
   [58, "Key top (SHIFT key)", "JKNBZ1492CCSB", "Sold in sets of 20.", "M"],
   [59, "Key top (CTRL key)", "JKNBZ1492CCSA", "New on the PC-1600: the PC-1500 has no CTRL key.", "M"],
   [60, "Key top (Alphabetic keys)", "JKNBZ1731CCSA", "The letters and the two brackets.", "M"],
-  [61, "Battery insulator sheet", "PZETL1012ECZZ", "The yellow tape on the system bus connector.", "P"],
+  [61, "Sheet B", "PZETL1296CCZZ", "The yellow tape on the system bus connector.", "P"],
   [62, "Sheet", "PSHEZ1015ECZZ", "Drawn twice: at the openings in the floor and in the battery bay.", "P"],
   [63, "Shield plate B", "PSLDC1013ECZZ", "Shielding foil along the rear of the bottom cabinet.", "D"],
   [64, "Insulator sheet", "PZETL1018ECZZ", "Between the shield and the connector board.", "D"],
   [65, "Shield plate A", "PSLDC1012ECZZ", "The shielding foil over the battery bay. A post of the bottom cabinet comes up through its oval hole.", "P"],
   [66, "Insulator sheet", "PZETL1019ECZZ", "Small sheet at the right end of the bottom cabinet.", "D"],
   [67, "Cushion rubber", "PCUSG1002ECZZ", "Drawn on the system bus connector.", "I"],
-  [68, "Sheet B", "PZETL1296CCZZ", "Lies at the system bus connector.", "I"],
   ["AA", "Battery, 4 × AA", "", "Not in the parts list. The display goes dark when they leave.", "M"],
   ["RAM", "CE-1600M module", "", "An accessory: 32 KB RAM with its own backup battery. It sits in one of the two slots.", "D"],
 ];
