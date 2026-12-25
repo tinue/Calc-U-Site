@@ -6,6 +6,7 @@ emulators. Served by GitHub Pages straight from `main` (root).
 - `/` — landing page
 - `/59/` — Calc-U-59 (TI-59, TI-58, TI-58C): `59/.seo/README.md`
 - `/1600/` — Calc-U-1600 (Sharp PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360): `1600/.site/build.js`
+- `/museum/` — only a redirect to [museum.calc-u.org](https://museum.calc-u.org), which the repository tinue/Sharp-Family publishes itself
 
 Each folder publishes one release of its product from the source
 repository [tinue/Calc-U](https://github.com/tinue/Calc-U), pinned in

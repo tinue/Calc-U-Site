@@ -8,6 +8,7 @@ The website for the Calc-U emulators, served by GitHub Pages from `main`
 | `/` (root files) | Landing page, `404.html`, `robots.txt`, `CNAME`, `style.css` | — |
 | `59/` | Calc-U-59 (TI-59 emulator) | `site-59`, `site-59-design` |
 | `1600/` | Calc-U-1600 (Sharp PC-1500 / 1500A / 1600, PC-1403H / 1403 / 1401 / 1402 / 1360) | `site-1600`, `site-1600-design` |
+| `museum/` | Only a redirect to museum.calc-u.org; the museum is built and published by tinue/Sharp-Family (`museum/`) | — |
 | `.help/` | The renderer of the help asset, shared by the site folders | `.help/README.md` |
 
 Invoke the site's skill before working in its folder.
