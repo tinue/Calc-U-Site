@@ -1,18 +1,18 @@
 {
   "product": "Calc-U-1600",
-  "release": "calc-u-1600-v1.1.0",
+  "release": "calc-u-1600-v1.2.0",
   "help": {
-    "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1600-v1.1.0/Calc-U-1600-help.zip",
-    "sha256": "11c91ed320210e41e538017b1203609d3446ec69eb5ca1fc2fe7fe892e2eb6a4",
-    "version": "1.1.0"
+    "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1600-v1.2.0/Calc-U-1600-help.zip",
+    "sha256": "ea59c96487198486ec15c758476f460b7a39d7b8701e1f2e514c74a74bde2db1",
+    "version": "1.2.0"
   },
   "web": {
-    "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1600-v1.1.0/Calc-U-1600-web.zip",
-    "sha256": "147ee1d924d48c637641a25ae43ec143a10a03d99db7b41218499e0ba6e8f120",
-    "version": "1.1.0",
-    "commit": "8426e1000264495a4a1472917ea09f3295d3e35a-dirty"
+    "url": "https://github.com/tinue/Calc-U/releases/download/calc-u-1600-v1.2.0/Calc-U-1600-web.zip",
+    "sha256": "4880243e11e0b620e56b6420ec999ea906b296708f7b9b2bbc127134ed35c5b8",
+    "version": "1.2.0",
+    "commit": "c5ec81d58be1a3597411d3804125fd38f982cbec-dirty"
   },
   "examples": {
-    "tag": "calc-u-1600-v1.1.0"
+    "tag": "calc-u-1600-v1.2.0"
   }
 }

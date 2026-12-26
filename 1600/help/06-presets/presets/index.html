@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -57,8 +57,12 @@ describes them. This part covers what a preset of Calc-U-1600 holds: its
 models and hardware, its programs, its steps, the examples and the
 startup presets. The full list of the product's keys is
 <a href="/1600/help/10-reference/preset-sections/">Preset sections</a>.</p>
-<p>The file name ends with the model: <code>.pc1500</code>, <code>.pc1500a</code>, <code>.pc1600</code>,
-<code>.pc1403h</code>, <code>.pc1403</code>, <code>.pc1401</code>, <code>.pc1402</code> or <code>.pc1360</code>.</p>
+<p>The file name ends with the model:</p>
+<p>&lt;!-- generated: models (tools/gen_models.py) --&gt;</p>
+<p><code>.pc1261</code>, <code>.pc1350</code>, <code>.pc1350j</code>, <code>.pc1360</code>, <code>.pc1401</code>, <code>.pc1402</code>, <code>.pc1403</code>,
+<code>.pc1403h</code>, <code>.pc1421</code>, <code>.pc1460</code>, <code>.pc1475</code>, <code>.pc1500</code>, <code>.pc1500a</code> and
+<code>.pc1600</code>.</p>
+<p>&lt;!-- end generated --&gt;</p>
 <h2 id="the-smallest-preset">The smallest preset</h2>
 <pre class="lcd"><code class="language-yaml">format-version: 2
 model: PC-1500A
@@ -79,11 +83,13 @@ one the preset writes, never the computer's own date format, so a
 program reading it gets the same on every computer.</p>
 <h2 id="adding-hardware">Adding hardware</h2>
 <pre class="lcd"><code class="language-yaml">format-version: 2
-model: PC-1600:new            # PC-1500[:A01|A03|A04] | PC-1500A | PC-1600[:new|old]
+model: PC-1600:new            # a model, and after a colon one of its ROMs
 printer: CE-1600P:new         # CE-150 | CE-1600P[:new|old] (PC-1600)
 slot-1: { name: CE-1600M }    # a bundled or saved module, by name
 </code></pre>
 <ul>
+<li><strong>Models and ROMs</strong> are in <a href="/1600/help/09-product-topics/models/">What differs by model</a>; without a ROM
+the default one runs.</li>
 <li><strong>Names</strong> are Sharp's, with the hyphen, in any case: <code>CE-1600P</code>,
 <code>ce-1600p</code>.</li>
 <li><strong>By name or by file:</strong> <code>slot-1: { name: … }</code> names a module,
@@ -97,11 +103,11 @@ preset; <code>~/</code> is your home folder.</li>
 </ul>
 <p>A floppy disk and a cassette are steps, since they change while the computer
 runs (<a href="#media-steps">below</a>).</p>
-<h3 id="the-pc-14xx-and-the-pc-1360">The PC-14xx and the PC-1360</h3>
+<h3 id="the-sc61860-models">The SC61860 models</h3>
 <pre class="lcd"><code class="language-yaml">format-version: 2
 model: PC-1403H
-printer: CE-126P              # every PC-14xx, PC-1360
-disk-drive: CE-140F           # PC-1403H, PC-1403, PC-1360
+printer: CE-126P              # every SC61860 model
+disk-drive: CE-140F           # those with a disk drive port
 keys:
   - key: y                    # answers MEMORY ALL CLEAR O.K.?
   - floppy: { name: Formatted }
@@ -116,15 +122,16 @@ keys:
 </code></pre>
 <ul>
 <li><strong>Answer the question first.</strong> A preset builds a computer whose memory
-is empty, so the PC-1403H and PC-1403 ask <code>MEMORY ALL CLEAR O.K.?</code> and
-the PC-1360 <code>RAM CARD S1 CLEAR O.K. ?</code>. Press Y in a <code>keys:</code> section
-before the <code>program:</code>. The PC-1401 and PC-1402 ask nothing.</li>
-<li><strong>RAM cards (PC-1360):</strong> <code>slot-1: { name: RAM card 32 KB }</code>, and
-<code>slot-2:</code> for a second one. Without a card the PC-1360 can't run
-anything.</li>
-<li><strong>A folder as a drive:</strong> <code>host-drive: { folder: … }</code> on the PC-1403H,
-PC-1403 and PC-1360.</li>
-<li><strong>Mode keys:</strong> <code>basic</code> and <code>cal</code> on the PC-14xx, <code>mode</code> on the PC-1360.</li>
+is empty, and <a href="/1600/help/09-product-topics/models/#the-sc61860-models">some models</a> ask
+<code>MEMORY ALL CLEAR O.K.?</code> or <code>RAM CARD S1 CLEAR O.K. ?</code>. Press Y in a <code>keys:</code>
+section before the <code>program:</code>. The other models ask nothing.</li>
+<li><strong>RAM cards:</strong> <code>slot-1: { name: RAM card 32 KB }</code>, and
+<code>slot-2:</code> on a model with two slots. A model with no memory of its own can't
+run anything without a card (<a href="/1600/help/09-product-topics/models/#the-sc61860-models">sizes and slots</a>).</li>
+<li><strong>A folder as a drive:</strong> <code>host-drive: { folder: … }</code> on the models
+with a disk drive port.</li>
+<li><strong>Mode keys:</strong> <code>basic</code> and <code>cal</code> on the PC-14xx, <code>mode</code> on the PC-13xx; on the PC-1261 <code>run</code>,
+<code>pro</code> and <code>rsv</code> move the slide switch to that position.</li>
 </ul>
 <h2 id="loading-a-basic-program">Loading a BASIC program</h2>
 <pre class="lcd"><code class="language-yaml">format-version: 2
@@ -140,7 +147,7 @@ keys:
 </code></pre>
 <ul>
 <li>
-<p><strong>On a PC-14xx or PC-1360</strong> a program loads in any mode and replaces
+<p><strong>On an SC61860 model</strong> a program loads in any mode and replaces
 the one in memory; no <code>NEW</code> is needed.</p>
 </li>
 <li>
@@ -153,8 +160,8 @@ as Load Program… does.</p>
 <li>
 <p><code>file:</code> works like <strong>File ▸ Load Program…</strong>
 (<a href="/1600/help/09-product-topics/basic-programs/">Loading a BASIC program</a>) and is fast: the file
-is a <code>.bas</code> listing, a tokenized <code>.bbin</code>, a cassette WAV, or on a
-PC-14xx and PC-1360 a tape image (<code>.tap</code>). What the
+is a <code>.bas</code> listing, a tokenized <code>.bbin</code>, a cassette WAV, or on an
+SC61860 model a tape image (<code>.tap</code>). What the
 file holds decides how it is loaded, as when you drop it on the window.</p>
 </li>
 <li>
@@ -228,7 +235,7 @@ how to start it (again); for an assembly source in the words of its
 </tr>
 <tr>
 <td><code>- saveas: { place: slot-1, as: live, name: My module }</code></td>
-<td>Name &amp; Save the module in slot 1 into your save folder. <code>cassette</code> saves the cassette, <code>floppy</code> and <code>floppy-y</code> a disk; on the PC-1360 <code>slot-1</code> and <code>slot-2</code> save the RAM card</td>
+<td>Name &amp; Save the module in slot 1 into your save folder. <code>cassette</code> saves the cassette, <code>floppy</code> and <code>floppy-y</code> a disk; on the PC-1460 and the PC-13xx it saves the RAM card (<code>slot-2</code> too, on a model with two slots)</td>
 </tr>
 <tr>
 <td><code>- saveas: { place: slot-1, as: template, name: My module }</code></td>
@@ -268,7 +275,11 @@ and <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/exam
 </tr>
 <tr>
 <td><code>- switch: power off</code> / <code>on</code></td>
-<td>Moves the POWER switch of a PC-14xx or PC-1360</td>
+<td>Moves the POWER switch of a PC-14xx or PC-13xx, or switches a PC-1261 off and on</td>
+</tr>
+<tr>
+<td><code>- switch: slide pro</code></td>
+<td>Moves the slide switch of the PC-1261 to <code>off</code>, <code>run</code>, <code>pro</code> or <code>rsv</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -277,8 +288,8 @@ and <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/exam
 <p><strong>Key IDs for <code>key:</code>:</strong> a single letter, digit, or <code>+ - * / = ( ) .</code>;
 <code>enter</code>, <code>space</code>, <code>cl</code>, <code>mode</code>, <code>shift</code>, <code>def</code>, <code>sml</code>, <code>rcl</code>, <code>rsv</code>,
 <code>off</code>, <code>up</code>, <code>down</code>, <code>left</code>, <code>right</code>, <code>f1</code>–<code>f6</code>, and <code>on</code> (or <code>break</code>);
-on the PC-1600 also <code>ctrl</code>, <code>kbii</code> and <code>bs</code>. The PC-14xx and the PC-1360
-have <a href="/1600/help/10-reference/preset-sections/#key-ids-of-the-pc-14xx-and-the-pc-1360">their own IDs</a>.</p>
+on the PC-1600 also <code>ctrl</code>, <code>kbii</code> and <code>bs</code>. The SC61860
+models have <a href="/1600/help/10-reference/preset-sections/#key-ids-of-the-sc61860-models">their own IDs</a>.</p>
 <h2 id="the-examples">The examples</h2>
 <p>The presets Calc-U-1600 comes with are under <strong>File ▸ Examples</strong>, by
 name, in groups. The menu has the examples for the models with the same ROM
@@ -300,16 +311,12 @@ as the one that runs:</p>
 <td>BASIC: Hanoi, the Towers of Hanoi. Plotter, on the CE-1600P: Lissajous, Rectangles in four pens, a globe, a biorhythm chart and a character chart</td>
 </tr>
 <tr>
-<td>PC-1403H, PC-1403</td>
-<td>Printer: a year's calendar and the character set of the CE-126P</td>
+<td>every SC61860 model</td>
+<td>Printer: a year's calendar on the CE-126P</td>
 </tr>
 <tr>
-<td>PC-1401, PC-1402</td>
-<td>Printer: the same two</td>
-</tr>
-<tr>
-<td>PC-1360</td>
-<td>Printer: a year's calendar</td>
+<td>PC-1403H, PC-1403, PC-1401, PC-1402</td>
+<td>Printer: also the character set of the CE-126P</td>
 </tr>
 </tbody>
 </table></div>
@@ -345,14 +352,14 @@ handshake (<code>SETCOM &quot;COM1:&quot;,9600,8,N,1,N,N</code>, then <code>OUTS
 <p><img src="/1600/help/images/08-default-pc1600.png" alt="What the PC-1600's startup preset leaves on the LCD" width="1456" height="344" loading="lazy" decoding="async"></p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/06-presets/">← 6 · Presets</a><a class="btn dark" rel="next" href="/1600/help/07-debugger/">7 · Debugger →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

@@ -16,7 +16,7 @@ const HELP = {
   comPorts: `${BASE}/help/09-product-topics/com-ports/`,
   hostDrive: `${BASE}/help/09-product-topics/host-drive/`,
   models: `${BASE}/help/09-product-topics/models/`,
-  ramCards: `${BASE}/help/04-media/media/#ram-cards-pc-1360`,
+  ramCards: `${BASE}/help/04-media/media/#ram-cards`,
   ce126p: `${BASE}/help/05-peripherals-and-paper/peripherals/#the-ce-126p`,
   ce140f: `${BASE}/help/05-peripherals-and-paper/peripherals/#the-ce-140f`,
   debugger: `${BASE}/help/07-debugger/debugger/`,
@@ -31,7 +31,8 @@ const DOWNLOADS = [
   ["Linux aarch64, AppImage", "Calc-U-1600-linux-aarch64.AppImage"],
 ];
 
-// The two families, each model with what its card says. Its picture is
+// The models in three groups (the PC-1500 and PC-1600 family, and the SC61860
+// models as the help names them), each model with what its card says. Its picture is
 // assets/models/<model>.png (.site/pictures/make.js), its link starts it. A
 // third item is one more link: [address, text].
 const FAMILIES = [
@@ -40,18 +41,26 @@ const FAMILIES = [
     ["PC-1500A", "The PC-1500 with 4 KB more memory built in."],
     ["PC-1600", "Four display lines, two memory slots, the CE-1600P plotter and floppy disks.", [`${BASE}/3d/`, "Take the PC-1600 apart in 3D"]],
   ]],
-  ["PC-14xx and PC-1360", [
+  ["PC-14xx", [
     ["PC-1403H", "Scientific calculator and BASIC computer with 32 KB."],
     ["PC-1403", "The same computer with 8 KB."],
     ["PC-1401", "Scientific calculator and BASIC computer with 4 KB."],
     ["PC-1402", "The PC-1401 with 10 KB."],
+    ["PC-1421", "The financial calculator of the series, with 4 KB."],
+    ["PC-1460", "Scientific calculator and BASIC computer, with its programs on a RAM card."],
+    ["PC-1475", "Two display lines and two RAM cards, one of them as a RAM disk if you like."],
+  ]],
+  ["PC-1360, PC-1350 and PC-1261", [
     ["PC-1360", "Four display lines, with its programs on one or two RAM cards."],
+    ["PC-1350", "Four display lines and 4 KB, with a slot for a RAM card."],
+    ["PC-1350J", "The Japanese PC-1350, with katakana."],
+    ["PC-1261", "Two display lines and 10 KB, with a slide switch for the modes."],
   ]],
 ];
 const MODELS = FAMILIES.flatMap(([, models]) => models.map(([name]) => name));
 
 // 560 px wide, in each faceplate's own proportion.
-const MODEL_HEIGHT = { "PC-1500": 246, "PC-1500A": 246, "PC-1600": 249, "PC-1403H": 250, "PC-1403": 250, "PC-1401": 250, "PC-1402": 250, "PC-1360": 226 };
+const MODEL_HEIGHT = { "PC-1500": 246, "PC-1500A": 246, "PC-1600": 249, "PC-1403H": 250, "PC-1403": 250, "PC-1401": 250, "PC-1402": 250, "PC-1421": 250, "PC-1460": 223, "PC-1475": 226, "PC-1360": 226, "PC-1350": 226, "PC-1350J": 226, "PC-1261": 295 };
 
 function modelCard([name, text, more]) {
   return `<div class="panel model">
@@ -75,7 +84,7 @@ function card(chapter, title, text, href, more) {
 function home() {
   return `${head({
     title: "Calc-U-1600 — Sharp PC-1500, PC-1600, PC-1403 and PC-1360 emulator",
-    description: "Calc-U-1600 emulates eight Sharp pocket computers, from the PC-1500 and PC-1600 to the PC-1403H and PC-1360, on macOS, Linux, Windows and in the browser.",
+    description: "Calc-U-1600 emulates fourteen Sharp pocket computers, from the PC-1500 and PC-1600 to the PC-1403H, PC-1475 and PC-1360, on macOS, Linux, Windows and in the browser.",
     path: `${BASE}/`,
   })}
 <body>
@@ -84,7 +93,7 @@ ${header("home")}
 <section class="wrap home-hero">
 <p class="eyebrow">Sharp pocket computer emulator for Mac, Windows, Linux and the browser</p>
 <h1 class="title">Calc-U <em>1600</em></h1>
-<p class="lede">Calc-U-1600 emulates eight Sharp pocket computers: the <strong>PC-1500, PC-1500A and PC-1600</strong>, and the <strong>PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360</strong>, together with their memory modules and RAM cards, plotters, printers, cassettes and floppy drives. It runs on macOS, Linux and Windows, and in your browser.</p>
+<p class="lede">Calc-U-1600 emulates fourteen Sharp pocket computers: the <strong>PC-1500, PC-1500A and PC-1600</strong>, and the <strong>PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261</strong>, together with their memory modules and RAM cards, plotters, printers, cassettes and floppy drives. It runs on macOS, Linux and Windows, and in your browser.</p>
 <div class="home-actions">
 <a class="btn primary" href="${BASE}/play/">Play in browser <span class="arrow">→</span></a>
 <a class="btn dark" href="${HELP.contents}">Read the help</a>
@@ -97,7 +106,7 @@ ${header("home")}
 </section>
 
 <div class="wrap" style="padding-top: 8px">
-<h2 class="h2" id="models">The eight models</h2>
+<h2 class="h2" id="models">The fourteen models</h2>
 ${FAMILIES.map(([family, models]) => `<h3 class="h3">${family}</h3>
 <div class="grid-3">
 ${models.map(modelCard).join("\n")}
@@ -106,7 +115,7 @@ ${models.map(modelCard).join("\n")}
 <h2 class="h2">Where to start</h2>
 <div class="grid-3">
 ${card(2, "Getting started", "The faceplate, the keyboard, Copy Screen and Paste Text, the control bar and the menus.", HELP.started, "First steps")}
-${card(4, "Modules and disks", "The slot pickers, from the CE-151 to the superRAM r4, the PC-1360's RAM cards, and floppy disks.", HELP.media, "Memory and media")}
+${card(4, "Modules and disks", "The slot pickers, from the CE-151 to the superRAM r4, the RAM cards, and floppy disks.", HELP.media, "Memory and media")}
 ${card(9, "BASIC programs", "Load a BASIC listing, a tokenized program or a cassette WAV into the computer, and the cassette's CLOAD and CSAVE.", HELP.basic, "Load a program")}
 </div>
 
@@ -114,12 +123,12 @@ ${card(9, "BASIC programs", "Load a BASIC listing, a tokenized program or a cass
 <div class="grid-2" style="align-items: start">
 <div class="panel prose">
 <ul style="margin: 0; padding-left: 20px">
-<li>Eight models of two families, switched from the control bar (<a href="${HELP.models}">what differs by model</a>).</li>
-<li><strong>Memory modules</strong> in the PC-1500's slot or the PC-1600's two (<a href="${HELP.media}">modules and disks</a>), and <strong>RAM cards</strong> in the PC-1360 (<a href="${HELP.ramCards}">RAM cards</a>).</li>
+<li>Fourteen models of two families, switched from the control bar (<a href="${HELP.models}">what differs by model</a>).</li>
+<li><strong>Memory modules</strong> in the PC-1500's slot or the PC-1600's two (<a href="${HELP.media}">modules and disks</a>), and <strong>RAM cards</strong> in the PC-1360, PC-1350, PC-1460 and PC-1475 (<a href="${HELP.ramCards}">RAM cards</a>).</li>
 <li>The <strong>CE-150 and CE-1600P plotters</strong> with their cassette interfaces, and the <strong>CE-1600F floppy drive</strong> (<a href="${HELP.peripherals}">peripherals</a>).</li>
-<li>The <strong>CE-126P printer</strong> of the PC-14xx and PC-1360, with its cassette interface (<a href="${HELP.ce126p}">CE-126P</a>), and the <strong>CE-140F floppy drive</strong> of the PC-1403H, PC-1403 and PC-1360 (<a href="${HELP.ce140f}">CE-140F</a>).</li>
+<li>The <strong>CE-126P printer</strong> of every model from the PC-1403H to the PC-1261, with its cassette interface (<a href="${HELP.ce126p}">CE-126P</a>), and the <strong>CE-140F floppy drive</strong> of the PC-1403H, PC-1403, PC-1460, PC-1475 and PC-1360 (<a href="${HELP.ce140f}">CE-140F</a>).</li>
 <li>The <strong>CE-158</strong> and the PC-1600's own RS-232C port, connected to your computer (<a href="${HELP.comPorts}">COM ports</a>).</li>
-<li>A folder on your computer as a drive: <code>S3:</code> on the PC-1600, <code>X:</code> on the PC-1403H, PC-1403 and PC-1360 (<a href="${HELP.hostDrive}">host drive</a>).</li>
+<li>A folder on your computer as a drive: <code>S3:</code> on the PC-1600, <code>X:</code> on the PC-1403H, PC-1403, PC-1460, PC-1475 and PC-1360 (<a href="${HELP.hostDrive}">host drive</a>).</li>
 <li>A debugger in VS Code for BASIC and machine code (<a href="${HELP.debugger}">debugger</a>).</li>
 </ul>
 </div>
@@ -129,8 +138,8 @@ ${card(9, "BASIC programs", "Load a BASIC listing, a tokenized program or a cass
 <div class="panel release" id="download">
 <img src="${BASE}/assets/icon.png" alt="" width="72" height="72">
 <div>
-<h3 class="h3" style="margin: 0 0 4px">Version 1.1.0</h3>
-<p style="margin: 0; font-size: 14px; color: var(--fg-2)">New: the PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360, a model picker that groups the models, and a Settings window. Free downloads from <a href="${RELEASE}">GitHub</a>. In the browser it runs <a href="${BASE}/play/">without installing</a>, and installs as an app from <a href="${BASE}/calc/app/">calc-u.org/1600/calc/app/</a> (<a href="${HELP.browser}">what the browser version has</a>). Calc-U-1600 is free software; the source code is on <a href="${SOURCE}">GitHub</a>.</p>
+<h3 class="h3" style="margin: 0 0 4px">Version 1.2.0</h3>
+<p style="margin: 0; font-size: 14px; color: var(--fg-2)">New: the PC-1350, PC-1350J, PC-1460, PC-1475, PC-1421 and PC-1261, a second ROM version of the PC-1360, and smaller downloads. Free downloads from <a href="${RELEASE}">GitHub</a>. In the browser it runs <a href="${BASE}/play/">without installing</a>, and installs as an app from <a href="${BASE}/calc/app/">calc-u.org/1600/calc/app/</a> (<a href="${HELP.browser}">what the browser version has</a>). Calc-U-1600 is free software; the source code is on <a href="${SOURCE}">GitHub</a>.</p>
 <ul class="downloads">
 ${DOWNLOADS.map(([label, file]) => `<li><a href="${ASSET(file)}">${label}</a></li>`).join("\n")}
 </ul>
@@ -149,7 +158,7 @@ ${footer("calc-u.org/1600")}
 function play() {
   return `${head({
     title: "Calc-U-1600 online — Sharp pocket computers in your browser",
-    description: "Run a Sharp PC-1500, PC-1600, PC-1403H, PC-1360 and four more in your browser: the Calc-U-1600 emulator in WebAssembly. Nothing to install.",
+    description: "Run a Sharp PC-1500, PC-1600, PC-1403H, PC-1360 and ten more in your browser: the Calc-U-1600 emulator in WebAssembly. Nothing to install.",
     path: `${BASE}/play/`,
     extra: `<link rel="stylesheet" href="${BASE}/calc/calc.css">\n`,
   })}
@@ -159,7 +168,7 @@ ${header("play")}
 <div id="calc" class="play-holder" style="height: min(calc(100vh - 140px), 980px); min-height: 520px"></div>
 <div class="play-below prose">
 <h1 class="title" style="font-size: clamp(28px, 6vw, 38px)">Calc-U-1600 online</h1>
-<p>Above is the Calc-U-1600 emulator, compiled to WebAssembly and running in your browser. The model picker at the left of the control bar switches between the eight models: a click on an entry starts it, and its <strong>›</strong> shows the other models with the same ROM. The rest of the bar plugs in the modules, printers and floppy drives of the running model. <strong>File ▸ Examples</strong> opens the bundled programs for the running model, <strong>File ▸ Load Preset…</strong> your own. Files are read in your browser and never leave your machine.</p>
+<p>Above is the Calc-U-1600 emulator, compiled to WebAssembly and running in your browser. The model picker at the left of the control bar switches between the fourteen models: a click on an entry starts it, and its <strong>›</strong> shows the other models with the same ROM. The rest of the bar plugs in the modules, printers and floppy drives of the running model. <strong>File ▸ Examples</strong> opens the bundled programs for the running model, <strong>File ▸ Load Preset…</strong> your own. Files are read in your browser and never leave your machine.</p>
 <p>Your saved modules, RAM cards, disks and cassettes stay in your browser from one visit to the next (<strong>File ▸ Saved Media…</strong>). What the browser version has and has not, compared with the desktop program, is in <a href="${HELP.browser}">The browser version</a>.</p>
 <p>Prefer it without the page around it? <a href="${BASE}/calc/app/">Open the standalone app</a>: the same emulator alone, installable as an app that runs offline. For the desktop program, see <a href="${BASE}/#download">the downloads</a>.</p>
 </div>

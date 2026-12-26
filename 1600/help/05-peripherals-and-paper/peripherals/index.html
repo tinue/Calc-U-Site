@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -82,12 +82,12 @@ CE-140F floppy drive.</p>
 </tr>
 <tr>
 <td>CE-126P</td>
-<td>PC-14xx, PC-1360</td>
+<td>every SC61860 model</td>
 <td>Printer, 24 characters a line, with a cassette interface</td>
 </tr>
 <tr>
 <td>CE-140F</td>
-<td>PC-1403H, PC-1403, PC-1360</td>
+<td><a href="/1600/help/09-product-topics/models/#the-sc61860-models">SC61860 models with a disk drive port</a></td>
 <td>Floppy drive, with the drives X: and Y:</td>
 </tr>
 </tbody>
@@ -175,7 +175,7 @@ switches it back.</li>
 <p>Known gap: on the PC-1600, <code>SETDEV KI</code> with <code>INPUT</code> doesn't work yet;
 <code>RINKEY$</code> does.</p>
 <h2 id="the-ce-126p">The CE-126P</h2>
-<p>The CE-126P is the printer of the PC-14xx and the PC-1360. Its button
+<p>The CE-126P is the printer of the SC61860 models. Its button
 is at the left of the paper panel's header, on most systems a printer icon
 with a dot that is red while the printer is plugged in; <strong>Machine ▸
 Peripherals ▸ CE-126P</strong> plugs it in and out too. It goes in and out while the computer runs, and it works
@@ -183,7 +183,7 @@ beside the CE-140F and the host drive.</p>
 <p><img src="/1600/help/images/05-ce126p-paper.png" alt="The paper panel with the CE-126P plugged in and a printed calendar" width="938" height="1166" loading="lazy" decoding="async"></p>
 <ul>
 <li><strong>Printing:</strong> <code>LPRINT</code> and <code>LLIST</code> print, and with a CE-140F or a host
-drive <code>LFILES</code>. <code>PRINT</code> never does. On the PC-1401 and PC-1402, <code>LPRINT</code>
+drive <code>LFILES</code>. <code>PRINT</code> never does. On the PC-1401, PC-1402, PC-1421 and PC-1261, <code>LPRINT</code>
 works only in a program: typed directly it is ERROR 1.</li>
 <li><strong>Without the printer</strong> these commands do nothing, and no error shows.</li>
 <li><strong>FEED</strong>, below the paper, moves the paper on by a line.</li>
@@ -195,11 +195,12 @@ cassette controls appear in the control bar
 (<a href="/1600/help/09-product-topics/basic-programs/#the-cassette-cload-and-csave">The cassette</a>).
 Unplugging the printer takes the cassette out.</li>
 </ul>
-<p><strong>File ▸ Examples ▸ Printer</strong> has a year's calendar and, except on the
-PC-1360, the printer's character set.</p>
+<p><strong>File ▸ Examples ▸ Printer</strong> has a year's calendar and, on the PC-1403H,
+PC-1403, PC-1401 and PC-1402, the printer's character set.</p>
 <h2 id="the-ce-140f">The CE-140F</h2>
-<p>The CE-140F is the floppy drive of the PC-1403H, the PC-1403 and the
-PC-1360; the PC-1401 and PC-1402 have no lines for it. The button
+<p>The CE-140F is the floppy drive of the
+<a href="/1600/help/09-product-topics/models/#the-sc61860-models">SC61860 models with a disk drive port</a>; the others
+have no lines for it. The button
 <strong>CE-140F</strong> in the control bar plugs it in while the computer runs, and the
 disk controls <strong>X:</strong> and <strong>Y:</strong> appear
 (<a href="/1600/help/04-media/media/#the-floppy-disks-of-the-ce-140f">The floppy disks of the CE-140F</a>).
@@ -250,14 +251,14 @@ ERROR 8, whatever went wrong: no disk, an unformatted one, a missing file.
 write-protect tab is not emulated.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/05-peripherals-and-paper/">← 5 · Peripherals and paper</a><a class="btn dark" rel="next" href="/1600/help/06-presets/">6 · Presets →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

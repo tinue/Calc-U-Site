@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -55,8 +55,8 @@
 below), or a machine-code file on
 a cassette WAV (see <a href="/1600/help/09-product-topics/basic-programs/#fast-loading-a-cassette-wav">BASIC programs</a>),
 and writes it into the calculator's memory. It runs the code only where
-the file's header names where to start. The PC-14xx and the PC-1360 have
-<a href="#on-the-pc-14xx-and-the-pc-1360">their own section</a>. On a
+the file's header names where to start. The SC61860 models have
+<a href="#on-the-sc61860-models">their own section</a>. On a
 PC-1600 the calculator's MODE and the program area <code>TITLE</code> selects decide
 where it goes and which CPU it is for; Calc-U-1600 never changes them. What
 happens next depends on the file:</p>
@@ -133,7 +133,7 @@ VS Code can attach to Calc-U-1600 and debug the program. It can build, load
 and start the program; stop at breakpoints in your <code>.asm</code> source; step
 through it; and show registers and memory. It also works for ROM code. See
 <a href="/1600/help/07-debugger/debugger/">Debugger</a>.</p>
-<h2 id="on-the-pc-14xx-and-the-pc-1360">On the PC-14xx and the PC-1360</h2>
+<h2 id="on-the-sc61860-models">On the SC61860 models</h2>
 <p><strong>File ▸ Load Program…</strong> takes these files with SC61860 code:</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
@@ -184,7 +184,7 @@ through it; and show registers and memory. It also works for ROM code. See
 <td>&amp;E000–&amp;FFFF</td>
 </tr>
 <tr>
-<td>PC-1401</td>
+<td>PC-1401, PC-1421</td>
 <td>&amp;3800–&amp;47FF</td>
 </tr>
 <tr>
@@ -192,8 +192,20 @@ through it; and show registers and memory. It also works for ROM code. See
 <td>&amp;2000–&amp;47FF</td>
 </tr>
 <tr>
-<td>PC-1360</td>
+<td>PC-1460</td>
+<td>the RAM card, up to &amp;FFFF</td>
+</tr>
+<tr>
+<td>PC-1360, PC-1475</td>
 <td>the RAM cards, up to &amp;FFFF</td>
+</tr>
+<tr>
+<td>PC-1350, PC-1350J</td>
+<td>&amp;6000–&amp;6FFF, and the RAM card below it: from &amp;4000 (8 KB) or &amp;2000 (16 KB)</td>
+</tr>
+<tr>
+<td>PC-1261</td>
+<td>&amp;4000–&amp;67FF</td>
 </tr>
 </tbody>
 </table></div>
@@ -205,20 +217,21 @@ right after the code.</li>
 <li>In PRO mode, type <code>NEW</code>. This erases the BASIC program.</li>
 <li>In RUN mode, type <code>CALL &amp;8030</code>.</li>
 </ol>
-<p>On the PC-1401 and PC-1402 the <code>POKE</code> goes to &amp;46E1. Type the two
+<p>On the PC-1401, PC-1402 and PC-1421 the <code>POKE</code> goes to &amp;46E1, on the PC-1350 and PC-1350J
+to &amp;6F01, on the PC-1261 to &amp;66E1. Type the two
 statements one by one: joined with <code>:</code> they are ERROR 1.</p>
 <p>Code with a start address is started for you with its <code>CALL</code>. That needs
 RUN mode, so press <strong>BASIC</strong> first on a PC-14xx in CAL mode.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/basic-programs/">← 9 · BASIC programs and the cassette</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/com-ports/">9 · COM ports →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

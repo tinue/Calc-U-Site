@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Introduction — Calc-U-1600 help</title>
-<meta name="description" content="Calc-U-1600 emulates eight Sharp pocket computers of two families: the PC-1500, the PC-1500A and the PC-1600, with their memory modules, the CE-150 and…">
+<meta name="description" content="Calc-U-1600 emulates Sharp pocket computers of two families: the PC-1500, the PC-1500A and the PC-1600, with their memory modules, the CE-150 and CE-1600P…">
 <link rel="canonical" href="https://calc-u.org/1600/help/01-introduction/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc-U-1600">
 <meta property="og:url" content="https://calc-u.org/1600/help/01-introduction/">
 <meta property="og:title" content="Introduction — Calc-U-1600 help">
-<meta property="og:description" content="Calc-U-1600 emulates eight Sharp pocket computers of two families: the PC-1500, the PC-1500A and the PC-1600, with their memory modules, the CE-150 and…">
+<meta property="og:description" content="Calc-U-1600 emulates Sharp pocket computers of two families: the PC-1500, the PC-1500A and the PC-1600, with their memory modules, the CE-150 and CE-1600P…">
 <meta property="og:image" content="https://calc-u.org/1600/assets/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="/1600/assets/icon.png">
@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class="open"><a class="help-chapter" href="/1600/help/01-introduction/" aria-current="page"><span class="k org">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -51,19 +51,25 @@
 <p class="help-crumb"><a href="/1600/">Calc-U-1600</a> <span aria-hidden="true">›</span> <a href="/1600/help/">Help</a> <span aria-hidden="true">›</span> 1 Introduction</p>
 <p class="eyebrow">Chapter 1 · Introduction</p>
 <h1 id="introduction">Introduction</h1>
-<p>Calc-U-1600 emulates eight Sharp pocket computers of two families:</p>
+<p>Calc-U-1600 emulates Sharp pocket computers of two families:</p>
 <ul>
 <li>the <strong>PC-1500</strong>, the <strong>PC-1500A</strong> and the <strong>PC-1600</strong>, with their memory
 modules, the CE-150 and CE-1600P plotters with their cassette
 interfaces, the CE-1600F floppy drive and the CE-158 interface;</li>
-<li>the <strong>PC-1403H</strong>, <strong>PC-1403</strong>, <strong>PC-1401</strong>, <strong>PC-1402</strong> and
-<strong>PC-1360</strong>, all built around the SC61860 processor, with the CE-126P
-printer and its cassette interface, the CE-140F floppy drive and the
-PC-1360's RAM cards.</li>
+<li>the <strong>SC61860 models</strong>, named after the processor they are built around, with
+the CE-126P printer and its cassette interface. Some have a port for the
+CE-140F floppy drive, some take RAM cards
+(<a href="/1600/help/09-product-topics/models/#the-sc61860-models">What differs by model</a>).</li>
 </ul>
-<p>This help calls the PC-1403H, PC-1403, PC-1401 and PC-1402 together the
-<strong>PC-14xx</strong>. A folder on your computer can be a drive of the PC-1600, the
-PC-1403H, the PC-1403 and the PC-1360, and the serial ports of the PC-1600
+<p>The SC61860 models are:</p>
+<p>&lt;!-- generated: models (tools/gen_models.py) --&gt;</p>
+<p><strong>PC-1261</strong>, <strong>PC-1350</strong>, <strong>PC-1350J</strong>, <strong>PC-1360</strong>, <strong>PC-1401</strong>, <strong>PC-1402</strong>,
+<strong>PC-1403</strong>, <strong>PC-1403H</strong>, <strong>PC-1421</strong>, <strong>PC-1460</strong> and <strong>PC-1475</strong>.</p>
+<p>&lt;!-- end generated --&gt;</p>
+<p>Where their keys and modes differ, this help calls those with a calculator mode
+the <strong>PC-14xx</strong>, and those with a four-line display the <strong>PC-13xx</strong>; the PC-1261
+is in neither. A folder on your computer can be a drive of the PC-1600 and of
+the SC61860 models with a disk drive port. The serial ports of the PC-1600
 and the CE-158 connect to your computer.</p>
 <p>Calc-U-1600 runs as a desktop program on macOS, Linux and Windows, and in
 the browser (<a href="/1600/help/02-getting-started/getting-started/#the-browser-version">The browser version</a>).
@@ -96,19 +102,15 @@ plus the CE-158's printer output while a CE-158 is plugged in.</li>
     C158 --&gt; Host[&quot;Your computer&lt;br/&gt;(serial port file)&quot;]
     COM --&gt; Host
 </pre>
-<p>And the PC-14xx and the PC-1360:</p>
+<p>And the SC61860 models, by what they have a place for:</p>
 <pre class="mermaid">flowchart LR
-    App[&quot;Calc-U-1600&quot;] --&gt; P01[&quot;PC-1401 / PC-1402&quot;]
-    App --&gt; P03[&quot;PC-1403H / PC-1403&quot;]
-    App --&gt; P60[&quot;PC-1360&quot;]
-    P60 --&gt; Cards[&quot;Slot 1 / Slot 2&lt;br/&gt;(RAM cards, 2 to 32 KB)&quot;]
-    P01 --&gt; C126[&quot;CE-126P printer&lt;br/&gt;with cassette interface&quot;]
-    P03 --&gt; C126
-    P60 --&gt; C126
-    P03 --&gt; C140[&quot;CE-140F floppy drive&lt;br/&gt;(X: and Y:)&quot;]
-    P60 --&gt; C140
-    P03 --&gt; HD[&quot;Host drive&lt;br/&gt;(a folder on your computer)&quot;]
-    P60 --&gt; HD
+    App[&quot;Calc-U-1600&quot;] --&gt; All[&quot;Every SC61860 model&quot;]
+    App --&gt; Port[&quot;Models with a&lt;br/&gt;disk drive port&quot;]
+    App --&gt; Cards[&quot;Models with&lt;br/&gt;RAM card slots&quot;]
+    All --&gt; C126[&quot;CE-126P printer&lt;br/&gt;with cassette interface&quot;]
+    Port --&gt; C140[&quot;CE-140F floppy drive&lt;br/&gt;(X: and Y:)&quot;]
+    Port --&gt; Folder[&quot;Drive X: or Y:&lt;br/&gt;(a folder on your computer)&quot;]
+    Cards --&gt; Card[&quot;One or two&lt;br/&gt;RAM cards&quot;]
 </pre>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
@@ -124,14 +126,14 @@ programs, the COM ports, a folder as a drive, and more.</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><span></span><a class="btn dark" rel="next" href="/1600/help/02-getting-started/">2 · Getting started →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

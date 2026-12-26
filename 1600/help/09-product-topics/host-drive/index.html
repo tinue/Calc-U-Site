@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A folder as a drive — Calc-U-1600 help</title>
-<meta name="description" content="File ▸ Host Drive… makes a folder on your computer a drive of the PC-1600, the PC-1403H, the PC-1403 and the PC-1360. The last three have their own section…">
+<meta name="description" content="File ▸ Host Drive… makes a folder on your computer a drive of the PC-1600 and of the SC61860 models with a disk drive port. The SC61860 models have their own…">
 <link rel="canonical" href="https://calc-u.org/1600/help/09-product-topics/host-drive/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc-U-1600">
 <meta property="og:url" content="https://calc-u.org/1600/help/09-product-topics/host-drive/">
 <meta property="og:title" content="A folder as a drive — Calc-U-1600 help">
-<meta property="og:description" content="File ▸ Host Drive… makes a folder on your computer a drive of the PC-1600, the PC-1403H, the PC-1403 and the PC-1360. The last three have their own section…">
+<meta property="og:description" content="File ▸ Host Drive… makes a folder on your computer a drive of the PC-1600 and of the SC61860 models with a disk drive port. The SC61860 models have their own…">
 <meta property="og:image" content="https://calc-u.org/1600/assets/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="/1600/assets/icon.png">
@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -52,8 +52,8 @@
 <p class="eyebrow">Chapter 9 · Product topics</p>
 <h1 id="a-folder-as-a-drive">A folder as a drive</h1>
 <p><strong>File ▸ Host Drive…</strong> makes a folder on your computer a drive of the
-PC-1600, the PC-1403H, the PC-1403 and the PC-1360. The last three have
-<a href="#on-the-pc-1403h-pc-1403-and-pc-1360">their own section</a>; the rest of this
+PC-1600 and of the <a href="/1600/help/09-product-topics/models/#the-sc61860-models">SC61860 models with a disk drive port</a>.
+The SC61860 models have <a href="#on-the-sc61860-models">their own section</a>; the rest of this
 page is about the PC-1600, where the drive is <code>S3:</code>. It is also <code>Y:</code> when no CE-1600P or CE-1600F is attached.
 BASIC uses it like a RAM-disk drive, and the files are ordinary files in the
 folder, stored byte for byte. The menu item is not in the browser.</p>
@@ -221,7 +221,7 @@ exist is refused before the machine is touched.</li>
 </table></div>
 <p>How the drive is built (driver ROM, I/O protocol, FILE functions) is in
 <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/docs/developer/PC1600-Host-Drive-Internals.md">PC1600-Host-Drive-Internals.md</a>.</p>
-<h2 id="on-the-pc-1403h-pc-1403-and-pc-1360">On the PC-1403H, PC-1403 and PC-1360</h2>
+<h2 id="on-the-sc61860-models">On the SC61860 models</h2>
 <p>Here the folder is a disk of a CE-140F, the floppy drive of these models,
 and BASIC's disk commands work on it. The drive is <code>X:</code>. With a CE-140F
 plugged in as well, the floppy keeps <code>X:</code> and the folder is <code>Y:</code>, so
@@ -244,14 +244,14 @@ the folder: <code>sde convert &lt;file&gt; -d pc1403 host:&lt;folder&gt;:</code>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/com-ports/">← 9 · COM ports</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/keyword-modules/">9 · PC-1500 keyword modules →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

@@ -7,7 +7,8 @@ user-invocable: true
 # Calc-U-1600 website (`1600/`)
 
 The website of Calc-U-1600, the emulator of the Sharp PC-1500, PC-1500A,
-PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360. Its source, developer documentation and **help** are written in
+PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475,
+PC-1360, PC-1350, PC-1350J and PC-1261. Its source, developer documentation and **help** are written in
 the source repository tinue/Calc-U (`../Calc-U`, `products/calc-u-1600/`,
 the shared help parts in `library/help/`); this folder publishes them.
 Visual work: `site-1600-design`. The renderer shared with `/59/`:

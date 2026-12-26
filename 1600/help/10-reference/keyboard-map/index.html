@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -53,8 +53,8 @@
 <h1 id="keyboard-map">Keyboard map</h1>
 <p>How the keys of your computer's keyboard reach the machine's keys. The
 map is the same on the desktop and in the browser. The first tables are for
-the PC-1500, PC-1500A and PC-1600; the PC-14xx and the PC-1360 have
-<a href="#the-pc-14xx-and-the-pc-1360">their own</a>.
+the PC-1500, PC-1500A and PC-1600; the SC61860 models have
+<a href="#the-sc61860-models">their own</a>.
 Typing into the faceplate, Paste Text and a preset's typed text follow
 the same character rules (<a href="/1600/help/02-getting-started/getting-started/">Getting started</a>,
 <a href="/1600/help/02-getting-started/">shared Getting started</a>).
@@ -526,13 +526,14 @@ your keyboard does nothing: press the letter itself instead (<code>R</code> give
 layout, Option-U then U on a US Mac): the product takes part in the system's input
 method and types the composed character.</li>
 </ul>
-<h2 id="the-pc-14xx-and-the-pc-1360">The PC-14xx and the PC-1360</h2>
+<h2 id="the-sc61860-models">The SC61860 models</h2>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
 <th>Key</th>
 <th>PC-14xx</th>
-<th>PC-1360</th>
+<th>PC-13xx</th>
+<th>PC-1261</th>
 </tr>
 </thead>
 <tbody>
@@ -540,9 +541,11 @@ method and types the composed character.</li>
 <td>Return / Enter</td>
 <td><code>ENTER</code></td>
 <td><code>ENTER</code></td>
+<td><code>ENTER</code></td>
 </tr>
 <tr>
 <td>↑ ↓ ← →</td>
+<td><code>▲</code> <code>▼</code> <code>◀</code> <code>▶</code></td>
 <td><code>▲</code> <code>▼</code> <code>◀</code> <code>▶</code></td>
 <td><code>▲</code> <code>▼</code> <code>◀</code> <code>▶</code></td>
 </tr>
@@ -550,64 +553,77 @@ method and types the composed character.</li>
 <td>Backspace</td>
 <td><code>◀</code></td>
 <td><code>◀</code></td>
+<td><code>◀</code></td>
 </tr>
 <tr>
 <td>Tab</td>
 <td><code>BASIC</code></td>
 <td><code>MODE</code></td>
+<td>the slide switch, RUN and PRO in turn; with Shift RSV</td>
 </tr>
 <tr>
 <td>Esc</td>
+<td><code>BRK</code></td>
 <td><code>BRK</code></td>
 <td><code>BRK</code></td>
 </tr>
 <tr>
 <td>Forward Delete</td>
 <td><code>C·CE</code></td>
-<td><code>DEL</code></td>
+<td><code>CLS</code></td>
+<td><code>CL</code></td>
 </tr>
 <tr>
 <td>Shift+Forward Delete</td>
-<td>Shift+<code>C·CE</code></td>
-<td><code>DEL</code></td>
+<td>Shift+<code>C·CE</code> (<code>CA</code>)</td>
+<td>Shift+<code>CLS</code> (<code>CA</code>)</td>
+<td>Shift+<code>CL</code> (<code>CA</code>)</td>
 </tr>
 <tr>
 <td>Insert (Windows, Linux)</td>
 <td>—</td>
 <td><code>INS</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td>Home</td>
 <td>—</td>
 <td><code>CLS</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td>Shift+Home</td>
 <td>—</td>
 <td>Shift+<code>CLS</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td>End</td>
-<td><code>SML</code> (PC-1403H, PC-1403)</td>
+<td><code>SML</code> (PC-1403H, PC-1403, PC-1460, PC-1475)</td>
 <td><code>SML</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td>Page Up</td>
-<td>Shift+<code>◀</code></td>
-<td>Shift+<code>◀</code></td>
+<td>Shift+<code>◀</code> (<code>DEL</code>); PC-1475 <code>DEL</code></td>
+<td><code>DEL</code></td>
+<td>Shift+<code>◀</code> (<code>DEL</code>)</td>
 </tr>
 <tr>
 <td>Shift+Page Up</td>
 <td><code>DEF</code></td>
 <td><code>DEF</code></td>
+<td><code>DEF</code></td>
 </tr>
 <tr>
 <td>Page Down</td>
-<td>Shift+<code>▶</code></td>
-<td>Shift+<code>▶</code></td>
+<td>Shift+<code>▶</code> (<code>INS</code>); PC-1475 <code>INS</code></td>
+<td><code>INS</code></td>
+<td>Shift+<code>▶</code> (<code>INS</code>)</td>
 </tr>
 </tbody>
 </table></div>
+<p>On the PC-1475 Backspace is <code>BS</code> and Insert <code>INS</code>.</p>
 <p>Letters, digits, the space and <code>+ - * / = . , ( )</code> type their own keys. The
 other characters:</p>
 <div class="tbl-box"><table class="tbl">
@@ -615,7 +631,8 @@ other characters:</p>
 <tr>
 <th>Typed character</th>
 <th>PC-14xx</th>
-<th>PC-1360</th>
+<th>PC-13xx</th>
+<th>PC-1261</th>
 </tr>
 </thead>
 <tbody>
@@ -623,39 +640,48 @@ other characters:</p>
 <td><code>!</code> <code>&quot;</code> <code>#</code> <code>$</code> <code>%</code> <code>&amp;</code> <code>?</code></td>
 <td>Shift+<code>Q</code> <code>W</code> <code>E</code> <code>R</code> <code>T</code> <code>Y</code> <code>U</code></td>
 <td>the same</td>
+<td>the same</td>
 </tr>
 <tr>
 <td><code>@</code></td>
 <td>Shift+<code>I</code></td>
 <td>Shift+<code>P</code></td>
+<td>Shift+<code>3</code></td>
 </tr>
 <tr>
 <td><code>:</code> <code>;</code></td>
 <td>Shift+<code>O</code>, Shift+<code>P</code></td>
 <td><code>:</code>, <code>;</code></td>
+<td>Shift+<code>I</code>, Shift+<code>P</code></td>
 </tr>
 <tr>
 <td><code>&lt;</code> <code>&gt;</code></td>
 <td>Shift+<code>*</code>, Shift+<code>-</code></td>
 <td>Shift+<code>(</code>, Shift+<code>)</code></td>
+<td>Shift+<code>*</code>, Shift+<code>-</code></td>
 </tr>
 <tr>
 <td><code>^</code></td>
 <td><code>yˣ</code></td>
 <td>Shift+<code>-</code></td>
+<td>Shift+<code>/</code></td>
 </tr>
 <tr>
 <td><code>√</code></td>
 <td><code>√</code></td>
 <td>Shift+<code>O</code></td>
+<td>Shift+<code>.</code></td>
 </tr>
 <tr>
 <td><code>π</code></td>
-<td>Shift+<code>EXP</code></td>
+<td>Shift+<code>EXP</code> (not on the PC-1421)</td>
 <td>Shift+<code>I</code></td>
+<td>Shift+<code>0</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>On the PC-1421 <code>(</code> and <code>)</code> are the keys <code>RM(</code> and <code>M+)</code>. On the PC-1261 <code>(</code>, <code>)</code>
+and <code>,</code> are Shift+<code>1</code>, Shift+<code>2</code> and Shift+<code>O</code>.</p>
 <p>A character that isn't listed has no key on these models and is ignored.
 F1 to F6 stay your computer's keys.</p>
 <h2 id="modifiers">Modifiers</h2>
@@ -672,17 +698,18 @@ key only acts as a modifier.</li>
 </ul>
 <h2 id="not-mapped">Not mapped</h2>
 <p><code>ON</code> and <code>OFF</code> have no key on your keyboard, nor has the POWER switch of the
-PC-14xx and the PC-1360, nor <code>CAL</code>; click them on the faceplate.</p>
+SC61860 models or the OFF of the PC-1261's slide switch, nor <code>CAL</code>, nor the PC-1460's <code>LOCK</code> and the PC-1421's
+financial keys; click them on the faceplate.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/10-reference/media-files/">← 10 · Media files</a><span></span></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>
