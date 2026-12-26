@@ -6,7 +6,7 @@
 const { esc, ORIGIN } = require("../../.help/render.js");
 
 const BASE = "/1600";
-const RELEASE_TAG = "calc-u-1600-v1.1.0";
+const RELEASE_TAG = "calc-u-1600-v1.2.0";
 const RELEASE = `https://github.com/tinue/Calc-U/releases/tag/${RELEASE_TAG}`;
 const SOURCE = "https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600";
 
@@ -58,7 +58,7 @@ function footer(where) {
 <div class="ftr-in">
 <a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="${BASE}/help/">Help</a><a href="${BASE}/calc/app/">Install the web app</a><a href="${RELEASE}">Release notes</a><a href="${SOURCE}">GitHub</a>
 <span class="where">${esc(where)}</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>`;
 }

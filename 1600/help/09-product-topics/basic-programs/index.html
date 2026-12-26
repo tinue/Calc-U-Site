@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -59,8 +59,7 @@ writes it, with a CE-158 or PC-1600 header), or a cassette WAV
 internal form, and writes the program straight into the program memory. It
 behaves like the real <code>LOAD</code>: it doesn't reset the machine, change the mode,
 or run <code>NEW</code> for you. So prepare the machine the same way you would for
-<code>LOAD</code> (on the PC-14xx and the PC-1360, see
-<a href="#on-the-pc-14xx-and-the-pc-1360">below</a>):</p>
+<code>LOAD</code> (on the SC61860 models, see <a href="#on-the-sc61860-models">below</a>):</p>
 <pre class="mermaid">flowchart TD
     A{&quot;Model?&quot;} --&gt;|PC-1600| B[&quot;MODE (to PRO)&lt;br/&gt;then type NEW0&quot;]
     A --&gt;|PC-1500 / 1500A| C[&quot;CL&lt;br/&gt;then type NEW0&quot;]
@@ -109,7 +108,7 @@ computer, <code>CSAVE</code> it to a <a href="#the-cassette-cload-and-csave">cas
 to a <a href="/1600/help/09-product-topics/host-drive/">folder mounted as a drive</a> or over
 <code>COM1:</code> (<a href="/1600/help/09-product-topics/com-ports/">COM ports</a>).</li>
 </ul>
-<h3 id="on-the-pc-14xx-and-the-pc-1360">On the PC-14xx and the PC-1360</h3>
+<h3 id="on-the-sc61860-models">On the SC61860 models</h3>
 <p><strong>File ▸ Load Program…</strong> writes the program into memory in any mode, in
 place of the one that is there; the variables stay. No <code>NEW</code> is needed. If
 the computer shows <code>MEMORY ALL CLEAR O.K.?</code> or <code>RAM CARD S1 CLEAR O.K. ?</code>,
@@ -124,7 +123,7 @@ answer it first, because the answer empties the memory.</p>
 <tbody>
 <tr>
 <td><code>.bas</code></td>
-<td>a listing. The PC-1401 and PC-1402 have fewer keywords than the PC-1403, and no lower case</td>
+<td>a listing. The PC-1401, PC-1402 and PC-1421 have fewer keywords than the PC-1403, and no lower case; the PC-1421 has financial keywords of its own, the PC-1261 a set of its own</td>
 </tr>
 <tr>
 <td><code>.tap</code></td>
@@ -140,8 +139,8 @@ answer it first, because the answer empties the memory.</p>
 </tr>
 </tbody>
 </table></div>
-<p>A tape image of the PC-1360 loads only on the PC-1360, and one of a PC-14xx
-only on a PC-14xx. A program that doesn't fit in front of the variables is
+<p>A tape image of the PC-1360 loads only on the PC-1360, one of another SC61860
+model on each of the others if the model has its keywords. A program that doesn't fit in front of the variables is
 refused, with the bytes it needs and the bytes there are.</p>
 <h3 id="fast-loading-a-cassette-wav">Fast-loading a cassette WAV</h3>
 <p><strong>File ▸ Load Program…</strong> and a drop also
@@ -159,7 +158,7 @@ it (<a href="#the-cassette-cload-and-csave">below</a>) and read it with <code>CL
 <p>This is not the cassette below: that plays the tape to the emulated
 interface in real time, and the ROM's <code>CLOAD</code> reads it.</p>
 <h2 id="the-cassette-cload-and-csave">The cassette: CLOAD and CSAVE</h2>
-<p>The CE-150, the CE-1600P (PC-1600) and the CE-126P (PC-14xx, PC-1360) have
+<p>The CE-150, the CE-1600P (PC-1600) and the CE-126P (SC61860 models) have
 the jacks of a cassette recorder. On a PC-1600 the CE-150's cassette works in MODE 1, with
 PC-1500 tapes; in MODE 0 the PC-1600 refuses <code>CLOAD</code> and <code>CSAVE</code> through
 it (ERROR 110), as the real one does. A cassette is a medium (<a href="/1600/help/04-media/media/">Media</a>): a
@@ -226,14 +225,14 @@ out (<a href="/1600/help/06-presets/presets/">Presets</a>).</li>
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/models/">← 9 · What differs by model</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/machine-code/">9 · Machine-code programs →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

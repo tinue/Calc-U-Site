@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -76,19 +76,19 @@ and in <a href="/1600/help/04-media/media/">Media</a>; this page gives the files
 <td>RAM card</td>
 <td><code>.ramcard.yaml</code></td>
 <td>1</td>
-<td>slot 1 or 2 of the PC-1360</td>
+<td>a slot of an SC61860 model that takes its size (<a href="/1600/help/09-product-topics/models/#the-sc61860-models">which ones</a>)</td>
 </tr>
 <tr>
 <td>Floppy disk</td>
 <td><code>.floppy.yaml</code></td>
 <td>3</td>
-<td>the CE-1600F drive of the CE-1600P (PC-1600), or X: or Y: of the CE-140F (PC-1403H, PC-1403, PC-1360)</td>
+<td>the CE-1600F drive of the CE-1600P (PC-1600), or X: or Y: of the CE-140F (SC61860 models with a disk drive port)</td>
 </tr>
 <tr>
 <td>Cassette</td>
 <td><code>.cassette.yaml</code> with a <code>.wav</code></td>
 <td>1</td>
-<td>the cassette recorder of a CE-150 (PC-1500, PC-1500A), a CE-1600P or a CE-126P (PC-14xx, PC-1360)</td>
+<td>the cassette recorder of a CE-150 (PC-1500, PC-1500A), a CE-1600P or a CE-126P (SC61860 models)</td>
 </tr>
 </tbody>
 </table></div>
@@ -130,7 +130,7 @@ made and when.</li>
 like a bundled module: the bundled modules are searched first, then
 <code>Memory modules</code> in the Calc-U folder.</p>
 <h2 id="ram-card">RAM card</h2>
-<p>A battery-backed RAM card of the PC-1360. The file holds its size and its
+<p>A battery-backed RAM card of an SC61860 model. The file holds its size and its
 bytes.</p>
 <pre class="lcd"><code class="language-yaml"># Calc-U-1600 RAM card
 format: ram-card
@@ -196,7 +196,7 @@ content:
 <tr>
 <td><code>size-kb</code></td>
 <td>yes</td>
-<td><code>2</code>, <code>4</code>, <code>8</code>, <code>16</code> or <code>32</code></td>
+<td><code>2</code>, <code>4</code>, <code>8</code>, <code>16</code>, <code>32</code> or <code>64</code> (only the PC-1475)</td>
 </tr>
 <tr>
 <td><code>content</code></td>
@@ -205,12 +205,12 @@ content:
 </tr>
 </tbody>
 </table></div>
-<p>A saved card keeps its contents in another PC-1360, as a real one does. The
-bundled templates are <strong>RAM card 2 KB</strong>, <strong>4 KB</strong>, <strong>8 KB</strong>, <strong>16 KB</strong> and
-<strong>32 KB</strong>, all empty.</p>
+<p>A saved card keeps its contents in another computer of its model, as a real one does. The
+bundled templates are <strong>RAM card 2 KB</strong>, <strong>4 KB</strong>, <strong>8 KB</strong>, <strong>16 KB</strong>, <strong>32 KB</strong> and
+<strong>64 KB</strong>, all empty.</p>
 <h2 id="floppy-disk">Floppy disk</h2>
-<p>A disk for the CE-1600F (PC-1600) or the CE-140F (PC-1403H, PC-1403,
-PC-1360), with two sides, 0 and 1, used
+<p>A disk for the CE-1600F (PC-1600) or the CE-140F (SC61860
+models with a disk drive port), with two sides, 0 and 1, used
 one at a time. It is the one disk file of every Calc-U product with a
 floppy drive, so a disk goes from one product to another. The file holds the raw bytes of both sides and nothing
 else: the files on a side are kept in the disk's own file system, which
@@ -317,7 +317,7 @@ eject the disk before you edit its file.</p>
 and <strong>Formatted</strong> (both sides formatted and empty).</p>
 <h2 id="cassette-definition">Cassette definition</h2>
 <p>A cassette for the cassette recorder of a CE-150 (PC-1500, PC-1500A), a
-CE-1600P or a CE-126P (PC-14xx, PC-1360). Its tape
+CE-1600P or a CE-126P (SC61860 models). Its tape
 is sound, in a <code>.wav</code> file; the cassette definition gives it a name and
 a description, like any other medium, and names the sound file.</p>
 <pre class="lcd"><code class="language-yaml"># Calc-U-1600 cassette
@@ -417,14 +417,14 @@ rename it to <code>.cassette.yaml</code> and change those two keys to
 </ul>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/10-reference/module-definition-format/">← 10 · Module definition format</a><a class="btn dark" rel="next" href="/1600/help/10-reference/keyboard-map/">10 · Keyboard map →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

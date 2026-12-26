@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -77,40 +77,132 @@ every product. This page says what they mean on the models of Calc-U-1600.</p>
 <td>built in, and two modules</td>
 <td>156 × 32 dots</td>
 </tr>
-<tr>
-<td>PC-1403H</td>
-<td>SC61860</td>
-<td>32 KB</td>
-<td>24 characters</td>
-</tr>
-<tr>
-<td>PC-1403</td>
-<td>SC61860</td>
-<td>8 KB</td>
-<td>24 characters</td>
-</tr>
-<tr>
-<td>PC-1401</td>
-<td>SC61860</td>
-<td>4 KB</td>
-<td>16 characters</td>
-</tr>
-<tr>
-<td>PC-1402</td>
-<td>SC61860</td>
-<td>10 KB</td>
-<td>16 characters</td>
-</tr>
-<tr>
-<td>PC-1360</td>
-<td>SC61860</td>
-<td>one or two RAM cards</td>
-<td>4 lines of 24 characters</td>
-</tr>
 </tbody>
 </table></div>
 <p>A model whose ROM files are missing or damaged can't be chosen; the others
 run.</p>
+<h2 id="the-sc61860-models">The SC61860 models</h2>
+<p>&lt;!-- generated: models (tools/gen_models.py) --&gt;</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Model</th>
+<th>Memory of its own</th>
+<th>RAM cards</th>
+<th>Display</th>
+<th>ROM versions</th>
+<th>Disk drive port</th>
+<th>Asks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1261</td>
+<td>10 KB</td>
+<td>—</td>
+<td>2 lines of 24 characters</td>
+<td>one</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1350</td>
+<td>4 KB</td>
+<td>one slot, 8 or 16 KB</td>
+<td>150 × 32 dots</td>
+<td>1, 0</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1350J</td>
+<td>4 KB</td>
+<td>one slot, 8 or 16 KB</td>
+<td>150 × 32 dots</td>
+<td>1, 0</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1360</td>
+<td>none</td>
+<td>two slots, 2, 4, 8, 16 or 32 KB</td>
+<td>150 × 32 dots</td>
+<td>5, 2</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>PC-1401</td>
+<td>4 KB</td>
+<td>—</td>
+<td>16 characters</td>
+<td>one</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1402</td>
+<td>10 KB</td>
+<td>—</td>
+<td>16 characters</td>
+<td>one</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1403</td>
+<td>8 KB</td>
+<td>—</td>
+<td>24 characters</td>
+<td>one</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>PC-1403H</td>
+<td>32 KB</td>
+<td>—</td>
+<td>24 characters</td>
+<td>one</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>PC-1421</td>
+<td>4 KB</td>
+<td>—</td>
+<td>16 characters</td>
+<td>one</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC-1460</td>
+<td>none</td>
+<td>one slot, 2, 4, 8, 16 or 32 KB</td>
+<td>24 characters</td>
+<td>one</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>PC-1475</td>
+<td>none</td>
+<td>two slots, 2, 4, 8, 16, 32 or 64 KB</td>
+<td>2 lines of 24 characters</td>
+<td>one</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!-- end generated --&gt;</p>
+<p>A display of 150 × 32 dots shows 4 lines of 24 characters. Of several ROM
+versions the first is the default, the others are older. The <strong>disk drive
+port</strong> takes the CE-140F floppy drive and a folder as a drive. A model that
+<strong>asks</strong> wants to know after a Cold boot whether to clear the memory
+(<a href="/1600/help/02-getting-started/getting-started/#the-first-steps-on-an-sc61860-model">The first steps</a>).</p>
 <h2 id="rom-variants">ROM variants</h2>
 <div class="tbl-box"><table class="tbl">
 <thead>
@@ -137,9 +229,9 @@ run.</p>
 <td><strong>ROM Version</strong></td>
 </tr>
 <tr>
-<td>PC-14xx, PC-1360</td>
-<td>one ROM, no choice</td>
-<td>—</td>
+<td>SC61860 models</td>
+<td><a href="#the-sc61860-models">by their number</a>; most have one ROM and no choice</td>
+<td><strong>ROM Version</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -176,30 +268,26 @@ CE-1600P ROM</strong> while the CE-1600P is plugged in
 </tr>
 </tbody>
 </table></div>
-<p>On the PC-14xx and the PC-1360:</p>
+<p>On the SC61860 models:</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
 <th></th>
-<th>PC-14xx</th>
-<th>PC-1360</th>
+<th>SC61860 models</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Reset</strong></td>
-<td>the memory is kept; the computer is in CAL mode again</td>
-<td>the RAM cards are kept; the computer is in RUN mode</td>
+<td>the memory and the RAM cards are kept; the PC-14xx are in CAL mode again, the others in RUN mode</td>
 </tr>
 <tr>
 <td><strong>Power cycle</strong></td>
 <td>the same</td>
-<td>the same</td>
 </tr>
 <tr>
 <td><strong>Cold boot</strong></td>
-<td>the memory is emptied; the PC-1403H and PC-1403 ask <code>MEMORY ALL CLEAR O.K.?</code></td>
-<td>asks <code>RAM CARD S1 CLEAR O.K. ?</code>; Y empties the card</td>
+<td>the memory is emptied. A model that asks does it after your answer (<code>MEMORY ALL CLEAR O.K.?</code>; the PC-1360 and the PC-1475 <code>RAM CARD S1 CLEAR O.K. ?</code>, where Y empties the card)</td>
 </tr>
 </tbody>
 </table></div>
@@ -236,14 +324,14 @@ switch. Reset, Cold boot and a model switch stop whatever runs (a preset, a
 load).</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/09-product-topics/">← 9 · Product topics</a><a class="btn dark" rel="next" href="/1600/help/09-product-topics/basic-programs/">9 · BASIC programs and the cassette →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

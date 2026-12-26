@@ -3897,10 +3897,12 @@ function calcuPaintDots(ctx, g, frame, left, sx, sy, ink) {
   const cells = g.cellColumns > 0 && g.cellStride >= g.cellColumns;
   // The pitch cell of frame column `col`, character gaps counted.
   const cellColumn = col => cells ? Math.floor(col / g.cellColumns) * g.cellStride + col % g.cellColumns : col;
+  const lines = g.cellRows > 0 && g.cellStrideY >= g.cellRows;
+  const cellRow = row => lines ? Math.floor(row / g.cellRows) * g.cellStrideY + row % g.cellRows : row;
   const areaX = left + g.x * sx,
     areaY = g.y * sy;
   const pitchX = g.pitchX > 0 ? g.pitchX * sx : g.w * sx / (cellColumn(frame.width - 1) + 1);
-  const pitchY = g.pitchY > 0 ? g.pitchY * sy : g.h * sy / frame.height;
+  const pitchY = g.pitchY > 0 ? g.pitchY * sy : g.h * sy / (cellRow(frame.height - 1) + 1);
   const sized = g.dotW > 0 && g.dotH > 0;
   const dotW = sized ? g.dotW * sx : Math.min(pitchX, pitchY) * g.dotFill;
   const dotH = sized ? g.dotH * sy : dotW;
@@ -3908,13 +3910,13 @@ function calcuPaintDots(ctx, g, frame, left, sx, sy, ink) {
   const dots = frame.dots;
   const light = frame.brightness && frame.brightness.length === dots.length ? frame.brightness : null;
   for (let row = 0; row < frame.height; row++) {
+    const cy = areaY + (cellRow(row) + 0.5) * pitchY;
     for (let col = 0; col < frame.width; col++) {
       const at = row * frame.width + col;
       if (light ? !(light[at] > 0) : !dots[at]) continue;
       // The ink's alpha times the dot's brightness, over the glass.
       if (light) ctx.globalAlpha = calcuClampUnit(light[at]);
       const cx = areaX + (cellColumn(col) + 0.5) * pitchX;
-      const cy = areaY + (row + 0.5) * pitchY;
       ctx.fillRect(cx - dotW / 2, cy - dotH / 2, dotW, dotH);
     }
   }
@@ -4014,6 +4016,7 @@ function paintDotMatrix(ctx, layout, display, width, height, colour, art) {
   if (f && f.width > 0 && f.height > 0) calcuPaintDots(ctx, L.dots, f, left, sx, sy, ink);
 }
 /* === ShellFaceplate.jsx === */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // ShellFaceplate -- a faceplate drawn from a picture, as Qt's FaceplateView
 // and DotMatrixLcd: the art scaled to `width` (aspect kept) on a canvas, the
 // LCD painted over its rectangle from the library's `display` topic
@@ -4023,20 +4026,20 @@ function paintDotMatrix(ctx, layout, display, width, height, colour, art) {
 // of it is down and up at once, too short for the held keys. The pointer
 // is useShellFaceplate's on the map's hit map; several pointers; holding the
 // LCD runs at full speed. A switch of the map (one of the machine's own
-// controls) is drawn with its overlay while `switches` has it in the
-// position the art does not show; a press on it is the faceplate's own and
-// sends `set-control` for the other position.
+// controls) is drawn with the overlay of the position `switches` has it in,
+// if that is not the one the art shows; a press on it is the faceplate's own
+// and sends `set-control` for its next position.
 //
 //   <ShellFaceplate shell model map art aspect width colours flashKey flashCount switches />
 //
 // map: the product's faceplate map (shell::faceplateValue: {model, width,
 // height, distance, display, keys: [{name, x, y, w, h}], lcd, switches:
-// [{name, x, y, w, h, artOn, overlay}]}) or null until it came; art: the
+// [{name, x, y, w, h, positions: [{position, overlay}]}]}) or null until it came; art: the
 // picture's file name (calcImage), the overlays file names next to it;
 // aspect: its width / height, known before the map is (layout, prerender);
 // colours: the chrome's colour set in use ({name: css}; null until it came:
 // the LCD is not painted then); switches: the control state's
-// machineControls ([{id, on, …}]; absent: as the art shows them).
+// machineControls ([{id, form, on, position, …}]; absent: as the art shows them).
 // Transparent buttons over the keys and switches, named by key or switch,
 // serve assistive technology and tests; they take no pointer of their own. A
 // held key with several rectangles is drawn on the one the pointer went down
@@ -4135,16 +4138,30 @@ function ShellFaceplate({
   // The switches: each one's position (the art's until the control state
   // has it), and those drawn with their overlay.
   const faceSwitches = layout && layout.switches || [];
-  const isOn = s => {
+  const positionOf = s => {
     const c = (switches || []).find(m => m.id === s.name);
-    return c ? !!c.on : s.artOn;
+    if (!c) return s.positions.find(p => !p.overlay).position;
+    return c.form === "slide" ? c.position : c.on ? "on" : "off";
   };
-  const overlaid = faceSwitches.filter(s => isOn(s) !== s.artOn);
-  const overlaidNames = overlaid.map(s => s.name).join(" ");
+  // Named and with its state: an on-off switch pressed or not, a slide by its position.
+  const switchState = s => {
+    const at = positionOf(s);
+    const onOff = s.positions.length === 2 && s.positions.some(p => p.position === "on");
+    return onOff ? {
+      "aria-label": s.name,
+      "aria-pressed": at === "on"
+    } : {
+      "aria-label": `${s.name}: ${at}`,
+      "data-position": at
+    };
+  };
+  const overlayOf = s => (s.positions.find(p => p.position === positionOf(s)) || {}).overlay;
+  const overlaid = faceSwitches.filter(overlayOf);
+  const overlaidNames = overlaid.map(overlayOf).join(" ");
   const setSwitch = s => {
     if (shell) shell.send("set-control", {
       control: s.name,
-      on: !isOn(s)
+      position: "step"
     });
   };
   const switchRef = React.useRef(null);
@@ -4202,7 +4219,7 @@ function ShellFaceplate({
       // The overlays go onto the art at its own size, so the art is scaled
       // once as a whole and an overlay's edge cannot show.
       let picture = img;
-      const overlays = overlaid.map(s => [s, calcImage(s.overlay, reload)]);
+      const overlays = overlaid.map(s => [s, calcImage(overlayOf(s), reload)]);
       if (overlays.length > 0 && overlays.every(([, o]) => o)) {
         const key = `${art} ${overlaidNames}`;
         if (composed.current.key !== key) {
@@ -4267,14 +4284,13 @@ function ShellFaceplate({
   }), faceSwitches.map(s => {
     const r = scaled(s);
     // A pointer press is the productFirst hook's; this is for assistive technology.
-    return /*#__PURE__*/React.createElement("button", {
+    return /*#__PURE__*/React.createElement("button", _extends({
       key: `switch-${s.name}`,
       type: "button",
       tabIndex: -1,
       className: "calcu-key",
-      "data-switch": s.name,
-      "aria-label": s.name,
-      "aria-pressed": isOn(s),
+      "data-switch": s.name
+    }, switchState(s), {
       onClick: e => {
         if (e.detail === 0) setSwitch(s);
       },
@@ -4284,7 +4300,7 @@ function ShellFaceplate({
         width: r.w,
         height: r.h
       }
-    });
+    }));
   }));
 }
 /* === ShellRomsMissing.jsx === */
@@ -6476,6 +6492,42 @@ function ShellClient({
 function canvasPng(canvas) {
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
+/* === models.js === */
+// Written by tools/gen_models.py from models.json; do not edit.
+// The art of each model and its width / height, known before the session is
+// (layout and prerender need it).
+const FACE_ART = {
+  "PC-1500": "pc1500.webp",
+  "PC-1500A": "pc1500A.webp",
+  "PC-1600": "pc1600.webp",
+  "PC-1403H": "pc1403h.webp",
+  "PC-1403": "pc1403.webp",
+  "PC-1401": "pc1401.webp",
+  "PC-1402": "pc1402.webp",
+  "PC-1421": "pc1421.webp",
+  "PC-1360": "pc1360.webp",
+  "PC-1261": "pc1261.webp",
+  "PC-1460": "pc1460.webp",
+  "PC-1350": "pc1350.webp",
+  "PC-1350J": "pc1350jp.webp",
+  "PC-1475": "pc1475.webp"
+};
+const FACE_ASPECT = {
+  "PC-1500": 4000 / 1760,
+  "PC-1500A": 4000 / 1760,
+  "PC-1600": 4000 / 1777,
+  "PC-1403H": 2576 / 1150,
+  "PC-1403": 2576 / 1150,
+  "PC-1401": 2576 / 1150,
+  "PC-1402": 2576 / 1150,
+  "PC-1421": 2576 / 1150,
+  "PC-1360": 2592 / 1048,
+  "PC-1261": 2592 / 1368,
+  "PC-1460": 2592 / 1034,
+  "PC-1350": 2592 / 1048,
+  "PC-1350J": 2592 / 1048,
+  "PC-1475": 2592 / 1048
+};
 /* === Panels.jsx === */
 // The product's panels in the library's frame (ShellPanel, Panels.jsx of
 // the component set), as in the desktop app: the INSPECTOR (the library's
@@ -6564,30 +6616,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 // file) are the library's (useProgramLoading, by the
 // product's program suffixes).
 
-// The art of each model and its width / height, known before the session
-// is (layout and prerender need it): app/Families' faceplate layouts and
-// art. The faceplate map of `c1600.faceplate-map` has the key and LCD
-// rectangles in art pixels.
-const FACE_ART = {
-  "PC-1500": "pc1500.png",
-  "PC-1500A": "pc1500A.png",
-  "PC-1600": "pc1600.png",
-  "PC-1403H": "pc1403h.png",
-  "PC-1403": "pc1403.png",
-  "PC-1401": "pc1401.png",
-  "PC-1402": "pc1402.png",
-  "PC-1360": "pc1360.png"
-};
-const FACE_ASPECT = {
-  "PC-1500": 4000 / 1760,
-  "PC-1500A": 4000 / 1760,
-  "PC-1600": 4000 / 1777,
-  "PC-1403H": 2576 / 1150,
-  "PC-1403": 2576 / 1150,
-  "PC-1401": 2576 / 1150,
-  "PC-1402": 2576 / 1150,
-  "PC-1360": 2592 / 1048
-};
+// FACE_ART and FACE_ASPECT: src/models.js. The faceplate map of
+// `c1600.faceplate-map` has the key and LCD rectangles in art pixels.
 // The models with the function keys F1 to F6.
 const FUNCTION_KEY_MODELS = ["PC-1500", "PC-1500A", "PC-1600"];
 
@@ -6725,8 +6755,8 @@ function CalcU1600(props) {
     shell: shell
   }))));
 }
-CalcU1600.version = "1.1.0";
-CalcU1600.build = "8426e10"; // tools/build-id.cmake
-CalcU1600.buildTime = "2026-12-23T13:44:57Z";
+CalcU1600.version = "1.2.0";
+CalcU1600.build = "c5ec81d"; // tools/build-id.cmake
+CalcU1600.buildTime = "2026-12-25T20:02:24Z";
 if (typeof window !== "undefined") window.CalcU1600 = CalcU1600;
 })();

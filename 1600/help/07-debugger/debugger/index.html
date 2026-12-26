@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -60,7 +60,7 @@ adds: debugging machine code from VS Code, and the INSPECTOR panel.</p>
 <ul>
 <li>LH5801 code on the PC-1500 and PC-1500A;</li>
 <li>Z80 (SC7852) and LH5803 code on the PC-1600;</li>
-<li>SC61860 code on the PC-14xx and the PC-1360.</li>
+<li>SC61860 code on the SC61860 models.</li>
 </ul>
 <p>You get breakpoints (with conditions, hit counts and log messages), data
 breakpoints on memory, stepping by line or by instruction, registers,
@@ -74,8 +74,7 @@ of working:</p>
 <li><a href="#4-firmware-analysis">Firmware analysis</a></li>
 </ol>
 <p>The examples are for the PC-1500 and the PC-1600;
-<a href="#the-pc-14xx-and-the-pc-1360">SC61860 models</a> says what is different on
-the PC-14xx and the PC-1360. The <a href="#reference">Reference</a> lists the views,
+<a href="#the-sc61860-models">The SC61860 models</a> says what is different on those. The <a href="#reference">Reference</a> lists the views,
 breakpoints, expressions and every key. The <a href="#the-inspector">INSPECTOR</a> at the end shows what is in the
 machine right now, without a debugger.</p>
 <pre class="mermaid">flowchart LR
@@ -192,7 +191,8 @@ MD5, and so does every ROM of Calc-U-1600. Where the assembler's debug info
 <code>X.dbg.json</code> (<code>cuasm --debug</code>) sits beside <code>X.asm</code> and was made from it as
 it is now, it places every line, tables and texts too; otherwise the
 addresses in the source's comments do (<code>; AAAA  &lt;bytes&gt;</code>, as <code>cuasm disasm</code> writes them). So the
-PC-1500's A01, A03 or A04 ROM, the PC-1600's new or old one, and the CE-150,
+PC-1500's A01, A03 or A04 ROM, the PC-1600's new or old one, each version of
+an SC61860 model's, and the CE-150,
 CE-158 and CE-1600P ROMs where they are attached each get their own file.
 The routines' labels name the code in the Call Stack and the
 Disassembly view. A line shows only while its bytes are in memory, so a
@@ -529,7 +529,7 @@ to the folder's <code>launch.json</code>:</p>
 }
 </code></pre>
 <hr>
-<h2 id="the-pc-14xx-and-the-pc-1360">The PC-14xx and the PC-1360</h2>
+<h2 id="the-sc61860-models">The SC61860 models</h2>
 <p>The same debug server on the same port debugs these models, with the same
 configuration type <code>c1600</code>. The steps above apply to them too, with these
 differences:</p>
@@ -537,13 +537,13 @@ differences:</p>
 <thead>
 <tr>
 <th></th>
-<th>PC-14xx and PC-1360</th>
+<th>SC61860 models</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>The source's CPU and model</td>
-<td><code>.cpu sc61860</code>, and <code>.machine pc1403h</code>, <code>pc1403</code>, <code>pc1401</code>, <code>pc1402</code> or <code>pc1360</code></td>
+<td><code>.cpu sc61860</code>, and <code>.machine</code> with the model in small letters without its hyphen: <code>.machine pc1403h</code>; for the PC-1350J <code>pc1350</code></td>
 </tr>
 <tr>
 <td><code>cpu</code> in a <code>debug:</code> block</td>
@@ -555,7 +555,7 @@ differences:</p>
 </tr>
 <tr>
 <td>Bank qualifier <code>bank</code></td>
-<td>PC-1403H and PC-1403: <code>0x08</code> to <code>0x0b</code>; PC-1360: <code>0x00</code> to <code>0x07</code>; both for 4000–7FFF. The PC-1401 and PC-1402 have no banks</td>
+<td>the ROM bank at 4000–7FFF, by the numbers in the table below</td>
 </tr>
 <tr>
 <td><code>me</code>, <code>pu</code>, <code>pv</code>, <code>bus-rom:</code>, <code>slot-1-rom:</code></td>
@@ -567,6 +567,38 @@ differences:</p>
 </tr>
 </tbody>
 </table></div>
+<p>The ROM banks of each model, as <code>bank</code> takes them:</p>
+<p>&lt;!-- generated: models (tools/gen_models.py) --&gt;</p>
+<div class="tbl-box"><table class="tbl">
+<thead>
+<tr>
+<th>Models</th>
+<th><code>bank</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC-1360, PC-1475</td>
+<td><code>0x00</code> to <code>0x07</code></td>
+</tr>
+<tr>
+<td>PC-1403, PC-1403H</td>
+<td><code>0x08</code> to <code>0x0b</code></td>
+</tr>
+<tr>
+<td>PC-1460</td>
+<td><code>0x00</code> to <code>0x03</code></td>
+</tr>
+<tr>
+<td>PC-1261, PC-1350, PC-1350J, PC-1401, PC-1402, PC-1421</td>
+<td>none: no ROM banks</td>
+</tr>
+</tbody>
+</table></div>
+<p>&lt;!-- end generated --&gt;</p>
+<p><em>Step Into</em> on a call between two ROM banks stops in the routine it calls, and
+<em>Step Out</em> right after the call: the ROM's own bank switching runs through.
+<em>Step Into (Verbose)</em> stops in it.</p>
 <p>A small program that debugs on the PC-1403H, at the start of its memory:</p>
 <pre class="lcd"><code class="language-asm">        .cpu     sc61860
         .machine pc1403h
@@ -577,7 +609,8 @@ START:  lii      0x12
 </code></pre>
 <p>The <a href="https://github.com/tinue/Calc-U-SDK/blob/main/docs/debugger/manual.md">Calc-U Debugger Manual</a>
 has a tutorial on the PC-1403H. The annotated ROMs of these models are in
-Calc-U-SDK too (<code>machines/pc1403/disasm/</code>, <code>machines/pc1360/disasm/</code>).</p>
+Calc-U-SDK too (<code>machines/pc1403/disasm/</code>, <code>machines/pc1460/disasm/</code>, <code>machines/pc1360/disasm/</code>,
+<code>machines/pc1350/disasm/</code>, <code>machines/pc1261/disasm/</code>).</p>
 <hr>
 <h2 id="reference">Reference</h2>
 <h3 id="what-you-see-in-vs-code">What you see in VS Code</h3>
@@ -862,15 +895,15 @@ example &quot;S0: program&quot;, &quot;RAM disk S2:&quot; or &quot;unused&quot;.
 <li><strong>Dump ▾:</strong> hex dumps of the BASIC area, a program module's area (S1, S2),
 a RAM disk (S1:, S2:), and on the PC-1500 the machine-language area
 7C00–7FFF. An entry that doesn't apply right now is greyed out.</li>
-<li><strong>PC-14xx:</strong> Memory has <strong>Inventory</strong>, <strong>SC61860 View</strong> (what the
+<li><strong>SC61860 models:</strong> Memory has <strong>Inventory</strong>, <strong>SC61860 View</strong> (what the
 processor sees at the moment, with the selected ROM bank) and <strong>BASIC
 Area</strong>; Dump has the BASIC area, the program, the system RAM, the display
-RAM and the processor's internal RAM. The PC-1360 has no views yet: there
+RAM and the processor's internal RAM. The PC-1360 and the PC-1475 have no views yet: there
 the INSPECTOR shows only what was loaded and the run log.</li>
 <li><strong>Module YAML:</strong> the memory module in each slot, as an <code>initial-content:</code>
 block for a module definition (see
 <a href="/1600/help/09-product-topics/module-definitions/#a-module-with-content-already-on-it">Module definitions</a>).
-Disabled on the PC-14xx and the PC-1360, which have no memory modules.</li>
+Disabled on the SC61860 models, which have no memory modules.</li>
 <li><strong>Clear</strong> (bin icon): empties the INSPECTOR.</li>
 </ul>
 <p>Two items of the <strong>Machine</strong> menu belong with it (desktop only):</p>
@@ -892,19 +925,19 @@ nothing yet.</li>
 <code>calcu --product c1600 inspect &lt;view&gt;</code> with <code>pointers</code>, <code>inventory</code>,
 <code>z80</code>, <code>lh</code>, <code>basic</code>, <code>programs</code>, <code>disks</code>, <code>physical</code>, <code>dump-basic</code>,
 <code>dump-s1</code>, <code>dump-s2</code>, <code>dump-disk-s1</code>, <code>dump-disk-s2</code> or <code>dump-ml</code>, on the
-PC-14xx also <code>sc61860</code>, <code>dump-program</code>, <code>dump-system</code>, <code>dump-display</code> and
+SC61860 models except the PC-1360 and the PC-1475 also <code>sc61860</code>, <code>dump-program</code>, <code>dump-system</code>, <code>dump-display</code> and
 <code>dump-iram</code>;
 <code>inspect</code> alone lists the views of the model.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/07-debugger/">← 7 · Debugger</a><a class="btn dark" rel="next" href="/1600/help/08-settings/">8 · Settings →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

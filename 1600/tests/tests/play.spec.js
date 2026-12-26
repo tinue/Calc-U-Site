@@ -44,7 +44,7 @@ test('/play/ starts the emulator with no errors and nothing from another site', 
 // (with its startup preset). The reference pictures are in __screenshots__;
 // a release that changes a start screen updates them with
 // `npx playwright test --update-snapshots` and a look at the new picture.
-for (const model of ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1360']) {
+for (const model of ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1421', 'PC-1460', 'PC-1475', 'PC-1360', 'PC-1350', 'PC-1350J', 'PC-1261']) {
   test(`the ${model} starts and its display shows its start screen`, async ({ page }) => {
     await page.goto(`/1600/play/?model=${model}`);
     const lcd = await settledLcd(page);

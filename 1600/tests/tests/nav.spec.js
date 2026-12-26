@@ -25,7 +25,7 @@ test('the home cards and the download box lead where they say', async ({ page })
 
 test('the gallery has a picture of every model and starts it', async ({ page }) => {
   await page.goto('/1600/');
-  const models = ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1360'];
+  const models = ['PC-1500', 'PC-1500A', 'PC-1600', 'PC-1403H', 'PC-1403', 'PC-1401', 'PC-1402', 'PC-1421', 'PC-1460', 'PC-1475', 'PC-1360', 'PC-1350', 'PC-1350J', 'PC-1261'];
   const links = page.locator('.model .card-link[href*="/play/"]');
   await expect(links).toHaveCount(models.length);
   for (const [i, model] of models.entries()) {

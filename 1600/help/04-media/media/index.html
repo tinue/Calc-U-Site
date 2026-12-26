@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class=""><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k gry">2</span><span>Getting started</span></a></li>
@@ -55,15 +55,15 @@
 and files that cannot be read are the family's; the
 <a href="/1600/help/04-media/">shared part of this chapter</a>
 describes them. This part covers the media of Calc-U-1600: the memory
-modules, the PC-1360's RAM cards, the floppy disks of the CE-1600F and the
+modules, the RAM cards of the SC61860 models, the floppy disks of the CE-1600F and the
 CE-140F, and which files the product opens.
 Cassettes are in <a href="/1600/help/09-product-topics/basic-programs/">Loading a BASIC program</a>; a
 folder of your computer as a drive is in <a href="/1600/help/09-product-topics/host-drive/">The host drive</a>.</p>
 <h2 id="the-slot-pickers">The slot pickers</h2>
-<p>Each memory slot has a picker in the control bar. The PC-1500 and
-PC-1500A have one slot; the PC-1600 and the PC-1360 have two; the PC-14xx
-have none. The PC-1360's slots take <a href="#ram-cards-pc-1360">RAM cards</a>, the
-others the modules below. A picker lists, from the top:</p>
+<p>Each memory slot has a picker in the control bar. The PC-1500
+and PC-1500A have one slot, the PC-1600 has two. Some SC61860 models have one
+or two slots (<a href="/1600/help/09-product-topics/models/#the-sc61860-models">which ones</a>); theirs take
+<a href="#ram-cards">RAM cards</a>, the others the modules below. A picker lists, from the top:</p>
 <ul>
 <li><strong>(empty)</strong></li>
 <li>The <strong>battery-backed modules</strong>: the bundled templates that fit this
@@ -154,7 +154,7 @@ leaves the other slot and the disk alone.</p>
 a Cold boot; a battery-backed one keeps them
 (<a href="/1600/help/09-product-topics/models/">What differs by model</a>). Modules of your own design are
 <a href="/1600/help/09-product-topics/module-definitions/">module definitions</a>.</p>
-<h2 id="ram-cards-pc-1360">RAM cards (PC-1360)</h2>
+<h2 id="ram-cards">RAM cards</h2>
 <p>The PC-1360 keeps programs and variables on RAM cards: it has no memory of
 its own for them and shows only <code>*</code> without one. Slot 1 and slot 2 each
 take one battery-backed card. The bundled cards, <strong>RAM card 2 KB</strong>, <strong>4
@@ -165,6 +165,28 @@ preset puts a 32 KB one into slot 1.</p>
 Press <strong>Y</strong>: the ROM sets the card up and shows <code>RUN MODE</code>. To keep what
 you store on a card, use <strong>Name &amp; Save</strong> (<a href="#naming-and-saving">below</a>). A
 Cold boot asks the same question, and Y then empties the card.</p>
+<p>The <strong>PC-1460</strong> has no memory of its own either. Its one slot takes the same
+cards, and with an empty one it asks <code>MEMORY ALL CLEAR O.K.?</code>: press <strong>Y</strong>.</p>
+<p>The <strong>PC-1475</strong> has two slots like the PC-1360 and asks the same question. It
+also takes a card of <strong>64 KB</strong>. As memory a card counts for at most 32 KB; as
+a RAM disk the big one gives all it has:</p>
+<ol>
+<li>Put <strong>RAM card 32 KB</strong> into slot 1 and <strong>RAM card 64 KB</strong> into slot 2, and
+answer the question with <strong>Y</strong>.</li>
+<li>In RUN mode type <code>SET MEM &quot;1&quot;</code> and Enter: programs and variables stay on
+the card in slot 1.</li>
+<li>Type <code>INIT &quot;F:&quot;</code> and Enter: the card in slot 2 is now the RAM disk <code>F:</code>,
+and what was on it is gone.</li>
+</ol>
+<p><code>DSKF 3</code> shows the free space, 58,624 bytes (28,160 on a 32 KB card).
+<code>SAVE &quot;F:NAME&quot;</code>, <code>LOAD &quot;F:NAME&quot;</code> and <code>FILES &quot;F:&quot;</code> use the disk. <strong>File ▸
+Examples ▸ RAM disk</strong> does the three steps for you.</p>
+<p>The <strong>PC-1350</strong> and the <strong>PC-1350J</strong> run without a card, with 3070 bytes for
+programs and variables. Their one slot takes the <strong>8 KB</strong> card (then 11,262
+bytes) or the <strong>16 KB</strong> card (19,454 bytes); they ask nothing. BASIC then uses
+the card and the built-in memory as one. <code>MEM &quot;C&quot;</code> keeps program and variables
+on the card alone, so that you can take them along with it; <code>MEM &quot;B&quot;</code> joins the
+two again.</p>
 <h2 id="program-modules-on-the-pc-1500">Program modules on the PC-1500</h2>
 <p>A <strong>program module</strong> holds a BASIC program and its reserve keys in memory
 the computer can't write: Sharp's ROM modules such as the CE-502B, or a
@@ -232,7 +254,7 @@ picker is plugging it in.</li>
 in the
 <a href="https://github.com/tinue/Calc-U/blob/main/products/calc-u-1600/docs/developer/CE-161-Program-Module.md">CE-161 program module notes</a>.</p>
 <h2 id="the-floppy-disk-pc-1600">The floppy disk (PC-1600)</h2>
-<p>This drive is the PC-1600's; the PC-1403H, PC-1403 and PC-1360 have the
+<p>This drive is the PC-1600's; the SC61860 models with a disk drive port have the
 <a href="#the-floppy-disks-of-the-ce-140f">CE-140F</a>. The CE-1600F floppy drive comes with the CE-1600P: plugging in the
 plotter plugs in the drive, and unplugging it takes the disk out. Its row
 in the control bar has:</p>
@@ -249,7 +271,7 @@ before you turn the disk over.</li>
 <p>Switching the CE-1600P's ROM keeps the disk in the drive, the same side
 up.</p>
 <h2 id="the-floppy-disks-of-the-ce-140f">The floppy disks of the CE-140F</h2>
-<p>The CE-140F of the PC-1403H, PC-1403 and PC-1360 has two rows of the same
+<p>The CE-140F of the SC61860 models has two rows of the same
 controls in the control bar, <strong>X:</strong> and <strong>Y:</strong>, one per drive. A command
 names the drive: <code>SAVE &quot;X:HELLO&quot;</code>, <code>FILES &quot;X:&quot;</code>, <code>COPY &quot;X:*.*&quot; TO &quot;Y:*.*&quot;</code>.
 While Y: is empty, <code>Y:</code> means the disk in X:.</p>
@@ -327,7 +349,7 @@ file decides:</p>
 <td><strong>File ▸ Load Program…</strong> (<a href="/1600/help/09-product-topics/machine-code/">Machine code</a>)</td>
 </tr>
 <tr>
-<td>a program of a PC-14xx or PC-1360: a tape image (<code>.tap</code>) or bare program lines (<code>.img</code>)</td>
+<td>a program of an SC61860 model: a tape image (<code>.tap</code>) or bare program lines (<code>.img</code>)</td>
 <td><strong>File ▸ Load Program…</strong> (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>)</td>
 </tr>
 <tr>
@@ -360,14 +382,14 @@ double-clicking a preset (<code>.pc1500</code>, <code>.pc1600</code>, <code>.pc1
 models' endings) opens it in Calc-U-1600.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/04-media/">← 4 · Media</a><a class="btn dark" rel="next" href="/1600/help/05-peripherals-and-paper/">5 · Peripherals and paper →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>

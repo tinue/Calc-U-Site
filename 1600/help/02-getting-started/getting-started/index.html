@@ -33,7 +33,7 @@
 </header>
 <main class="wrap help-layout">
 <nav class="help-nav" aria-label="Help chapters">
-<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.1.0</p>
+<p class="eyebrow"><a href="/1600/help/">Help</a> · 1.2.0</p>
 <ol>
 <li class=""><a class="help-chapter" href="/1600/help/01-introduction/"><span class="k gry">1</span><span>Introduction</span></a></li>
 <li class="open"><a class="help-chapter" href="/1600/help/02-getting-started/"><span class="k org">2</span><span>Getting started</span></a><ul class="help-parts"><li><a href="/1600/help/02-getting-started/">Getting started</a></li><li><a href="/1600/help/02-getting-started/getting-started/" aria-current="page">Getting started with Calc-U-1600</a></li></ul></li>
@@ -62,8 +62,8 @@ Calc-U-1600, and how the keyboard and the faceplate work on them.</p>
 PC-1500A the first time), with its startup preset if you set one
 (<a href="/1600/help/06-presets/presets/#startup-presets">Presets</a>). There is no separate power-on
 step.</p>
-<h2 id="the-first-steps-on-a-pc-14xx-or-pc-1360">The first steps on a PC-14xx or PC-1360</h2>
-<p>The PC-1403H, PC-1403 and PC-1360 ask a question after a Cold boot, and
+<h2 id="the-first-steps-on-an-sc61860-model">The first steps on an SC61860 model</h2>
+<p><a href="/1600/help/09-product-topics/models/#the-sc61860-models">Some of these models</a> ask a question after a Cold boot, and
 the bundled startup presets answer it for you. The PC-14xx then start as a
 calculator, in CAL mode. To run a line of BASIC on a PC-1403H:</p>
 <ol>
@@ -74,32 +74,31 @@ goes out and <code>RUN</code> lights.</li>
 <li>Type <code>6*7</code> and press Enter. The display shows <code>42.</code></li>
 </ol>
 <p><strong>BASIC</strong> switches between RUN and PRO, the mode for entering a program;
-<strong>CAL</strong> goes back to the calculator. The PC-1360 has no calculator mode:
-it starts in RUN, and its <strong>MODE</strong> key switches between RUN and PRO.</p>
+<strong>CAL</strong> goes back to the calculator. The PC-13xx have no calculator mode:
+they start in RUN, and their <strong>MODE</strong> key switches between RUN and PRO. The PC-1261
+starts in RUN too; its slide switch chooses the mode (<a href="#the-power-switch-and-the-slide-switch">below</a>).</p>
+<p>On the PC-1421, a business computer, each press of <strong>CAL</strong> also goes on to the
+next kind of calculation: normal, financial (<code>FIN</code>), statistics (<code>STAT</code>).</p>
 <p>If you removed the startup preset, you see the question itself:</p>
 <div class="tbl-box"><table class="tbl">
 <thead>
 <tr>
-<th>Model</th>
 <th>It asks</th>
 <th>Your answer</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PC-1403H, PC-1403</td>
 <td><code>MEMORY ALL CLEAR O.K.?</code></td>
 <td>Enter or Y</td>
 </tr>
 <tr>
-<td>PC-1360</td>
-<td><code>RAM CARD S1 CLEAR O.K. ?</code></td>
+<td><code>RAM CARD S1 CLEAR O.K. ?</code> (PC-1360, PC-1475)</td>
 <td>Y</td>
 </tr>
 </tbody>
 </table></div>
-<p>A PC-1360 without a RAM card shows only <code>*</code>: it has no memory of its own
-for programs. Put a card into slot 1 (<a href="/1600/help/04-media/media/#ram-cards-pc-1360">RAM cards</a>).</p>
+<p>A model with no memory of its own shows only <code>*</code> without a RAM card. Put a card into slot 1 (<a href="/1600/help/04-media/media/#ram-cards">RAM cards</a>).</p>
 <h2 id="the-control-bar-and-the-machine-menu">The control bar and the Machine menu</h2>
 <p><img src="/1600/help/images/02-model-picker.png" alt="The open model picker, with the models of the PC-1403H's group" width="1788" height="354" loading="lazy" decoding="async"></p>
 <p>The control bar starts with the model picker, which shows the running
@@ -118,15 +117,15 @@ model, <strong>→</strong> opens the group, <strong>←</strong> closes it and 
 <strong>More ▸ Model ▸</strong> is the same list; in the web app and on a touch screen,
 the <strong>▸</strong> opens and closes a group there. <strong>Machine ▸ Model ▸</strong> in the menu bar
 has the same groups as submenus, and a click on a group only opens it.</p>
-<p>After the model picker come the memory slots (one on the PC-1500 and PC-1500A, two on the PC-1600 and
-the PC-1360, none on the PC-14xx), and the peripherals:</p>
+<p>After the model picker come the memory slots, as many as the model has
+(<a href="/1600/help/04-media/media/#the-slot-pickers">The slot pickers</a>), and the peripherals:</p>
 <ul>
 <li><strong>PC-1500 and PC-1500A:</strong> the buttons <strong>CE-150</strong> and <strong>CE-158</strong>.</li>
 <li><strong>PC-1600:</strong> a printer picker (No printer, CE-150, CE-1600P) and the
 button <strong>CE-158</strong>.</li>
-<li><strong>PC-1403H, PC-1403 and PC-1360:</strong> the button <strong>CE-140F</strong>.</li>
+<li><strong>SC61860 models with a disk drive port:</strong> the button <strong>CE-140F</strong>.</li>
 </ul>
-<p>The button of the CE-126P on the PC-14xx and the PC-1360 is not in the bar
+<p>The button of the CE-126P on the SC61860 models is not in the bar
 but at the left of the paper panel's header (<a href="/1600/help/05-peripherals-and-paper/peripherals/#the-ce-126p">The CE-126P</a>).</p>
 <p>While a printer or plotter with a cassette recorder is plugged in, the bar
 has the cassette controls (<a href="/1600/help/09-product-topics/basic-programs/">BASIC programs</a>). While
@@ -161,11 +160,15 @@ PC-1500A always runs its one ROM.</p>
 <p><strong>PC-1600:</strong> <strong>ROM Version</strong> New (the default) or Old: the BASIC ROM.</p>
 </li>
 <li>
+<p><strong>SC61860 models with several ROMs:</strong> <strong>ROM Version</strong>, by its number
+(<a href="/1600/help/09-product-topics/models/#the-sc61860-models">the versions of each</a>).</p>
+</li>
+<li>
 <p><strong>CE-1600P ROM</strong>, while the CE-1600P is plugged in: New (the default) or
 Old (<a href="/1600/help/05-peripherals-and-paper/peripherals/#the-plotters">The plotters</a>).</p>
 </li>
 </ul>
-<p>The PC-14xx and the PC-1360 have one ROM each and no choice here.</p>
+<p>A model with one ROM has no choice here.</p>
 <p><img src="/1600/help/images/02-machine-menu.png" alt="The Machine menu" width="672" height="654" loading="lazy" decoding="async"></p>
 <p>Reset, Cold boot and the model switch are the family's
 (<a href="/1600/help/03-models-and-machine-control/#reset-and-cold-boot">Models and machine control</a>);
@@ -175,14 +178,15 @@ what each keeps on these models is in <a href="/1600/help/09-product-topics/mode
 <ul>
 <li><strong>Letters, digits, <code>+ - * / ( ) . =</code></strong>, <strong>Space</strong>, <strong>Enter/Return</strong>
 (ENTER) and the <strong>arrow keys</strong> type as you'd expect.</li>
-<li><strong>Backspace</strong> is BS on the PC-1600 and ← on every other model.</li>
+<li><strong>Backspace</strong> is BS on the PC-1600 and the PC-1475 and ← on every other model.</li>
 <li><strong>F1–F6</strong> are the six function keys of the PC-1500, PC-1500A and
 PC-1600. The other models have none, and there the keys stay your
 computer's.</li>
-<li><strong>Tab</strong> is MODE (RUN/PRO), on the PC-14xx the BASIC key.</li>
-<li><strong>Delete</strong> is CL, on the PC-14xx C·CE; <strong>Shift+Delete</strong> is SHIFT and
-that key. On the PC-1360, Delete is DEL, and <strong>Home</strong> is CLS.</li>
-<li><strong>Esc</strong> is BRK on the PC-14xx and the PC-1360.</li>
+<li><strong>Tab</strong> is MODE (RUN/PRO), on the PC-14xx the BASIC key. On the PC-1261
+it moves the slide switch between RUN and PRO, and <strong>Shift+Tab</strong> to RSV.</li>
+<li><strong>Delete</strong> is the clear key: CL, on the PC-14xx C·CE, on the PC-13xx CLS;
+<strong>Shift+Delete</strong> is SHIFT and that key. <strong>Page Up</strong> is DEL and <strong>Page Down</strong> INS.</li>
+<li><strong>Esc</strong> is BRK on the SC61860 models.</li>
 <li>A punctuation character that the faceplate has as a second legend
 (<code>!</code>, <code>#</code>, <code>@</code>, …) types directly; you don't press SHIFT first.</li>
 <li><strong>Shift tapped on its own</strong> taps the faceplate's SHIFT, for the next
@@ -206,14 +210,24 @@ hold it and lights up; a click in the gap next to a key, within 24
 pixels, presses that key. Below, SHIFT is held and the LCD shows the SHIFT
 symbol:</p>
 <p><img src="/1600/help/images/02-faceplate-shift.png" alt="The PC-1500A faceplate with SHIFT held" width="1776" height="780" loading="lazy" decoding="async"></p>
-<p>The <strong>POWER switch</strong> of the PC-14xx and the PC-1360 is on the faceplate:
+<p><strong>LOCK</strong>, on the PC-1460 and only on its faceplate, holds SHIFT for every key
+until you press it again.</p>
+<p><strong>The PC-1350J</strong> types katakana: its key カナ (the <strong>End</strong> key of your keyboard)
+lights カナ on the display, and the letter keys then type the characters
+printed to their right, with SHIFT the red ones. SHIFT and カナ switch to small
+letters (<code>SML</code>).</p>
+<h3 id="the-power-switch-and-the-slide-switch">The POWER switch and the slide switch</h3>
+<p>The <strong>POWER switch</strong> of the PC-14xx and the PC-13xx is on the faceplate:
 click it to switch the computer off, and again to switch it on. The memory
 is kept.</p>
+<p>The PC-1261 has a <strong>slide switch</strong> with four positions instead: OFF, RUN, PRO
+and RSV. Each click on it moves it one position on; at RSV and at OFF it turns
+back. OFF switches the computer off, and the memory is kept.</p>
 <h2 id="copy-screen-and-paste-text">Copy Screen and Paste Text</h2>
 <p>Calc-U-1600 has the <strong>Edit</strong> menu, after File: <strong>Copy Screen</strong> and
 <strong>Paste Text</strong>.</p>
 <p><strong>Edit ▸ Copy Screen</strong> works on the PC-1500, PC-1500A and PC-1600. On the
-PC-14xx and the PC-1360 it is disabled, because the real size of their
+SC61860 models it is disabled, because the real size of their
 displays is not known. It puts the LCD's dots on the clipboard as a picture
 at the real display's size. Here is a PC-1600 LCD, as it gets pasted:</p>
 <p><img src="/1600/help/images/02-copy-screen.png" alt="The picture Copy Screen puts on the clipboard" width="2102" height="425" loading="lazy" decoding="async"></p>
@@ -325,14 +339,14 @@ manager, is opened as what it is; the family's rules are in
 Calc-U-1600 opens are in <a href="/1600/help/04-media/media/#opening-a-file">this product's media part</a>.</p>
 
 <nav class="help-steps" aria-label="Previous and next"><a class="btn grey" rel="prev" href="/1600/help/02-getting-started/">← 2 · Getting started</a><a class="btn dark" rel="next" href="/1600/help/03-models-and-machine-control/">3 · Models and machine control →</a></nav>
-<p class="help-built">Help built from Calc-U-1600-help.zip 1.1.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Calc-U-1600 1.1.0 release</a>.</p>
+<p class="help-built">Help built from Calc-U-1600-help.zip 1.2.0, the help of the <a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Calc-U-1600 1.2.0 release</a>.</p>
 </article>
 </main>
 <footer class="ftr">
 <div class="ftr-in">
-<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.1.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
-<span class="where">Help built from Calc-U-1600-help.zip 1.1.0</span>
-<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402 and PC-1360 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
+<a href="/">Calc-U</a><a href="/59/">Calc-U-59</a><a href="/1600/help/">Help</a><a href="/1600/calc/app/">Install the web app</a><a href="https://github.com/tinue/Calc-U/releases/tag/calc-u-1600-v1.2.0">Release notes</a><a href="https://github.com/tinue/Calc-U/tree/main/products/calc-u-1600">GitHub</a>
+<span class="where">Help built from Calc-U-1600-help.zip 1.2.0</span>
+<p class="disc">Sharp, PC-1500, PC-1500A, PC-1600, PC-1403H, PC-1403, PC-1401, PC-1402, PC-1421, PC-1460, PC-1475, PC-1360, PC-1350, PC-1350J and PC-1261 are names of their owners. Calc-U-1600 is an independent emulator and not affiliated with Sharp. This site loads nothing from another site and sets no cookies.</p>
 </div>
 </footer>
 <script src="/1600/help/help.js" defer></script>
